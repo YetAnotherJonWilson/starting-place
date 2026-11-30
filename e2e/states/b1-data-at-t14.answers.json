@@ -1,0 +1,124 @@
+{
+  "questions": [
+    [
+      {
+        "fit": "core"
+      }
+    ],
+    [
+      {
+        "name": "Grocery list",
+        "description": "",
+        "archetype": "do-led"
+      }
+    ],
+    [
+      {
+        "text": "Add items to my list and see what others nearby are adding"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "user"
+      }
+    ],
+    [
+      {
+        "mode": "several"
+      },
+      {
+        "pieces": [
+          {
+            "entry": "new",
+            "description": "add items to my list",
+            "type": "do-data"
+          },
+          {
+            "entry": "new",
+            "description": "see what others nearby are adding",
+            "type": "read"
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "new"
+        }
+      }
+    ],
+    [
+      {
+        "several": true
+      }
+    ],
+    [
+      {
+        "name": "Grocery item"
+      }
+    ],
+    [
+      {
+        "fieldName": "name"
+      },
+      {
+        "fieldType": "text"
+      },
+      {
+        "required": true
+      }
+    ],
+    [
+      {
+        "kind": "manual"
+      }
+    ],
+    [
+      {
+        "done": true
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "existing",
+          "dataTypeId": "dt1"
+        }
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      },
+      {
+        "from": "network"
+      }
+    ],
+    {
+      "answer": {
+        "readId": "read-nearby",
+        "returns": {
+          "dataTypeId": "dt1",
+          "list": true
+        },
+        "answeredBy": {
+          "contract": "declared"
+        }
+      }
+    }
+  ],
+  "_note": "As b1-data-before-t7, Grocery item made with one field, then read from everyone on the network (T16 answered whole); continues at T14."
+}

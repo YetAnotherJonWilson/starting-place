@@ -1,0 +1,12 @@
+{
+  "insertAfter": {
+    "21": [
+      { "kind": "question", "question": { "templateId": "T9", "target": "dt-resource" },
+        "answer": { "fieldName": "createdAt", "required": true, "fieldType": "date" } }
+    ],
+    "31": [
+      { "kind": "question", "question": { "templateId": "T9", "target": "dt-idea" },
+        "answer": { "fieldName": "createdAt", "required": true, "fieldType": "date" } }
+    ]
+  }
+}

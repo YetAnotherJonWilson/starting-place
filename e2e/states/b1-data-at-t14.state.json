@@ -1,0 +1,125 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Add items to my list and see what others nearby are adding"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "add items to my list",
+        "dataTypeIds": [
+          "dt1"
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "read",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "see what others nearby are adding",
+        "dataTypeIds": [
+          "dt1"
+        ],
+        "readIds": [
+          "read-nearby"
+        ]
+      }
+    ],
+    "components": [],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Grocery list"
+    },
+    "dataTypes": [
+      {
+        "id": "dt1",
+        "name": "Grocery item",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ]
+      }
+    ],
+    "reads": [
+      {
+        "id": "read-nearby",
+        "returns": {
+          "dataTypeId": "dt1",
+          "list": true
+        },
+        "from": "network",
+        "answeredBy": {
+          "contract": "declared"
+        }
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "namedPieces": [
+      "r1",
+      "r2"
+    ],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T6:r1",
+      "T7:r1",
+      "T8:r1",
+      "T9:dt1",
+      "T17:dt1",
+      "T6:r2",
+      "T16:r2"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T2",
+        "routed": true,
+        "seq": 4
+      },
+      {
+        "templateId": "T15",
+        "target": "r1",
+        "answerId": "a1",
+        "seq": 8
+      },
+      {
+        "templateId": "T15",
+        "target": "r2",
+        "answerId": "a1",
+        "seq": 9
+      },
+      {
+        "templateId": "T14",
+        "target": "dt1",
+        "answerId": "a1",
+        "seq": 18
+      }
+    ],
+    "seqCounter": 19,
+    "chain": "a1"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "appspec": "0",
+  "app": {
+    "name": "Guided Walkthrough",
+    "description": "A dataless guided walkthrough — four fixed steps (a four-step how-to guide) the reader moves through one at a time with Next/Back, starting at step 1. Every element is static authored content; movement is by Next/Back over a fixed authored sequence, not by selecting a data record (view:multi-nav, chrome, forward-back). A how-to describes real-world actions but the app only presents them (show, not do)."
+  },
+  "archetype": "know-led",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "A guided walkthrough — a short sequence of fixed pages (steps) the reader moves through one at a time with Next / Back buttons, starting at the first step."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show step 1 (welcome / overview)"
+    },
+    {
+      "id": "r2",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show step 2 (first part of the how-to)"
+    },
+    {
+      "id": "r3",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show step 3 (second part of the how-to)"
+    },
+    {
+      "id": "r4",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show step 4 (wrap-up)"
+    }
+  ],
+  "components": [
+    {
+      "id": "c-step1",
+      "name": "step 1 content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r1"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Welcome" },
+        { "type": "paragraph", "text": "This short guide walks you through making a great cup of pour-over coffee. Tap Next to begin, and use Back any time to revisit a step." }
+      ]
+    },
+    {
+      "id": "c-step2",
+      "name": "step 2 content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r2"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Step 1 — Heat and rinse" },
+        { "type": "paragraph", "text": "Heat your water to about 200°F (just off the boil). Place a filter in the dripper and rinse it with hot water to remove any paper taste, then discard the rinse water." },
+        { "type": "image", "src": "assets/pour-over-rinse.jpg", "alt": "Rinsing a paper filter in a pour-over dripper" }
+      ]
+    },
+    {
+      "id": "c-step3",
+      "name": "step 3 content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Step 2 — Bloom and pour" },
+        { "type": "paragraph", "text": "Add your ground coffee and pour just enough water to wet all the grounds. Wait 30 seconds for the bloom." },
+        { "type": "paragraph", "text": "Then pour the rest of the water in slow, steady circles, keeping the water level even until you reach your target weight." }
+      ]
+    },
+    {
+      "id": "c-step4",
+      "name": "step 4 content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r4"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Enjoy" },
+        { "type": "paragraph", "text": "Give it a gentle swirl, let it settle for a moment, and enjoy. That's the whole guide — thanks for following along." }
+      ]
+    },
+    {
+      "id": "c-nav",
+      "name": "walkthrough sequence",
+      "componentType": "forward-back",
+      "origin": "first-party",
+      "bindings": {
+        "viewIds": ["v-step1", "v-step2", "v-step3", "v-step4"],
+        "nav": {
+          "navControlType": "forward-back",
+          "pageOrder": ["v-step1", "v-step2", "v-step3", "v-step4"],
+          "landingViewId": "v-step1"
+        }
+      }
+    }
+  ],
+  "views": [
+    { "id": "v-step1", "name": "step 1", "componentIds": ["c-step1", "c-nav"] },
+    { "id": "v-step2", "name": "step 2", "componentIds": ["c-step2", "c-nav"] },
+    { "id": "v-step3", "name": "step 3", "componentIds": ["c-step3", "c-nav"] },
+    { "id": "v-step4", "name": "step 4", "componentIds": ["c-step4", "c-nav"] }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Add items to my grocery list"
+      }
+    ],
+    "requirements": [],
+    "components": [],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Grocery list"
+    }
+  },
+  "session": {
+    "pendingClassifications": [
+      [
+        "a1",
+        [
+          "do-data"
+        ]
+      ]
+    ],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T2",
+        "routed": true,
+        "seq": 4
+      },
+      {
+        "templateId": "T3.5",
+        "target": "a1",
+        "answerId": "a1",
+        "seq": 5
+      }
+    ],
+    "seqCounter": 6,
+    "chain": "a1"
+  }
+}

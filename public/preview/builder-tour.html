@@ -1,0 +1,1996 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Builder tour · design preview</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      /* ---- the page around the drawing, as in mockups 08 to 22 ---- */
+      :root {
+        --bg: #0c0c14;
+        --paper: #16161f;
+        --fill: #1e1e2a;
+        --fill-2: #262634;
+        --ink: #d8d8e4;
+        --ink-2: #9a9ab0;
+        --ink-3: #62627a;
+        --line: #3a3a4c;
+        --line-2: #55556a;
+        --sel: #00e5ff;
+        --sel-dim: rgba(0, 229, 255, 0.14);
+        --t-fast: 180ms;
+        --t-slow: 550ms;
+        /* ---- layout D's tokens (mockup 04), the screen refers only to these ---- */
+        --color-bg: #08080f;
+        --color-surface: #14141f;
+        --color-surface-2: #1a1a28;
+        --color-elevated: #22222e;
+        --color-text: #e8e8f0;
+        --color-text-2: #b0b0c0;
+        --color-text-3: #9090aa;
+        --color-accent: #00e5ff;
+        --color-accent-glow: rgba(0, 229, 255, 0.15);
+        --color-accent-line: rgba(0, 229, 255, 0.3);
+        --color-warn: #ffb547;
+        --color-border: rgba(255, 255, 255, 0.08);
+        --color-border-2: rgba(255, 255, 255, 0.2);
+        --color-arrow: #8a8aa6;
+        --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-size-base: 0.9rem;
+        --font-size-sm: 0.78rem;
+        --font-size-xs: 0.68rem;
+        --font-size-2xs: 0.6rem;
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --radius-lg: 8px;
+        --radius-pill: 99px;
+        --line-thin: 1px;
+        --arrow-width: 6px;
+        --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.6);
+        --motion-fast: 150ms;
+        --motion-slide: 320ms;
+        --width-left-tablet: 330px;
+        --trace-gutter: 16px;
+        --width-container: 180px;
+        --width-arrows: 84px;
+        --width-components-tablet: 206px;
+        --view-tablet: 480px;
+        --view-tablet-h: 500px;
+      }
+      body {
+        font-family: var(--font-ui);
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        padding: 1.5rem 2rem 4rem;
+        min-width: 1340px;
+      }
+      h1 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+      }
+      .intro,
+      .notes {
+        color: var(--ink-2);
+        font-size: 0.82rem;
+        max-width: 76rem;
+      }
+      .intro b,
+      .notes b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .intro {
+        margin-bottom: 1rem;
+      }
+      .notes {
+        margin-top: 0.6rem;
+      }
+      .pbtn {
+        display: inline-block;
+        border: 1px solid var(--line-2);
+        border-radius: 4px;
+        padding: 0.15rem 0.5rem;
+        color: var(--ink);
+        background: var(--fill);
+        font-size: 0.7rem;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .pbtn.cur {
+        border-color: var(--sel);
+        color: var(--sel);
+      }
+      .ctl {
+        font-size: 0.72rem;
+        color: var(--ink-3);
+        margin: 0.5rem 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        align-items: center;
+      }
+      .ctl .lb {
+        width: 7rem;
+      }
+      #which {
+        color: var(--ink-2);
+      }
+
+      /* ================= the screen: layout D at 1280 × 760 ================= */
+      .screen {
+        width: 1280px;
+        height: 760px;
+        position: relative;
+        overflow: hidden;
+        background: var(--color-bg);
+        color: var(--color-text);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        font-size: var(--font-size-base);
+      }
+      .screen button {
+        font: inherit;
+      }
+
+      /* ---- header (mockup 04) ---- */
+      .hdr {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-4);
+        background: var(--color-surface-2);
+        border-bottom: var(--line-thin) solid var(--color-border);
+        flex: none;
+      }
+      .hdr .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: var(--color-text-2);
+        text-decoration: none;
+        font-size: var(--font-size-sm);
+        padding: 0.2rem 0.5rem 0.2rem 0.3rem;
+        border-radius: 5px;
+        margin-left: calc(-1 * var(--space-2));
+      }
+      .hdr .back .arr {
+        font-size: 1rem;
+        line-height: 1;
+      }
+      .hdr .sep {
+        color: var(--color-border);
+        font-size: 1.1rem;
+        margin: 0 calc(-1 * var(--space-1));
+      }
+      .hdr .name {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      .hdr .name small {
+        color: var(--color-text-3);
+        font-weight: 400;
+        margin-left: var(--space-2);
+      }
+      .hdr .spacer {
+        flex: 1;
+      }
+      .btn {
+        background: transparent;
+        border: var(--line-thin) solid var(--color-border);
+        color: var(--color-text-2);
+        padding: 0.35rem 0.8rem;
+        border-radius: 5px;
+        font-size: var(--font-size-sm);
+        cursor: pointer;
+      }
+      .btn.primary {
+        background: var(--color-accent);
+        color: var(--color-bg);
+        border-color: var(--color-accent);
+        font-weight: 600;
+      }
+      .btn.primary:disabled {
+        background: var(--color-elevated);
+        color: var(--color-text-3);
+        border-color: var(--color-border);
+        cursor: not-allowed;
+      }
+      .burger {
+        font-size: 1.1rem;
+        padding: 0.2rem 0.55rem;
+      }
+      .hdr .mode {
+        font-size: 0.72rem;
+        color: var(--color-text-3);
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-pill);
+        padding: 0.1rem 0.6rem;
+        white-space: nowrap;
+      }
+      .hdr .mode span {
+        color: var(--color-accent);
+      }
+      /* new, § 7 item 18: "?" at the header's right beside the handle, a short menu under it */
+      .helpwrap {
+        position: relative;
+        display: inline-block;
+      }
+      .btn.help {
+        font-weight: 700;
+        padding: 0.3rem 0.65rem;
+      }
+      .helpwrap .menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        min-width: 190px;
+        background: var(--color-elevated);
+        border: var(--line-thin) solid var(--color-border-2);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+        padding: 0.3rem;
+        z-index: 1;
+      }
+      .helpwrap.open .menu {
+        display: block;
+      }
+      .helpwrap .menu button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: none;
+        border: none;
+        color: var(--color-text);
+        font-size: var(--font-size-sm);
+        padding: 0.4rem 0.6rem;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .helpwrap .menu button:hover {
+        background: var(--color-surface-2);
+      }
+
+      /* ---- main: left box + diagram (mockup 04, static) ---- */
+      .main {
+        flex: 1;
+        display: flex;
+        gap: var(--space-3);
+        padding: var(--space-3) var(--space-4) var(--space-4);
+        min-height: 0;
+        position: relative;
+      }
+      .left {
+        width: var(--width-left-tablet);
+        flex: none;
+        font-size: var(--font-size-sm);
+        display: flex;
+        flex-direction: column;
+        background: var(--color-surface);
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-lg);
+      }
+      .left .region {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        flex: 1 1 auto;
+        border: var(--line-thin) solid transparent;
+        border-radius: var(--radius-lg);
+      }
+      .left .region.answers {
+        flex: 0 1 auto;
+      }
+      .left .divider {
+        height: var(--line-thin);
+        background: var(--color-border);
+        flex: none;
+      }
+      .sec-h {
+        padding: 0.45rem var(--space-3);
+        background: var(--color-surface-2);
+        border-bottom: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      }
+      .sec-h h3 {
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        color: var(--color-text-2);
+      }
+      .sec-b {
+        padding: var(--space-2);
+        overflow-y: auto;
+      }
+      .left .sec-b {
+        padding-left: calc(var(--space-2) + var(--trace-gutter));
+      }
+      .card {
+        position: relative;
+        background: var(--color-surface-2);
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 0.45rem 0.6rem;
+        margin-bottom: 0.35rem;
+        font-size: var(--font-size-sm);
+      }
+      .card .t {
+        font-size: var(--font-size-xs);
+        color: var(--color-text-3);
+      }
+      .inc {
+        border-color: var(--color-warn) !important;
+      }
+      .mark {
+        display: none;
+        position: absolute;
+        top: 5px;
+        right: 6px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--color-warn);
+        pointer-events: none;
+      }
+      .inc > .mark {
+        display: block;
+      }
+      .diagram {
+        flex: 1;
+        position: relative;
+        border: var(--line-thin) dashed var(--color-border-2);
+        border-radius: var(--radius-lg);
+        padding: 1.4rem var(--space-3) var(--space-3);
+        min-width: 0;
+      }
+      .diagram > .lbl {
+        position: absolute;
+        top: 6px;
+        left: 12px;
+        font-size: var(--font-size-2xs);
+        color: var(--color-text-3);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .lanes {
+        display: flex;
+        height: 100%;
+      }
+      .lane.containers {
+        width: var(--width-container);
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+      .lane.arrows {
+        width: var(--width-arrows);
+        flex: none;
+      }
+      .lane.components {
+        width: var(--width-components-tablet);
+        flex: none;
+      }
+      .lane.views {
+        flex: 1;
+        min-width: 0;
+        margin-left: var(--space-3);
+        display: flex;
+        flex-direction: column;
+        border: var(--line-thin) solid transparent;
+        border-radius: var(--radius-lg);
+        padding: var(--space-1);
+      }
+      .box {
+        background: var(--color-surface);
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-lg);
+        display: flex;
+        flex-direction: column;
+      }
+      .box .bh,
+      .lane.views .bh {
+        padding: 0.35rem 0.6rem;
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        color: var(--color-text-2);
+        border-bottom: var(--line-thin) solid var(--color-border);
+        background: var(--color-surface-2);
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .box .bb {
+        padding: var(--space-2);
+      }
+      .fields {
+        font-size: var(--font-size-xs);
+        color: var(--color-text-3);
+        padding: 0 0.3rem;
+        line-height: 1.4;
+      }
+      .fields .w {
+        color: var(--color-warn);
+      }
+      .lane.components .box {
+        height: 100%;
+      }
+      .lane.components .note {
+        margin-top: auto;
+        padding: var(--space-2);
+        font-size: var(--font-size-2xs);
+        color: var(--color-text-3);
+        font-style: italic;
+        text-align: center;
+      }
+      .tile {
+        position: relative;
+        margin-bottom: var(--space-2);
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-md);
+        padding: 3px;
+        background: var(--color-surface-2);
+      }
+      .pic {
+        background: var(--color-surface);
+        border: var(--line-thin) solid var(--color-border-2);
+        border-radius: var(--radius-sm);
+        padding: 6px;
+        min-height: 30px;
+      }
+      .pic .ttl {
+        font-size: var(--font-size-xs);
+        color: var(--color-text-3);
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pic .in {
+        height: 11px;
+        background: var(--color-surface-2);
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: 2px;
+        margin-bottom: 4px;
+      }
+      .pic .bt {
+        width: 30px;
+        height: 10px;
+        background: var(--color-border-2);
+        border-radius: 2px;
+        margin-left: auto;
+      }
+      .pic .li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+      }
+      .pic .li i {
+        width: 8px;
+        height: 8px;
+        border: var(--line-thin) solid var(--color-border-2);
+        border-radius: 1px;
+        flex: none;
+      }
+      .pic .li b {
+        height: 4px;
+        background: var(--color-border-2);
+        border-radius: 2px;
+      }
+      .pic .who {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pic .av {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--color-border-2);
+        flex: none;
+      }
+      .pic .nm {
+        height: 5px;
+        background: var(--color-border-2);
+        border-radius: 2px;
+        flex: 1;
+        max-width: 120px;
+      }
+      .pic.p-button .bt {
+        margin: 2px auto;
+        width: 60%;
+        height: 12px;
+      }
+      .lane.views .bh {
+        margin-bottom: var(--space-2);
+      }
+      .viewbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: var(--space-2);
+      }
+      .tab {
+        position: relative;
+        font-size: var(--font-size-xs);
+        padding: 0.2rem 0.7rem;
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-sm);
+        color: var(--color-text-2);
+        background: transparent;
+      }
+      .tab.on {
+        background: var(--color-surface-2);
+        border-color: var(--color-border-2);
+        color: var(--color-text);
+        font-weight: 600;
+      }
+      .tab .mark {
+        top: -3px;
+        right: -3px;
+      }
+      .addtab {
+        font-size: var(--font-size-xs);
+        color: var(--color-text-3);
+        background: none;
+        border: none;
+        padding: 0 0.3rem;
+      }
+      .viewbar .sp {
+        flex: 1;
+      }
+      .lockwrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 6px;
+      }
+      .lockbtn {
+        background: transparent;
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-sm);
+        color: var(--color-text-3);
+        font-size: 0.75rem;
+        padding: 0.1rem 0.4rem;
+      }
+      .devtoggle {
+        display: flex;
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+      }
+      .devtoggle button {
+        background: transparent;
+        border: none;
+        color: var(--color-text-2);
+        font-size: var(--font-size-xs);
+        padding: 0.2rem 0.6rem;
+      }
+      .devtoggle button.on {
+        background: var(--color-border-2);
+        color: var(--color-text);
+        font-weight: 600;
+      }
+      .viewport {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 0;
+        overflow: hidden;
+      }
+      /* the App Preview: the app rendered on a phone, as the landing tour drew it (mockup 08) */
+      .phone {
+        position: relative;
+        flex: none;
+        width: 232px;
+        height: 468px;
+        margin-top: var(--space-2);
+        border: 6px solid var(--color-border-2);
+        border-radius: 28px;
+        background: var(--color-bg);
+        overflow: hidden;
+      }
+      .phone .notch {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+        width: 70px;
+        height: 14px;
+        background: var(--color-border-2);
+        border-radius: 0 0 10px 10px;
+        z-index: 2;
+      }
+      .app {
+        position: absolute;
+        inset: 24px 10px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 0.74rem;
+      }
+      .app .ah {
+        background: var(--color-accent);
+        color: var(--color-bg);
+        font-weight: 700;
+        padding: 6px 8px;
+        border-radius: 6px;
+      }
+      .app .inst {
+        transition:
+          opacity 350ms,
+          transform 350ms;
+      }
+      /* on the App Preview scene the item list is missing until its tile lands */
+      .app .inst.out {
+        opacity: 0;
+        transform: scale(0.92);
+      }
+      .app .prof {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--color-text-2);
+      }
+      .app .prof .av {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--sel), #7a5cff);
+        flex: none;
+      }
+      .app .list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 6px;
+        margin: 0;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        transition:
+          border-color 400ms,
+          box-shadow 400ms;
+      }
+      .app .list.glow {
+        border-color: var(--sel);
+        box-shadow: 0 0 0 3px var(--sel-dim);
+      }
+      .app li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--color-text);
+        background: var(--color-surface-2);
+        padding: 5px 7px;
+        border-radius: 5px;
+        animation: pop 350ms cubic-bezier(0.2, 0.8, 0.3, 1.3);
+      }
+      .app li i {
+        width: 12px;
+        height: 12px;
+        border: 1.5px solid var(--color-text-2);
+        border-radius: 3px;
+        position: relative;
+        flex: none;
+        transition:
+          background 250ms,
+          border-color 250ms;
+      }
+      .app li.done i {
+        background: var(--sel);
+        border-color: var(--sel);
+      }
+      .app li.done i::after {
+        content: '';
+        position: absolute;
+        left: 3px;
+        top: 0;
+        width: 3px;
+        height: 6px;
+        border: solid var(--color-bg);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      .app li.done span {
+        text-decoration: line-through;
+        color: var(--color-text-3);
+      }
+      .app .add {
+        display: flex;
+        gap: 6px;
+      }
+      .app .add .inp {
+        flex: 1;
+        border: 1px solid var(--color-border-2);
+        border-radius: 5px;
+        padding: 5px 7px;
+        background: var(--color-bg);
+        min-height: 26px;
+        color: var(--color-text);
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .app .add .abtn {
+        background: var(--sel);
+        color: var(--color-bg);
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 5px;
+        transition: transform 120ms;
+      }
+      .app .add .abtn.press {
+        transform: scale(0.9);
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.85);
+          opacity: 0;
+        }
+      }
+      svg.overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 3;
+        overflow: visible;
+      }
+      svg .wide {
+        fill: none;
+        stroke: var(--color-arrow);
+        stroke-width: var(--arrow-width);
+        opacity: 0.7;
+      }
+      svg .pill rect {
+        fill: var(--color-elevated);
+        stroke: var(--color-border-2);
+      }
+      svg .pill text {
+        fill: var(--color-text-2);
+        font-size: 9px;
+        font-family: var(--font-ui);
+        text-anchor: middle;
+      }
+      .gen-corner {
+        position: absolute;
+        right: 1.25rem;
+        bottom: 1.25rem;
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.35rem;
+        padding: 6px;
+        border-radius: var(--radius-lg);
+        border: var(--line-thin) solid transparent;
+      }
+      .incomplete {
+        font-size: 0.7rem;
+        color: var(--color-text-3);
+        background: var(--color-surface-2);
+        border: var(--line-thin) solid var(--color-border);
+        border-radius: 5px;
+        padding: 0.3rem 0.6rem;
+      }
+      .incomplete b {
+        color: var(--color-warn);
+        font-weight: 600;
+      }
+
+
+      /* ================= the tour ================= */
+      /* the veil mutes the whole screen; a lit region rises above it, in the wizard's accent, lifted a little */
+      .veil {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: rgba(8, 8, 14, 0.74);
+        backdrop-filter: grayscale(0.7);
+        opacity: 0;
+        transition: opacity var(--t-slow);
+        pointer-events: none;
+      }
+      .screen.tour .veil,
+      .screen.after .veil {
+        opacity: 1;
+      }
+      .rg:not(.gen-corner) {
+        position: relative;
+      }
+      .rg {
+        transition:
+          box-shadow var(--t-slow),
+          border-color var(--t-slow),
+          transform var(--t-slow);
+        --lift: 1.012;
+      }
+      .hdr.rg,
+      .left.rg,
+      .diagram.rg {
+        --lift: 1;
+      }
+      .screen.tour .rg.lit {
+        z-index: 30;
+        transform: scale(var(--lift));
+        border-color: var(--color-accent) !important;
+        border-style: solid;
+        box-shadow:
+          0 0 0 3px var(--sel-dim),
+          0 0 44px rgba(0, 229, 255, 0.28),
+          0 24px 60px rgba(0, 0, 0, 0.6);
+      }
+      .screen.tour .rg.lit.helpwrap {
+        border-radius: 5px;
+        box-shadow:
+          0 0 0 3px var(--sel-dim),
+          0 0 30px rgba(0, 229, 255, 0.35);
+      }
+      .screen.tour .rg.lit.helpwrap .btn.help {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+      }
+      /* the tour's own drawing layer, above the veil: the dotted lines, the lit arrows and the flying tile (mockup 08) */
+      svg.tour-ov {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 35;
+        pointer-events: none;
+        overflow: visible;
+      }
+      svg.tour-ov .ar {
+        fill: none;
+        stroke: var(--sel);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 700ms ease-out;
+      }
+      svg.tour-ov .tr {
+        fill: none;
+        stroke: var(--sel);
+        stroke-width: 2;
+        stroke-dasharray: 4 4;
+        stroke-linecap: round;
+        opacity: 0;
+        transition: opacity 400ms;
+        animation: crawl 700ms linear infinite;
+      }
+      svg.tour-ov .tr.in {
+        opacity: 0.95;
+      }
+      @keyframes crawl {
+        to {
+          stroke-dashoffset: -16;
+        }
+      }
+      svg.tour-ov .dot {
+        fill: #fff;
+        filter: drop-shadow(0 0 4px var(--sel));
+      }
+      svg.tour-ov .pill rect {
+        fill: var(--color-elevated);
+        stroke: var(--sel);
+      }
+      svg.tour-ov .pill text {
+        fill: var(--color-text);
+        font-size: 10px;
+        font-family: var(--font-ui);
+        text-anchor: middle;
+      }
+      .fly {
+        position: absolute;
+        z-index: 36;
+        opacity: 0;
+        transition:
+          transform 1000ms cubic-bezier(0.5, 0, 0.3, 1),
+          opacity 250ms;
+        transform-origin: center;
+        pointer-events: none;
+      }
+      .fly.show {
+        opacity: 1;
+      }
+      /* captions: large, beside the region they describe, on a translucent backdrop (mockups 08 and 17) */
+      .cap {
+        position: absolute;
+        z-index: 40;
+        font-size: 1.35rem;
+        line-height: 1.4;
+        color: #fff;
+        opacity: 0;
+        transform: translateY(8px);
+        max-width: 520px;
+        padding: 0.7rem 1rem 0.8rem;
+        background: rgba(8, 8, 14, 0.92);
+        backdrop-filter: blur(6px);
+        border-radius: 8px;
+        border: 1px solid var(--line-2);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+        transition:
+          opacity 400ms,
+          transform 400ms;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+        pointer-events: none;
+      }
+      .cap.in {
+        opacity: 1;
+        transform: none;
+      }
+      .cap::before {
+        content: '';
+        display: block;
+        width: 32px;
+        height: 3px;
+        background: var(--sel);
+        margin: 0 0 8px;
+        border-radius: 2px;
+      }
+      .cap.right {
+        text-align: right;
+      }
+      .cap.right::before {
+        margin-left: auto;
+      }
+      .cap.mid {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -46%);
+        width: 840px;
+        max-width: none;
+        text-align: center;
+        font-size: 1.7rem;
+        padding: 1.2rem 2rem 1.3rem;
+      }
+      .cap.mid.in {
+        transform: translate(-50%, -50%);
+      }
+      .cap.mid::before {
+        margin: 0 auto 10px;
+      }
+      /* the tour's own furniture: the two arrows at the sides as on the landing tour, and a strip with the dots and Skip */
+      .arrow {
+        display: none;
+        position: absolute;
+        top: 50%;
+        width: 46px;
+        height: 46px;
+        margin-top: -23px;
+        border-radius: 23px;
+        z-index: 45;
+        cursor: pointer;
+        background: rgba(8, 8, 14, 0.88);
+        border: 1px solid var(--line-2);
+        color: #fff;
+        font-size: 1.3rem;
+        line-height: 44px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(4px);
+        transition:
+          border-color var(--t-fast),
+          transform var(--t-fast),
+          opacity var(--t-fast);
+        user-select: none;
+        white-space: nowrap;
+      }
+      .screen.tour .arrow {
+        display: block;
+      }
+      .arrow:hover {
+        border-color: var(--sel);
+        transform: scale(1.06);
+      }
+      .arrow.prev {
+        left: 13px;
+      }
+      .arrow.next {
+        right: 13px;
+      }
+      /* on the welcome scene the forward arrow pulses, as on the landing tour (mockups 12 and 17) */
+      .arrow.next.pulse {
+        animation: pulse 2.8s ease-in-out infinite;
+        border-color: var(--sel);
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow:
+            0 8px 24px rgba(0, 0, 0, 0.45),
+            0 0 10px rgba(0, 229, 255, 0.25);
+        }
+        50% {
+          transform: scale(1.22);
+          box-shadow:
+            0 8px 24px rgba(0, 0, 0, 0.45),
+            0 0 36px rgba(0, 229, 255, 0.85),
+            0 0 4px rgba(0, 229, 255, 0.9);
+        }
+      }
+      .arrow.off {
+        opacity: 0.35;
+        pointer-events: none;
+      }
+      .arrow.fin {
+        width: auto;
+        padding: 0 1rem 0 1.2rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border-color: var(--sel);
+        color: var(--sel);
+      }
+      .tourbar {
+        display: none;
+        position: absolute;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        z-index: 45;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 0.35rem 0.5rem 0.35rem 1rem;
+        background: rgba(8, 8, 14, 0.88);
+        border: 1px solid var(--line-2);
+        border-radius: 999px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(4px);
+      }
+      .screen.tour .tourbar {
+        display: flex;
+      }
+      .tourbar .tsep {
+        width: 1px;
+        height: 18px;
+        background: var(--line-2);
+      }
+      .dots {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .dots i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--line-2);
+        cursor: pointer;
+        transition:
+          background var(--t-fast),
+          transform var(--t-fast);
+      }
+      .dots i.on {
+        background: var(--sel);
+        transform: scale(1.3);
+      }
+      .dots i.seen {
+        background: var(--ink-3);
+      }
+      /* Skip is a dark pill at the top right under the header, drawn as the arrows and the dots strip are, away from the dots and the forward arrow so it is not taken for Next; on the last scene the forward arrow is Finish and Skip is not shown */
+      .skip {
+        display: none;
+        position: absolute;
+        top: 58px;
+        right: 18px;
+        z-index: 45;
+        font-size: 0.9rem;
+        color: #fff;
+        padding: 0.38rem 1rem;
+        cursor: pointer;
+        background: rgba(8, 8, 14, 0.88);
+        border: 1px solid var(--line-2);
+        border-radius: 999px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(4px);
+        transition: border-color var(--t-fast);
+        user-select: none;
+      }
+      .skip:hover {
+        border-color: var(--ink-3);
+      }
+      .screen.tour:not(.last) .skip {
+        display: block;
+      }
+
+      /* after the tour: the welcome notice, § 2 item 11 in § 1 item 21's first-time-notice form (mockup 15 scene 3) */
+      .notice {
+        display: none;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 460px;
+        z-index: 50;
+        background: var(--color-elevated);
+        border: var(--line-thin) solid var(--color-border-2);
+        border-radius: var(--radius-lg);
+        padding: 1.1rem 1.25rem 1rem;
+        box-shadow: var(--shadow-card);
+      }
+      .screen.after .notice {
+        display: block;
+      }
+      .notice h3 {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--color-text);
+        margin-bottom: 0.5rem;
+      }
+      .notice p {
+        font-size: var(--font-size-sm);
+        color: var(--color-text-2);
+        line-height: 1.5;
+        margin-bottom: 0.45rem;
+      }
+      .notice h4 {
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        color: var(--color-text);
+        margin: 0.7rem 0 0.15rem;
+      }
+      /* the third line is set larger, and its "?" is drawn as the header's button, in the accent */
+      .notice p.again {
+        font-size: var(--font-size-base);
+        color: var(--color-text);
+        margin-top: 0.8rem;
+      }
+      .notice p.again .q {
+        display: inline-block;
+        font-weight: 700;
+        color: var(--color-accent);
+        border: var(--line-thin) solid var(--color-accent);
+        border-radius: var(--radius-sm);
+        padding: 0 0.45rem;
+        line-height: 1.35;
+      }
+      .notice .row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.9rem;
+      }
+      /* the way back into the tour for a person who took Skip for Next: arrow and words one link */
+      .notice .back {
+        margin-right: auto;
+        font-size: var(--font-size-sm);
+        color: var(--color-text-2);
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0.3rem 0.2rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .notice .back b {
+        font-size: 1.1rem;
+        font-weight: 400;
+        line-height: 1;
+      }
+      .notice .back:hover {
+        color: var(--color-text);
+      }
+    </style>
+  
+<style>
+  .pv-head { max-width: 1280px; margin: 0 0 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .pv-head .pv-tag { display: inline-block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #08080f; background: #00e5ff; border-radius: 99px; padding: 3px 10px; margin-bottom: 10px; }
+  .pv-head h1 { font-size: 26px; margin: 0 0 8px; }
+  .pv-head p { color: #b0b0c0; font-size: 15px; line-height: 1.5; margin: 0 0 6px; max-width: 900px; }
+  .pv-head a { color: #00e5ff; }
+</style>
+</head>
+  <body>
+    <div class="pv-head"><span class="pv-tag">Design preview</span><h1>The builder tour</h1><p>The first time someone opens the app builder, a short tour walks through it one part at a time: the answers they give, the requirements drawn from them, the data stored in their own repo, the components that use it, and the app taking shape in the preview.</p><p>This is a clickable drawing of what we plan to build, not the working site. Step through it with the arrows at the sides, your arrow keys, or the scene buttons above the picture.</p><p>Drawn for a computer screen. <a href="/preview/">All previews</a> · <a href="/">Try the working wizard</a></p></div>
+    
+
+    <div class="ctl">
+      <span class="lb">Scene</span><span id="scenes"></span>
+    </div>
+    <div class="ctl">
+      <span class="lb">Welcome notice</span><span id="welcomes"></span>
+    </div>
+
+    <div class="screen tour" id="screen">
+      <header class="hdr rg" id="rg-hdr">
+        <a class="back" href="#" title="Back to your dashboard"
+          ><span class="arr">&#8592;</span><span class="lbl">Dashboard</span></a
+        ><span class="sep">/</span>
+        <div class="name">
+          <span>Grocery list</span>
+          <small>grocery.appspec.json</small>
+        </div>
+        <span class="mode">workflow: <span>dialog</span></span>
+        <div class="spacer"></div>
+        <button class="btn" title="signed in as jon.bsky.social">
+          jon.bsky.social
+        </button>
+        <span class="helpwrap rg" id="rg-help"
+          ><button class="btn help" id="helpBtn" title="Help">?</button>
+          <div class="menu">
+            <button id="replayItem">Watch the tour again</button>
+          </div></span
+        >
+        <button class="btn burger" title="Save to PDS · Export · Open a file">
+          &#9776;
+        </button>
+      </header>
+
+      <div class="main" id="main">
+        <svg class="overlay" id="overlay"></svg>
+
+        <div class="left rg" id="rg-left">
+          <div class="region answers rg" id="rg-ans">
+            <div class="sec-h"><h3>Answers</h3></div>
+            <div class="sec-b">
+              <div class="card">
+                I want to keep a grocery list I can add things to and tick off
+                <div class="t">answer · 2 requirements</div>
+              </div>
+              <div class="card inc">
+                Maybe later share it with my partner
+                <div class="t">answer · not yet a requirement</div>
+                <span class="mark"></span>
+              </div>
+              <div class="card">
+                Show the person their own name and avatar
+                <div class="t">answer · 1 requirement</div>
+              </div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="region requirements rg" id="rg-req">
+            <div class="sec-h"><h3>Requirements</h3></div>
+            <div class="sec-b">
+              <div class="card" data-id="r1">
+                Add an item to my list
+                <div class="t">write · from answer 1</div>
+              </div>
+              <div class="card" data-id="r2">
+                See my list and tick items off
+                <div class="t">read · from answer 1</div>
+              </div>
+              <div class="card" data-id="r3">
+                Show my name and avatar
+                <div class="t">read · from answer 3</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="diagram rg" id="rg-diagram">
+          <div class="lbl">App diagram</div>
+          <div class="lanes">
+            <div class="lane containers">
+              <div class="box rg" id="rg-pds">
+                <div class="bh">App user’s repo (PDS)</div>
+                <div class="bb">
+                  <div class="card inc" data-id="d1">
+                    Grocery item
+                    <div class="t">record · 3 fields</div>
+                    <span class="mark"></span>
+                  </div>
+                  <div class="fields">
+                    name, done, addedAt<br /><span class="w"
+                      >working together: not chosen yet</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <div class="box rg" id="rg-av">
+                <div class="bh">Bluesky appview</div>
+                <div class="bb">
+                  <div class="card" data-id="d2">
+                    Profile
+                    <div class="t">app.bsky.actor.profile · read only</div>
+                  </div>
+                  <div class="fields">displayName, avatar</div>
+                </div>
+              </div>
+            </div>
+            <div class="lane arrows"></div>
+            <div class="lane components">
+              <div class="box rg" id="rg-comps">
+                <div class="bh">Components</div>
+                <div class="bb">
+                  <div class="tile" data-id="c1">
+                    <div class="pic p-form">
+                      <div class="ttl">Add-item form</div>
+                      <div class="in"></div>
+                      <div class="in"></div>
+                      <div class="bt"></div>
+                    </div>
+                  </div>
+                  <div class="tile" data-id="c2">
+                    <div class="pic p-list">
+                      <div class="ttl">Item list</div>
+                      <div class="li"><i></i><b style="width: 70%"></b></div>
+                      <div class="li"><i></i><b style="width: 50%"></b></div>
+                      <div class="li"><i></i><b style="width: 80%"></b></div>
+                      <div class="li"><i></i><b style="width: 45%"></b></div>
+                    </div>
+                  </div>
+                  <div class="tile" data-id="c3">
+                    <div class="pic p-badge">
+                      <div class="ttl">Profile header</div>
+                      <div class="who">
+                        <div class="av"></div>
+                        <div class="nm"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tile inc" data-id="c4">
+                    <div class="pic p-button">
+                      <div class="ttl">Share button</div>
+                      <div class="bt"></div>
+                    </div>
+                    <span class="mark"></span>
+                  </div>
+                </div>
+                <div class="note">
+                  drag a tile into the App Preview to place it
+                </div>
+              </div>
+            </div>
+            <div class="lane views rg" id="rg-view">
+              <div class="bh">App Preview</div>
+              <div class="viewbar">
+                <button class="tab on">My list</button>
+                <button class="tab inc">
+                  Settings<span class="mark"></span>
+                </button>
+                <button class="addtab" title="Add a view">+</button>
+                <span class="sp"></span>
+                <div class="lockwrap">
+                  <button
+                    class="lockbtn"
+                    title="Lock the three layouts together"
+                  >
+                    &#128274;
+                  </button>
+                  <div class="devtoggle">
+                    <button>desktop</button><button>tablet</button
+                    ><button class="on">mobile</button>
+                  </div>
+                </div>
+              </div>
+              <div class="viewport">
+                <div class="phone" id="phone">
+                  <div class="notch"></div>
+                  <div class="app">
+                    <div class="ah">Grocery list</div>
+                    <div class="inst" id="i-prof">
+                      <div class="prof">
+                        <span class="av"></span>jon.bsky.social
+                      </div>
+                    </div>
+                    <div class="inst" id="i-form">
+                      <div class="add">
+                        <span class="inp" id="pinp"></span
+                        ><span class="abtn" id="pbtn">Add</span>
+                      </div>
+                    </div>
+                    <div class="inst" id="i-list">
+                      <ul class="list" id="plist"></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gen-corner rg" id="rg-gen">
+          <div class="incomplete">
+            <b>4 things</b> incomplete · click for the list
+          </div>
+          <button class="btn primary" disabled>Generate</button>
+        </div>
+      </div>
+
+      <!-- the tour's layer -->
+      <div class="veil"></div>
+      <svg class="tour-ov" id="tourOv"></svg>
+      <div class="fly" id="fly"></div>
+      <div class="cap" id="cap"></div>
+      <div class="arrow prev" id="prev" title="Back (←)">‹</div>
+      <div class="arrow next" id="next" title="Next (→)">›</div>
+      <div class="tourbar"><span class="dots" id="dots"></span></div>
+      <span class="skip" id="skip">Skip tour</span>
+
+      <!-- after the tour: the welcome notice, if due -->
+      <div class="notice" id="notice">
+        <h3>Building <span id="noticeName">Grocery list</span></h3>
+        <h4>Experimental data</h4>
+        <p>
+          The data types the app builder makes for you are published under a
+          temporary name, which marks them as a draft you are free to change
+          while you prototype.
+        </p>
+        <h4>PDS data is not yet private</h4>
+        <p>
+          What your app saves to a Personal Data Server is not private yet:
+          anyone who knows where to look can read it.
+        </p>
+        <p class="again">
+          Watch the tour again anytime from the <span class="q">?</span> menu.
+        </p>
+        <div class="row">
+          <button class="back" id="backToTour" title="Back to the tour">
+            <b>&#8249;</b>Back to tour
+          </button>
+          <button class="btn primary" id="gotIt">Got it</button>
+        </div>
+      </div>
+    </div>
+    <div class="ctl"><span id="which"></span></div>
+
+    
+    
+    
+    
+    
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const screen = $('screen'),
+        cap = $('cap'),
+        dots = $('dots'),
+        which = $('which'),
+        help = $('rg-help');
+      const NS = 'http://www.w3.org/2000/svg',
+        svg = $('overlay'),
+        main = $('main');
+
+      /* where each caption sits, in the 1280 × 760 screen */
+      const at =
+        (css, cls = '') =>
+        (el) => {
+          el.className = 'cap ' + cls;
+          el.style.cssText = css;
+        };
+      const SCENES = [
+        {
+          name: 'Welcome',
+          lit: [],
+          text: 'Welcome to the builder. Use the arrows to step through a short tour.',
+          pos: at('', 'mid'),
+        },
+        {
+          name: 'The header',
+          lit: ['rg-hdr'],
+          text: 'This bar names your app and the workflow you are in. Switch workflows here.',
+          pos: at('left:300px; top:64px; max-width:620px;'),
+        },
+        {
+          name: 'The map',
+          lit: ['rg-left', 'rg-diagram'],
+          text: 'Your app is a map, read left to right: what you asked for, what it must do, its data, its components, and the app itself.',
+          pos: at('', 'mid'),
+        },
+        {
+          name: 'Answers',
+          lit: ['rg-ans'],
+          text: 'As you answer questions about what you want to build, your answers collect here.',
+          pos: at('left:372px; top:90px; max-width:480px;'),
+        },
+        {
+          name: 'Requirements',
+          lit: ['rg-req'],
+          text: 'Each answer becomes requirements: the things the app must let people do.',
+          pos: at('left:372px; top:390px; max-width:500px;'),
+        },
+        {
+          name: 'Requirements to data',
+          lit: ['rg-req', 'rg-pds', 'rg-av'],
+          text: 'Requirements will help describe your data.',
+          pos: at('left:580px; top:440px; max-width:480px;'),
+          run() {
+            after(GROW, () =>
+              [
+                ['r1', 'd1'],
+                ['r2', 'd1'],
+                ['r3', 'd2'],
+              ].forEach(([r, d], k) =>
+                after(k * 250, () => reqLine(byId(r), byId(d), k)),
+              ),
+            );
+          },
+        },
+        {
+          name: 'Your repo',
+          lit: ['rg-pds'],
+          text: 'All your personal data belongs to you, stored in your Personal Data Server.',
+          pos: at('left:580px; top:92px; max-width:480px;'),
+        },
+        {
+          name: 'AppView',
+          lit: ['rg-av'],
+          text: 'Your app can grab other data from the ATProto network, using an AppView.',
+          pos: at('left:580px; top:286px; max-width:480px;'),
+        },
+        {
+          name: 'Components',
+          lit: ['rg-comps'],
+          text: 'Here you will collect and shape the components you want to use.',
+          pos: at('left:862px; top:140px; max-width:380px;'),
+        },
+        {
+          name: 'Data to components',
+          lit: ['rg-pds', 'rg-av', 'rg-comps'],
+          text: 'Use components to display data from your PDS or an AppView.',
+          pos: at('left:40px; top:460px; max-width:500px;'),
+          run() {
+            after(GROW, () => flow(arrow(byId('d1'), byId('c2'), 'list'), 1100, 3));
+            after(GROW + 700, () =>
+              flow(arrow(byId('c1'), byId('d1'), 'create'), 1100, 2),
+            );
+            after(GROW + 1400, () =>
+              flow(arrow(byId('d2'), byId('c3'), 'profile'), 1100, 3),
+            );
+          },
+        },
+        {
+          name: 'App Preview',
+          lit: ['rg-comps', 'rg-view'],
+          text: "Place the components you've built and watch your app take shape.",
+          pos: at('left:40px; top:300px; max-width:500px;'),
+          run() {
+            $('i-list').classList.add('out');
+            flyTile('c2', 'i-list', GROW + 400);
+            after(GROW + 1400, () => plist.classList.add('glow'));
+            phonePlay(GROW + 1900);
+          },
+        },
+        {
+          name: 'Generate',
+          lit: ['rg-gen'],
+          text: 'When nothing is left incomplete, Generate builds the app and puts it on your dashboard.',
+          pos: at('right:36px; bottom:112px; max-width:520px;', 'right'),
+        },
+        {
+          name: 'The ? menu',
+          lit: ['rg-help'],
+          text: 'That is the tour. Watch it again any time from the ? menu, here.',
+          pos: at('right:72px; top:116px; max-width:460px;', 'right'),
+          menu: true,
+        },
+      ];
+      let cur = 0,
+        seen = 0,
+        welcome = true,
+        state = 'tour';
+
+      /* ---- the wide arrows of the full map (mockup 04) ---- */
+      const ARROWS = [
+        { data: 'd1', comp: 'c1', label: 'create', dir: 'push' },
+        { data: 'd1', comp: 'c2', label: 'list', dir: 'pull' },
+        { data: 'd2', comp: 'c3', label: 'profile', dir: 'pull' },
+      ];
+      const byId = (id) => screen.querySelector(`[data-id="${id}"]`);
+      function rel(el) {
+        const r = el.getBoundingClientRect(),
+          m = main.getBoundingClientRect();
+        return {
+          l: r.left - m.left,
+          r: r.right - m.left,
+          cy: r.top + r.height / 2 - m.top,
+        };
+      }
+      function mk(tag, attrs, parent = svg) {
+        const e = document.createElementNS(NS, tag);
+        for (const k in attrs) e.setAttribute(k, attrs[k]);
+        parent.appendChild(e);
+        return e;
+      }
+      const bez = (x1, y1, x2, y2) => {
+        const dx = (x2 - x1) / 2;
+        return `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`;
+      };
+      function drawArrows() {
+        svg.innerHTML = '';
+        const defs = mk('defs', {});
+        const m = mk(
+          'marker',
+          {
+            id: 'ah',
+            viewBox: '0 0 10 10',
+            refX: 9,
+            refY: 5,
+            markerWidth: 3,
+            markerHeight: 3,
+            orient: 'auto-start-reverse',
+          },
+          defs,
+        );
+        mk('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#8a8aa6' }, m);
+        for (const a of ARROWS) {
+          const D = rel(byId(a.data)),
+            C = rel(byId(a.comp));
+          const path =
+            a.dir === 'push'
+              ? bez(C.l, C.cy, D.r, D.cy)
+              : bez(D.r, D.cy, C.l, C.cy);
+          mk('path', { d: path, class: 'wide', 'marker-end': 'url(#ah)' });
+          const g = mk('g', { class: 'pill' }),
+            x = (D.r + C.l) / 2,
+            y = (D.cy + C.cy) / 2,
+            w = a.label.length * 5.5 + 10;
+          mk(
+            'rect',
+            { x: x - w / 2, y: y - 7, width: w, height: 14, rx: 7 },
+            g,
+          );
+          const t = mk('text', { x, y: y + 3 }, g);
+          t.textContent = a.label;
+        }
+      }
+
+      /* ---- the tour's drawing, from mockup 08: dotted lines, lit arrows, the phone, the flying tile ---- */
+      const tourOv = $('tourOv'),
+        fly = $('fly'),
+        phone = $('phone'),
+        plist = $('plist'),
+        pinp = $('pinp'),
+        pbtn = $('pbtn');
+      const GROW = 650; // lines are drawn once the lit regions have risen
+      let pending = [],
+        rafs = [];
+      const after = (ms, fn) => pending.push(setTimeout(fn, ms));
+      function clearAll() {
+        pending.forEach(clearTimeout);
+        pending = [];
+        rafs.forEach(cancelAnimationFrame);
+        rafs = [];
+        tourOv.innerHTML = '';
+        fly.classList.remove('show');
+        fly.style.transform = 'none';
+        phoneReset();
+      }
+      function rectS(el) {
+        const r = el.getBoundingClientRect(),
+          s = screen.getBoundingClientRect();
+        return {
+          x: r.left - s.left,
+          y: r.top - s.top,
+          w: r.width,
+          h: r.height,
+          cx: r.left - s.left + r.width / 2,
+          cy: r.top - s.top + r.height / 2,
+          r: r.right - s.left,
+        };
+      }
+      function tpath(d, cls, marker) {
+        if (!tourOv.querySelector('defs')) {
+          const m = mk(
+            'marker',
+            {
+              id: 'tmk',
+              viewBox: '0 0 10 10',
+              refX: 9,
+              refY: 5,
+              markerWidth: 4,
+              markerHeight: 4,
+              orient: 'auto',
+            },
+            mk('defs', {}, tourOv),
+          );
+          mk('path', { d: 'M0,0 L10,5 L0,10 z', fill: '#00e5ff' }, m);
+        }
+        const p = mk('path', { d, class: cls }, tourOv);
+        if (marker) p.setAttribute('marker-end', 'url(#tmk)');
+        return p;
+      }
+      /* a lit arrow from a to b, leaving a's nearer side, drawn in and labeled at its middle */
+      function arrow(a, b, label) {
+        const A = rectS(a),
+          B = rectS(b);
+        let x1, x2;
+        if (B.x > A.r) {
+          x1 = A.r;
+          x2 = B.x;
+        } else {
+          x1 = A.x;
+          x2 = B.r;
+        }
+        const k = (x2 - x1) / 2;
+        const p = tpath(
+          `M${x1},${A.cy} C${x1 + k},${A.cy} ${x2 - k},${B.cy} ${x2},${B.cy}`,
+          'ar',
+          true,
+        );
+        const L = p.getTotalLength();
+        p.style.strokeDasharray = L;
+        p.style.strokeDashoffset = L;
+        p.getBoundingClientRect();
+        p.style.strokeDashoffset = 0;
+        after(500, () => {
+          const pt = p.getPointAtLength(L / 2),
+            w = label.length * 6 + 12,
+            g = mk('g', { class: 'pill' }, tourOv);
+          mk('rect', { x: pt.x - w / 2, y: pt.y - 8, width: w, height: 16, rx: 8 }, g);
+          mk('text', { x: pt.x, y: pt.y + 3.5 }, g).textContent = label;
+        });
+        return p;
+      }
+      /* a bright dot runs along a path, data on its way */
+      function flow(p, dur, times) {
+        const c = mk('circle', { r: 4, class: 'dot' }, tourOv),
+          L = p.getTotalLength();
+        let start = null,
+          n = 0;
+        function step(ts) {
+          if (!start) start = ts;
+          let k = (ts - start) / dur;
+          if (k >= 1) {
+            n++;
+            if (n >= times) {
+              c.remove();
+              return;
+            }
+            start = ts;
+            k = 0;
+          }
+          const pt = p.getPointAtLength(k * L);
+          c.setAttribute('cx', pt.x);
+          c.setAttribute('cy', pt.y);
+          rafs.push(requestAnimationFrame(step));
+        }
+        rafs.push(requestAnimationFrame(step));
+      }
+      /* a dotted line from a requirement to a data type: out of the card, up the seam between the left box and the map, into the type; the dots crawl toward the data */
+      function reqLine(r, d, k) {
+        const R = rectS(r),
+          D = rectS(d),
+          x = rectS($('rg-left')).r + 3 + k * 4;
+        const p = tpath(`M${R.r},${R.cy} H${x} V${D.cy} H${D.x}`, 'tr');
+        p.getBoundingClientRect();
+        p.classList.add('in');
+      }
+      /* the phone: three items, then a word typed, added, and one ticked off */
+      const BASE = [
+        ['Milk', true],
+        ['Eggs', false],
+        ['Bread', false],
+      ];
+      function li(text, done) {
+        const e = document.createElement('li');
+        if (done) e.classList.add('done');
+        e.innerHTML = '<i></i><span></span>';
+        e.querySelector('span').textContent = text;
+        return e;
+      }
+      function phoneReset() {
+        plist.innerHTML = '';
+        BASE.forEach(([t, d]) => plist.appendChild(li(t, d)));
+        pinp.textContent = '';
+        plist.classList.remove('glow');
+        pbtn.classList.remove('press');
+        $('i-list').classList.remove('out');
+      }
+      function phonePlay(d) {
+        const word = 'Apples';
+        for (let c = 0; c < word.length; c++)
+          after(d + c * 90, () => {
+            pinp.textContent = word.slice(0, c + 1);
+          });
+        after(d + 900, () => pbtn.classList.add('press'));
+        after(d + 1050, () => {
+          pbtn.classList.remove('press');
+          pinp.textContent = '';
+          plist.appendChild(li('Apples', false));
+        });
+        after(d + 2100, () => plist.children[1].classList.add('done'));
+      }
+      /* a tile flies from the Components box to its place on the phone, as on mockup 08, and the rendered component appears where it lands */
+      function flyTile(tileId, instId, d) {
+        after(d, () => {
+          const tile = byId(tileId),
+            F = rectS(tile),
+            T = rectS($(instId));
+          fly.innerHTML = tile.outerHTML;
+          fly.style.left = F.x + 'px';
+          fly.style.top = F.y + 'px';
+          fly.style.width = F.w + 'px';
+          fly.style.transform = 'none';
+          fly.classList.add('show');
+          after(60, () => {
+            fly.style.transform = `translate(${T.cx - F.cx}px, ${T.cy - F.cy}px) scale(${T.w / F.w})`;
+          });
+          after(950, () => {
+            fly.classList.remove('show');
+            $(instId).classList.remove('out');
+          });
+        });
+      }
+
+      /* ---- the tour ---- */
+      function lit(ids) {
+        screen
+          .querySelectorAll('.rg.lit')
+          .forEach((e) => e.classList.remove('lit'));
+        ids.forEach((id) => $(id).classList.add('lit'));
+      }
+      let capTimer = 0;
+      function caption(s) {
+        clearTimeout(capTimer);
+        cap.classList.remove('in');
+        capTimer = setTimeout(() => {
+          s.pos(cap);
+          cap.textContent = s.text;
+          cap.classList.add('in');
+        }, 220);
+      }
+      function mark() {
+        [...dots.children].forEach((d, k) => {
+          d.classList.toggle('on', k === cur);
+          d.classList.toggle('seen', k < seen && k !== cur);
+        });
+        [...$('scenes').children].forEach((b, k) =>
+          b.classList.toggle(
+            'cur',
+            (state === 'tour' && k === cur) ||
+              (state !== 'tour' && b.dataset.state === state),
+          ),
+        );
+        $('prev').classList.toggle('off', cur === 0);
+        const last = cur === SCENES.length - 1;
+        screen.classList.toggle('last', last);
+        $('next').classList.toggle('fin', last);
+        $('next').classList.toggle('pulse', state === 'tour' && cur === 0);
+        $('next').textContent = last ? 'Finish ›' : '›';
+        $('next').title = last ? 'Finish: the workspace as it was' : 'Next (→)';
+        which.textContent =
+          state === 'tour'
+            ? `scene ${cur + 1} of ${SCENES.length}: ${SCENES[cur].name} · waiting for an arrow`
+            : state === 'after'
+              ? 'after the tour: the welcome notice, due on a first opening'
+              : 'at rest: the workspace as it was; "?" opens the menu';
+      }
+      function goto(n) {
+        clearAll();
+        cur = Math.max(0, Math.min(SCENES.length - 1, n));
+        seen = Math.max(seen, cur);
+        state = 'tour';
+        screen.classList.add('tour');
+        screen.classList.remove('after', 'rest');
+        help.classList.toggle('open', !!SCENES[cur].menu);
+        lit(SCENES[cur].lit);
+        caption(SCENES[cur]);
+        mark();
+        if (SCENES[cur].run) SCENES[cur].run();
+      }
+      function finish() {
+        clearAll();
+        clearTimeout(capTimer);
+        lit([]);
+        cap.classList.remove('in');
+        help.classList.remove('open');
+        screen.classList.remove('tour');
+        state = welcome ? 'after' : 'rest';
+        screen.classList.toggle('after', state === 'after');
+        screen.classList.toggle('rest', state === 'rest');
+        mark();
+      }
+      function rest() {
+        screen.classList.remove('after');
+        screen.classList.add('rest');
+        state = 'rest';
+        mark();
+      }
+      /* ---- page controls ---- */
+      SCENES.forEach((s, k) => {
+        const b = document.createElement('span');
+        b.className = 'pbtn';
+        b.textContent = k + 1 + ' ' + s.name;
+        b.onclick = () => goto(k);
+        $('scenes').appendChild(b);
+        const d = document.createElement('i');
+        d.onclick = () => goto(k);
+        dots.appendChild(d);
+      });
+      [
+        ['after', 'After: the welcome notice'],
+        ['rest', 'At rest'],
+      ].forEach(([st, l]) => {
+        const b = document.createElement('span');
+        b.className = 'pbtn';
+        b.dataset.state = st;
+        b.textContent = l;
+        b.onclick = () => {
+          if (st === 'after') {
+            welcome = true;
+            setWelcome();
+            goto(cur);
+            finish();
+          } else {
+            goto(cur);
+            finish();
+            rest();
+          }
+        };
+        $('scenes').appendChild(b);
+      });
+      function setWelcome() {
+        [...$('welcomes').children].forEach((b) =>
+          b.classList.toggle('cur', (b.dataset.w === 'yes') === welcome),
+        );
+      }
+      [
+        ['yes', 'due: comes up after the tour'],
+        ['no', 'already seen: the workspace at rest'],
+      ].forEach(([w, l]) => {
+        const b = document.createElement('span');
+        b.className = 'pbtn';
+        b.dataset.w = w;
+        b.textContent = l;
+        b.onclick = () => {
+          welcome = w === 'yes';
+          setWelcome();
+          if (state !== 'tour') finish();
+        };
+        $('welcomes').appendChild(b);
+      });
+
+      $('prev').onclick = () => goto(cur - 1);
+      $('next').onclick = () =>
+        cur === SCENES.length - 1 ? finish() : goto(cur + 1);
+      $('skip').onclick = finish;
+      $('gotIt').onclick = rest;
+      $('backToTour').onclick = () => goto(cur); // back to the scene Skip or Finish left
+      $('helpBtn').onclick = () => {
+        if (state !== 'tour') help.classList.toggle('open');
+      };
+      $('replayItem').onclick = () => {
+        help.classList.remove('open');
+        seen = 0;
+        goto(0);
+      };
+      document.addEventListener('keydown', (e) => {
+        if (state !== 'tour') return;
+        if (e.key === 'ArrowRight') $('next').onclick();
+        else if (e.key === 'ArrowLeft') goto(cur - 1);
+        else if (e.key === 'Escape') finish();
+      });
+
+      /* #s1 to #s13 land on a scene, #after and #rest on the states after it */
+      const h = location.hash.slice(1);
+      requestAnimationFrame(drawArrows);
+      setWelcome();
+      if (/^s\d+$/.test(h)) goto(+h.slice(1) - 1);
+      else if (h === 'after') {
+        goto(0);
+        finish();
+      } else if (h === 'rest') {
+        welcome = false;
+        setWelcome();
+        goto(0);
+        finish();
+        welcome = true;
+        setWelcome();
+      } else goto(0);
+    </script>
+  </body>
+</html>

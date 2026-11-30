@@ -1,0 +1,257 @@
+{
+  "//": "COMPLETE self-contained true-document. Completion run 2026-06-13 over the five ratified rulings DQ-25..29 (decisions.md, all 2026-06-13) + the agreed co-spec extension (09-media-ratings.md). #9 is the slate's CAPSTONE — it composes #5's read-appview (live Bluesky follows) + #6's owned appview aggregation (ratings-per-media) and adds the genuinely-new layer: a computed-derivation recommendation method (served:\"computed\", the slate's first) served by a referenced external engine service (servedBy:<DID>, DQ-26 re-resolved 2026-06-22), and a hybrid kind-discriminated external-catalog media identity (the external-id field kind, the slate's first). Hand-authorable, self-contained: dt-follow is the only existing-lexicon type (NSID-only projection, no live resolution downstream); all other shapes are source:new. Both parameterizes species are exercised (component-target: c-media-search->c-media-results; view-target: c-media-results->v-media-detail drill-down). The recommendation method's served:\"computed\" does NOT tick topology:appview; only m-get-ratings-for-media (served:\"appview\") does.",
+  "appspec": "0",
+  "app": {
+    "name": "Media Ratings & Recommendations",
+    "description": "Record ratings of media (movies, music, books); see everyone's ratings of a given work aggregated across repos; read the people you follow on Bluesky and, when there is enough data, get recommendations matched from the ratings of similar users among those you follow. Media identity is federated to external catalogs (TMDB / ISBN / MusicBrainz) so two users rating the same work converge under one identity."
+  },
+  "archetype": "mixed",
+  "//archetype": "T1: the co-spec names both modes with weight — recording ratings (do-data: 'I can record ratings of media') and consuming others' ratings / recommendations (read: 'compile those records into recommendations'). arch:mixed.",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "An app where I can record ratings of media (movies, music, books), and other people can do the same."
+    },
+    {
+      "id": "a2",
+      "text": "Use a list of people I follow (pre-seeded from my Bluesky follows), check if they have ratings of media, and if so compile those records into recommendations."
+    },
+    {
+      "id": "a3",
+      "text": "At first there won't be much data; when there's enough, an algorithm matches my interests with similar users among people I follow."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "description": "record a rating of a piece of media (score + note)",
+      "dataTypeIds": ["dt-media", "dt-rating"]
+    },
+    {
+      "id": "r2",
+      "type": "read",
+      "answerIds": ["a1"],
+      "description": "see ratings of a given media, aggregated across everyone",
+      "dataTypeIds": ["dt-media", "dt-rating"],
+      "readIds": ["m-get-ratings-for-media"]
+    },
+    {
+      "id": "r3",
+      "type": "read",
+      "answerIds": ["a2"],
+      "description": "read the list of people I follow (from my Bluesky follows)",
+      "dataTypeIds": ["dt-follow"]
+    },
+    {
+      "id": "r4",
+      "type": "read",
+      "answerIds": ["a2", "a3"],
+      "description": "see recommendations — media compiled/matched from followed users' ratings",
+      "dataTypeIds": ["dt-media"],
+      "readIds": ["m-get-recommendations"]
+    },
+    {
+      "id": "r5",
+      "type": "do-ui",
+      "answerIds": ["a1"],
+      "//desc": "DQ-29 rate-flow selection affordance (co-spec extension). Pick the media kind (movie/music/book), then look up the specific work in that kind's external catalog. A no-data input: the catalog lookup is implementation (meta-pattern); it yields (kind, title, externalId) that the rate form (r1) creates-or-finds an owned Media from. Folded into the rate form by T15 (one consumer, no purpose of its own) — see c-rate-media.",
+      "description": "pick the media kind and look up the work in its catalog"
+    },
+    {
+      "id": "r6",
+      "type": "do-ui",
+      "answerIds": ["a1"],
+      "//desc": "DQ-29 read-flow selection affordance (co-spec extension). Search over owned Media by title to choose which media's ratings to view. A no-data input (the #6 c-place-search analogue), kept as its own component because it parameterizes a separate results read — see c-media-search.",
+      "description": "search owned media by title"
+    },
+    {
+      "id": "r7",
+      "type": "read",
+      "answerIds": ["a1"],
+      "//desc": "DQ-29 read-flow results (co-spec extension). The in-place list of owned Media matching the title search; selecting one drills into its media-detail view (the aggregated-ratings read). The #6 search-results -> drill-down pattern, now over owned Media.",
+      "description": "see the media matching the search, and drill into one to view its ratings",
+      "dataTypeIds": ["dt-media"]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-rating",
+      "name": "Rating",
+      "cardinality": "collection",
+      "source": "new",
+      "//mergeIdentity": "Reads-refactor addition (2026-09-01): the structural identity question fires for every written type read beyond self — ratings answer 'each record distinct' (the note's point-5 parenthetical), so per-record. The old flow never asked.",
+      "mergeIdentity": "per-record",
+      "fields": [
+        { "name": "score", "type": "number", "required": true },
+        {
+          "name": "note",
+          "type": "text",
+          "required": false,
+          "//note": "The sketch's optional free-text note accompanying a rating; the co-spec's 'ratings' carry a score, the note is the optional commentary."
+        },
+        {
+          "name": "media",
+          "type": "reference",
+          "refTarget": "dt-media",
+          "required": true,
+          "//ref": "CROSS-REPO reference (DQ-22 precedent): an AT-URI strong ref to a Media record that may live in another user's repo. Two users' ratings of the same work group under one Media via this reference; the appview aggregates by it. Convergence ultimately keys on the referenced Media's externalId {authority,value} pair (DQ-25). No system-id: a Media is referenced, never co-edited."
+        }
+      ]
+    },
+    {
+      "id": "dt-media",
+      "name": "Media",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "values": ["movie", "music", "book"],
+          "required": true,
+          "//kind": "DQ-25: the media-kind discriminator (co-spec: 'movies, music, books'). Making kind explicit up front dissolves the 'one authority across three kinds' objection — it routes which external catalog is valid for the sibling externalId (movie->tmdb, book->isbn, music->musicbrainz). That routing is APP-level validation (meta-pattern), not a schema constraint."
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true,
+          "//title": "Display metadata (DQ-25 hybrid: Media is owned and queryable). The owned-record half of the hybrid identity — what the read-flow media search keys on (r6/r7)."
+        },
+        {
+          "name": "externalId",
+          "type": "external-id",
+          "authorities": ["tmdb", "isbn", "musicbrainz"],
+          "required": true,
+          "//externalId": "DQ-25: the convergence key — the new external-id field kind (NOT plain text; it marks a canonical external reference STRUCTURALLY, the DQ-16 text-URL tradeoff resolved the other way because identity convergence is load-bearing for recommendations). Stored value is an {authority,value} pair; two Media with an equal pair denote the SAME external entity, so the appview groups ratings under one media identity (the canonical-aggregator-moat crossing — moat #4, identity federated to existing authorities). The framework is authority-agnostic (DQ-25(b)): it names NO catalog; #9's co-spec supplies the open-bottom authorities list [tmdb,isbn,musicbrainz]. The catalog lookup mechanism is implementation."
+        }
+      ]
+    },
+    {
+      "id": "dt-follow",
+      "name": "Follow",
+      "cardinality": "collection",
+      "source": "existing-lexicon",
+      "lexicon": { "nsid": "app.bsky.graph.follow" },
+      "//lexicon": "NSID-only (DQ-19 / #5 precedent): a lexicon has no per-schema content version; the NSID is the shape contract (compatible-only evolution within it). app.bsky.graph.follow is the Bluesky follow record.",
+      "//fields": "Declared projection (DQ-19): only the field a component binds, snapshotted from the consulted lexicon. The follow read and the recommendation corpus need the followed account's identity only.",
+      "fields": [
+        {
+          "name": "subject",
+          "type": "text",
+          "required": true,
+          "//subject": "The followed account's DID (the #5/DQ-27 minimal faithful follow-list projection). The recommendation method derives its cohort from these subjects."
+        }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "id": "m-get-ratings-for-media",
+      "name": "getRatingsForMedia",
+      "from": "network",
+      "answeredBy": { "contract": "declared" },
+      "//answeredBy": "Reads-refactor translation of served:appview (2026-09-01, mechanical): a network read whose contract is DECLARED in this spec — answered by the app's own deployment (servedBy absent; runnable-default guarantee as before). The cross-repo merge is implementation (meta-pattern); the read declares only the I/O shape.",
+      "description": "Aggregate all ratings of a given media, across every user's repo, grouped by the media's externalId. The cross-repo merge is implementation; the method declares only the I/O shape.",
+      "inputs": [
+        { "name": "media", "type": { "dataTypeId": "dt-media" } }
+      ],
+      "//input": "DQ-29: the per-call caller parameter is the selected media; the RUNTIME media value rides the inbound drill-down parameterizes edge (c-media-results -> v-media-detail). The static signature is dt-media.",
+      "returns": { "dataTypeId": "dt-rating", "list": true }
+    },
+    {
+      "id": "m-get-recommendations",
+      "name": "getRecommendations",
+      "derived": true,
+      "//derived": "Reads-refactor translation of served:computed (2026-09-01, mechanical): DQ-26's collect-vs-derive line survives as the read's derived flag — collaborative filtering that derives recommended media present in no single source record. A derived read carries no from; its corpus locations ride the derivesFrom entries.",
+      "description": "Derive recommended media for the current user by matching their interests against similar users among those they follow. The matching algorithm is implementation (meta-pattern); the method declares only the I/O shape, the corpus, and the engine location.",
+      "derivesFrom": [
+        { "dataTypeId": "dt-follow", "from": "self" },
+        { "dataTypeId": "dt-rating", "from": "network" }
+      ],
+      "//derivesFrom": "DQ-28's corpus, each entry now carrying its own from (reads-refactor point 6 — types no longer say where their records live). The follow-list correction rides here: app.bsky.graph.follow records are the USER'S OWN, written to their own repo, so the corpus entry is honestly from:self — the old read-appview label entangled someone-else's-format with someone-else's-service. The ratings corpus is the whole network's. Distinct from input; a pure static declaration — no parameterizes edge.",
+      "returns": { "dataTypeId": "dt-media", "list": true },
+      "//returns": "DQ-28 (co-spec extension fixed the output): a list of owned Media — the recommendations resolve to Media records the user can then drill into.",
+      "//input-absent": "No input (DQ-28): the subject is the ambient current user, not a selected per-call parameter, so there is no parameterizes edge feeding this method.",
+      "answeredBy": { "contract": "declared", "servedBy": "did:plc:recommendengine0000000000000" },
+      "//servedBy": "DQ-26 (re-resolved 2026-06-22, superseding the 2026-06-13 origin/provenance model): the recommendation ENGINE is a CALLABLE SERVICE referenced by DID — a third-party ATProto service that serves this XRPC method (the appview / feed-generator pattern: the generated app resolves the DID -> service endpoint and calls {endpoint}/xrpc/getRecommendations with the corpus, getting a list of Media). NOT a fetched template (the old Inlay analogy was wrong — you can't fetch-and-run code). The DID is the provenance: portable, verifiable, lexicon-typed/reusable (moat #4). Absent servedBy would mean the app's own appview/engine (first-party). servedBy is DID-only — a bare URL would be deploy config behind a first-party engine. The algorithm itself stays implementation (meta-pattern); the method declares only I/O shape + corpus + this engine location. No methods[].origin field (dropped — derivable from servedBy presence). Generation ships a runnable default so the app works out of the box; this DID is the chosen published engine."
+    }
+  ],
+  "components": [
+    {
+      "id": "c-rate-media",
+      "name": "rate media",
+      "openDescription": "a kind-picker (movie/music/book) then a catalog lookup, then a score+note form; creates-or-finds an owned Media keyed by externalId and writes a Rating referencing it",
+      "//bindings": "card:req-fanin — folds the rate-flow selection (r5: pick kind + catalog lookup, do-ui) AND the write (r1: record a rating, do-data) into ONE component. T15 consumer-cardinality: the kind/catalog selection has one consumer (the rate form) and no purpose of its own, so it is the parameter-entry affordance of the write — one component, no parameterizes edge (the tie is internal). The catalog lookup (movie->TMDB / book->ISBN / music->MusicBrainz) yields (kind,title,externalId); the create-or-find of an owned Media and the duplicate convergence are app-level UX (meta-pattern, DQ-25).",
+      "bindings": { "requirementIds": ["r5", "r1"], "dataTypeIds": ["dt-media", "dt-rating"] },
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "//realization": "open, accepted as terminal (acceptedAsTerminal + openDescription, finding 11): a kind-picker + external-catalog search + score/note form fused into one rate flow is a compound the closed componentType set has no single primitive for (the #5/#6 input-atop-data pattern). Completion predicate permits a MARKED open component (DQ-15/16/17). No origin (open carries none)."
+    },
+    {
+      "id": "c-media-search",
+      "name": "media search",
+      "openDescription": "a title input for finding an existing owned Media before viewing its ratings",
+      "//bindings": "do-ui input (r6), binds no data type (a search box over Media titles). Kept as its OWN component (T15) because its value parameterizes a separate in-place results read (c-media-results) — input and results are separate, so the parameterizes edge is drawn.",
+      "bindings": { "requirementIds": ["r6"] },
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "//realization": "open, accepted as terminal (acceptedAsTerminal + openDescription, finding 11): a no-data do-ui input has no bound type to derive a form from (the #5 c-feed-viewer / #6 c-place-search pattern). No origin.",
+      "//parameterizes": "COMPONENT-TARGET species (DQ-24 / #6 precedent): the search input's value parameterizes the in-place results read (c-media-results), which stays on screen — nothing navigates. Target is a COMPONENT, so the edge does not navigate.",
+      "parameterizes": "c-media-results"
+    },
+    {
+      "id": "c-media-results",
+      "name": "media results — the in-place list of owned Media matching the title search; selecting one drills into its detail (aggregated ratings)",
+      "//bindings": "read (r7) over owned Media, filtered in-place by the c-media-search input value. A direct read of the owned single-writer Media type (no appview method — the owned-Media search is local).",
+      "bindings": { "requirementIds": ["r7"], "dataTypeIds": ["dt-media"] },
+      "componentType": "list",
+      "origin": "first-party",
+      "//parameterizes": "VIEW-TARGET species (DQ-29 drill-down): selecting a Media opens its detail view (v-media-detail), parameterized by the selected Media. The runtime Media value rides this drill-down into c-media-detail's getRatingsForMedia input. This is the DQ-24 search-before-drill-down pattern, now over owned Media.",
+      "parameterizes": "v-media-detail"
+    },
+    {
+      "id": "c-media-detail",
+      "name": "media detail",
+      "openDescription": "a selected media's info (kind, title) atop its ratings aggregated across everyone",
+      "//bindings": "card:req-fanin — fulfills the media info display AND r2 (show all its ratings, aggregated). card:multi-datatype — binds Media (info) AND Rating (via the bound method). The ratings arrive via getRatingsForMedia (DQ-23/P7: the read BINDS the method; render derives from returns = list of Rating). Parameterized BY the selected media — the runtime media value rides the inbound drill-down from c-media-results; the method's static input slot is dt-media. Mirrors #6's c-place-detail.",
+      "bindings": { "requirementIds": ["r2"], "dataTypeIds": ["dt-media", "dt-rating"], "readIds": ["m-get-ratings-for-media"] },
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "//realization": "open, accepted as terminal (acceptedAsTerminal + openDescription, finding 11): a media-info header atop an aggregated-ratings list is a compound the closed componentType set has no single primitive for (two data renders fused, like #6's c-place-detail). No origin (open carries none)."
+    },
+    {
+      "id": "c-follows",
+      "name": "follows — the live list of people I follow on Bluesky (the recommendation cohort)",
+      "//bindings": "read (r3) over dt-follow, a LIVE read-appview read of app.bsky.graph.follow (DQ-27). A direct read of the external follow list — no owned method. Shown so the user sees the cohort the recommendations derive over.",
+      "bindings": { "requirementIds": ["r3"], "dataTypeIds": ["dt-follow"] },
+      "componentType": "list",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-recommendations",
+      "name": "recommendations — the media matched from followed users' ratings; a normal first-party UI read binding the computed recommendation method",
+      "//bindings": "read (r4) over Media, served by the COMPUTED getRecommendations method (DQ-23/P7: the read BINDS the method; render derives from returns = list of Media). The engine location (servedBy:<DID>) lives on the METHOD, not here — c-recommendations is a normal first-party read (DQ-26, re-resolved 2026-06-22). Selecting a recommended Media drills into its detail (the same v-media-detail aggregated-ratings view).",
+      "bindings": { "requirementIds": ["r4"], "dataTypeIds": ["dt-media"], "readIds": ["m-get-recommendations"] },
+      "componentType": "list",
+      "origin": "first-party",
+      "//parameterizes": "VIEW-TARGET species (drill-down): a recommended Media opens its detail view, parameterized by the selected Media — reusing the same v-media-detail / getRatingsForMedia path as the search results. Lets the user inspect why a recommendation surfaced (its aggregated ratings).",
+      "parameterizes": "v-media-detail"
+    }
+  ],
+  "views": [
+    {
+      "id": "v-home",
+      "name": "home — rate a new media, search owned media, see your follows, and your recommendations",
+      "//componentIds": "c-rate-media (the kind-picker -> catalog -> rate flow, DQ-29 / DQ-25); c-media-search + c-media-results (search-before-drill-down over owned Media: the search input parameterizes the in-place results, which drill into a media's detail); c-follows (the live Bluesky follow cohort, DQ-27); c-recommendations (the computed recommendations, DQ-26/DQ-28, also drilling into media detail).",
+      "componentIds": ["c-rate-media", "c-media-search", "c-media-results", "c-follows", "c-recommendations"]
+    },
+    {
+      "id": "v-media-detail",
+      "name": "media detail — a selected media's info plus its ratings aggregated across everyone",
+      "//componentIds": "c-media-detail (info + aggregated ratings, parameterized by the media selected via the home drill-down — reached from BOTH c-media-results and c-recommendations).",
+      "componentIds": ["c-media-detail"]
+    }
+  ]
+}

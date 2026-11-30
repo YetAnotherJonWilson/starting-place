@@ -1,0 +1,24 @@
+/*
+ * A small typed-value form on a card (scenario A's inputs and sort steps): each field under
+ * its label, full width, so the form fits the card at every width.
+ */
+@layer components {
+  .card-form-field[hidden],
+  .card-form .card-header[hidden] {
+    display: none;
+  }
+
+  .card-form-field .card-select {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .card-form .card-inline {
+    justify-content: flex-end;
+  }
+
+  .card-form + .card-way-out,
+  .card-form > .card-way-out {
+    margin-block-start: var(--space-row-before);
+  }
+}

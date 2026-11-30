@@ -1,0 +1,239 @@
+/*
+ * The count beside Generate, the incomplete list's modal (§ 1 items 4 and 6;
+ * mockups/ui-02-incomplete.html .incomplete, .scrim, .modal), and the "Edit as text" panel
+ * (§ 1 item 8; not drawn: the modal's look). The marks themselves are changing.css's. Each
+ * value a theme token.
+ */
+@layer components {
+  /* A page's tab carries the mark's dot on its corner (`../marks.ts`). */
+  .view-tabs .is-dangling {
+    position: relative;
+  }
+
+  /* The count beside Generate (ui-02 .incomplete). */
+  .generate-count {
+    padding: var(--space-count-y) var(--space-count-x);
+    font-size: var(--font-size-note);
+    color: var(--color-text-2);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .generate-count:empty {
+    display: none;
+  }
+
+  .generate-count b {
+    font-weight: 600;
+    color: var(--color-warn);
+  }
+
+  /* The modal and the panel: over the whole page, the page behind dimmed. */
+  .incomplete-list,
+  .text-panel {
+    inline-size: min(var(--width-modal), var(--width-modal-max));
+    max-block-size: var(--height-modal-max);
+    padding: var(--space-modal-y) var(--space-modal-x);
+    overflow: auto;
+    color: var(--color-text);
+    background: var(--color-elevated);
+    border: var(--line-thin) solid var(--color-accent-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-modal);
+  }
+
+  .incomplete-list::backdrop,
+  .text-panel::backdrop {
+    background: var(--color-scrim);
+  }
+
+  .incomplete-list-title,
+  .text-panel-title {
+    margin-block-end: var(--space-1);
+    font-size: var(--font-size-modal-title);
+    font-weight: 600;
+  }
+
+  .incomplete-list-sub,
+  .text-panel-sub {
+    margin-block-end: var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-3);
+  }
+
+  .incomplete-group {
+    margin-block-end: var(--space-3);
+  }
+
+  .incomplete-group-head {
+    margin-block-end: var(--space-control-y);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-header);
+    color: var(--color-text-2);
+  }
+
+  .incomplete-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .incomplete-item {
+    display: grid;
+    grid-template-columns: var(--size-mark-list) 1fr auto;
+    gap: var(--space-2);
+    align-items: start;
+    margin-block-end: var(--space-control-y);
+    padding: var(--space-2) var(--space-control-x);
+    font-size: var(--font-size-list-item);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .incomplete-item-mark {
+    inline-size: var(--size-mark-list);
+    block-size: var(--size-mark-list);
+    margin-block-start: var(--line-thick);
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    line-height: var(--size-mark-list);
+    text-align: center;
+    color: var(--color-bg);
+    background: var(--color-warn);
+    border-radius: 50%;
+  }
+
+  .incomplete-item-body {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .incomplete-item-detail {
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+  }
+
+  .incomplete-go {
+    padding: 0;
+    font-size: var(--font-size-note);
+    white-space: nowrap;
+    color: var(--color-accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .incomplete-go:hover {
+    text-decoration: underline;
+  }
+
+  .incomplete-list-row,
+  .text-panel-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin-block-start: var(--space-4);
+  }
+
+  .incomplete-list-hint,
+  .text-panel-warning {
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+  }
+
+  /* The hint on a line of its own, the three buttons under it on the right. */
+  .incomplete-list-hint {
+    flex-basis: 100%;
+  }
+
+  .incomplete-list-spacer {
+    flex: 1;
+  }
+
+  .text-panel-warning {
+    flex: 1 1 var(--width-panel-warning);
+  }
+
+  /* The text panel. */
+  .text-panel-label {
+    display: block;
+    margin-block-end: var(--space-label-after);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-2);
+  }
+
+  .text-panel-box {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--size-text-panel-h);
+    padding: var(--space-textarea-y) var(--space-field-x);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-textarea);
+    color: var(--color-text);
+    white-space: pre;
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-control);
+    resize: vertical;
+  }
+
+  .text-panel-box:focus-visible {
+    border-color: var(--color-accent);
+    outline: none;
+  }
+
+  .text-panel-box[aria-invalid='true'] {
+    border-color: var(--color-warn);
+  }
+
+  .text-panel-note {
+    margin-block-start: var(--space-label-after);
+    font-size: var(--font-size-note);
+    color: var(--color-warn);
+  }
+
+  .text-panel-note[hidden],
+  .text-panel-errors[hidden] {
+    display: none;
+  }
+
+  .text-panel-errors {
+    margin-block-end: var(--space-3);
+    padding: var(--space-fail-y) var(--space-fail-x);
+    background: var(--color-error-glow);
+    border-inline-start: var(--line-notice) solid var(--color-error);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .text-panel-errors-head {
+    font-weight: 600;
+  }
+
+  .text-panel-errors-sentence {
+    font-size: var(--font-size-fail);
+    color: var(--color-text-2);
+  }
+
+  .text-panel-error-list {
+    margin: var(--space-fail-reason-before) 0 0;
+    padding-inline-start: var(--space-4);
+    font-size: var(--font-size-fail);
+  }
+
+  .text-panel-path {
+    font-family: var(--font-mono);
+    color: var(--color-warn);
+  }
+
+  .text-panel .button[aria-disabled='true'] {
+    opacity: var(--opacity-button-disabled);
+    cursor: not-allowed;
+  }
+}

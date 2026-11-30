@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>App Wizard</title>
+    <link rel="stylesheet" href="/src/ui/styles/main.css" />
+  </head>
+  <body>
+    <header id="page-header" hidden></header>
+    <header id="landing-header" class="page-header" hidden></header>
+    <div id="banner"></div>
+    <main>
+      <h1 class="visually-hidden">App Wizard</h1>
+      <div class="workspace" id="workspace" hidden>
+        <div class="left-box" id="left-box">
+          <section class="region answers" id="answers" aria-labelledby="answers-heading">
+            <div class="section-head"><h2 id="answers-heading">Answers</h2></div>
+            <div class="section-body">
+              <ul role="list" id="answers-list" aria-labelledby="answers-heading" aria-live="polite"></ul>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="region requirements" id="requirements" aria-labelledby="requirements-heading">
+            <div class="section-head"><h2 id="requirements-heading">Requirements</h2></div>
+            <div class="section-body">
+              <ul role="list" id="requirements-list" aria-labelledby="requirements-heading"></ul>
+            </div>
+          </section>
+        </div>
+        <section class="region diagram" id="diagram" aria-label="App diagram">
+          <section class="region map-data" id="data" aria-labelledby="data-heading">
+            <h2 class="visually-hidden" id="data-heading">Data</h2>
+          </section>
+        </section>
+        <div id="generate"></div>
+        <div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
+      </div>
+      <div class="sheet" id="sheet" hidden></div>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>

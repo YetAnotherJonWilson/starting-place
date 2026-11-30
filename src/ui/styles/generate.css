@@ -1,0 +1,369 @@
+/*
+ * The generate dialog (§ 1 items 11 and 13; mockups/ui-27-generate-dialog.html .gd and its
+ * step list, ui-22 scene 4's first screen, ui-02's breaking-records warning) and the built
+ * card's address row (ui-28 .res, .dlg.built). The failure block is the card's failure strip
+ * (frame.css), mockup 11's. Each value a theme token.
+ */
+@layer components {
+  .generate-dialog {
+    inline-size: min(var(--width-generate), var(--width-modal-max));
+    max-block-size: var(--height-modal-max);
+    padding: var(--space-generate-top) var(--space-generate-x) var(--space-generate-bottom);
+    overflow: auto;
+    font-size: var(--font-size-generate);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-generate);
+  }
+
+  .generate-dialog::backdrop {
+    background: var(--color-scrim);
+  }
+
+  .generate-title {
+    margin-block-end: var(--space-generate-title-after);
+    font-size: var(--font-size-generate-title);
+    font-weight: 600;
+  }
+
+  .generate-title:focus {
+    outline: none;
+  }
+
+  .generate-lead {
+    margin: var(--space-generate-lead);
+    color: var(--color-text-2);
+  }
+
+  .generate-dialog code {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-generate-code);
+    color: var(--color-text-2);
+    overflow-wrap: anywhere;
+  }
+
+  .generate-code-line {
+    display: block;
+  }
+
+  /* The description and the author. */
+  .generate-field {
+    display: grid;
+    grid-template-columns: var(--size-generate-label) 1fr;
+    gap: var(--space-generate-field-gap);
+    align-items: start;
+    margin-block-end: var(--space-generate-field-after);
+  }
+
+  .generate-field label {
+    padding-block-start: var(--space-generate-label-top);
+    color: var(--color-text-3);
+  }
+
+  .generate-input {
+    inline-size: 100%;
+    padding: var(--space-generate-input);
+    font: inherit;
+    line-height: var(--line-height-fields);
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-sm);
+    resize: vertical;
+  }
+
+  .generate-input:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  /* The extras, each a tick. */
+  .generate-extras {
+    margin: var(--space-generate-extras);
+    padding-block: var(--space-generate-extras-y);
+    border-block: var(--line-thin) solid var(--color-border);
+  }
+
+  .generate-tick {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-generate-tick-gap);
+    padding-block: var(--space-generate-tick-y);
+    font-size: var(--font-size-generate-step);
+  }
+
+  .generate-tick input {
+    inline-size: var(--size-generate-box);
+    block-size: var(--size-generate-box);
+    margin: 0;
+    accent-color: var(--color-accent);
+  }
+
+  .generate-meta {
+    margin-inline-start: var(--space-generate-meta-before);
+    font-size: var(--font-size-generate-meta);
+    color: var(--color-text-3);
+    overflow-wrap: anywhere;
+  }
+
+  /* Grayed out where it stands, its reason on hover or focus (§ 1 item 21). */
+  .generate-tick[data-state='off'] > :is(input, label) {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  .generate-tick[data-state='fixed'] > input {
+    opacity: var(--opacity-button-disabled);
+  }
+
+  .generate-why {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: var(--z-tip);
+    display: none;
+    padding: var(--space-generate-why);
+    font-size: var(--font-size-generate-meta);
+    color: var(--color-text);
+    background: var(--color-elevated);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+  }
+
+  .generate-tick:hover > .generate-why,
+  .generate-tick:focus-within > .generate-why {
+    display: block;
+  }
+
+  /* What will happen. */
+  .generate-what {
+    font-size: var(--font-size-generate-sub);
+    color: var(--color-text-2);
+  }
+
+  .generate-what-head {
+    margin-block-end: var(--space-generate-what-head-after);
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .generate-what-list {
+    margin: 0;
+    padding-inline-start: var(--space-generate-list-indent);
+  }
+
+  .generate-what-list li {
+    padding-block: var(--space-generate-item-y);
+  }
+
+  .generate-what-list small {
+    display: block;
+    font-size: var(--font-size-generate-meta);
+    line-height: var(--line-height-generate-small);
+    color: var(--color-text-3);
+  }
+
+  /* The breaking-records warning, a box above the buttons (ui-02 .gen .warn). */
+  .generate-warning {
+    margin-block-start: var(--space-generate-warn-before);
+    padding: var(--space-generate-warn);
+    color: var(--color-text);
+    background: var(--color-warn-glow);
+    border: var(--line-thin) solid var(--color-warn);
+    border-radius: var(--radius-md);
+  }
+
+  .generate-warning-head {
+    display: block;
+    font-size: var(--font-size-generate-warn-head);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-header);
+    color: var(--color-warn);
+  }
+
+  .generate-warning ul {
+    margin: var(--space-generate-warn-list-before) 0 0;
+    padding-inline-start: var(--space-generate-warn-list);
+  }
+
+  /* The bottom row. */
+  .generate-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-generate-row-gap);
+    align-items: center;
+    margin-block-start: var(--space-generate-row-before);
+  }
+
+  .generate-spacer {
+    flex: 1;
+  }
+
+  /* The steps: the list of what will happen, each line with its state. */
+  .generate-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: var(--line-thin) solid var(--color-border);
+  }
+
+  .generate-step {
+    display: grid;
+    grid-template-columns: var(--size-generate-mark-col) 1fr;
+    gap: var(--space-generate-step-gap);
+    align-items: start;
+    padding-block: var(--space-generate-step-y);
+    font-size: var(--font-size-generate-step);
+    color: var(--color-text-3);
+    border-block-end: var(--line-thin) solid var(--color-border);
+  }
+
+  .generate-step > .generate-mark {
+    margin-block-start: var(--space-generate-mark-top);
+  }
+
+  .generate-step:is([data-state='run'], [data-state='fail'], [data-state='stop']) {
+    color: var(--color-text);
+  }
+
+  .generate-step[data-state='done'] {
+    color: var(--color-text-2);
+  }
+
+  .generate-more {
+    grid-column: 2;
+  }
+
+  .generate-lexicon {
+    display: grid;
+    grid-template-columns: var(--size-generate-mark) 1fr;
+    gap: var(--space-generate-sub-gap);
+    align-items: center;
+    padding-block: var(--space-generate-sub-y);
+    font-size: var(--font-size-generate-sub);
+    color: var(--color-text-3);
+  }
+
+  .generate-lexicon[data-state='done'] {
+    color: var(--color-text-2);
+  }
+
+  .generate-lexicon:is([data-state='run'], [data-state='fail']) {
+    color: var(--color-text);
+  }
+
+  .generate-note {
+    margin-block-start: var(--space-generate-note-before);
+    font-size: var(--font-size-note);
+    line-height: var(--line-height-generate-small);
+    color: var(--color-text-2);
+  }
+
+  /* The marks: an empty ring not reached, the spinner (mockup 02's) running, a tick done, the
+     error color failed, a square stopped. */
+  .generate-mark {
+    display: inline-block;
+    flex: none;
+    inline-size: var(--size-generate-mark);
+    block-size: var(--size-generate-mark);
+    font-size: var(--font-size-generate-mark);
+    font-weight: 700;
+    line-height: calc(var(--size-generate-mark) - 2 * var(--line-generate-mark));
+    text-align: center;
+    border: var(--line-generate-mark) solid var(--color-border-2);
+    border-radius: var(--radius-pill);
+  }
+
+  .generate-lexicon > .generate-mark {
+    inline-size: var(--size-generate-mark-sub);
+    block-size: var(--size-generate-mark-sub);
+    font-size: var(--font-size-generate-mark-sub);
+    line-height: calc(var(--size-generate-mark-sub) - 2 * var(--line-generate-mark));
+  }
+
+  [data-state='run'] > .generate-mark {
+    border-color: var(--color-accent);
+    border-block-start-color: transparent;
+    animation: generate-spin var(--motion-generate-spin) linear infinite;
+  }
+
+  [data-state='done'] > .generate-mark {
+    color: var(--color-bg);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  [data-state='fail'] > .generate-mark {
+    color: var(--color-bg);
+    background: var(--color-error);
+    border-color: var(--color-error);
+  }
+
+  [data-state='stop'] > .generate-mark {
+    font-size: var(--font-size-generate-mark-stop);
+    color: var(--color-text-2);
+    border-color: var(--color-text-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-state='run'] > .generate-mark {
+      animation: none;
+    }
+  }
+
+  @keyframes generate-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  /* The result: the address with its link (ui-27 .res; ui-28's row at the card's width). */
+  .generate-result {
+    margin-block-start: var(--space-generate-result-before);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-accent-line);
+    border-radius: var(--radius-md);
+  }
+
+  .generate-result-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-generate-result-gap);
+    align-items: center;
+    padding: var(--space-generate-result);
+  }
+
+  .generate-result-row strong {
+    font-size: var(--font-size-generate-result);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .generate-address {
+    grid-column: 1 / -1;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-generate-code);
+    color: var(--color-text-2);
+    overflow-wrap: anywhere;
+  }
+
+  .generate-open {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: var(--font-size-generate);
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  /* The built card is wider, so that its buttons fit on one row (ui-28 .dlg.built). */
+  .card[data-step='finished'][data-built] {
+    inline-size: var(--width-card-built);
+  }
+}

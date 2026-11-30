@@ -1,0 +1,49 @@
+{
+  "appspec": "0",
+  "app": {
+    "name": "Audience-split Profile",
+    "description": "A personal profile page that renders differently by viewer identity: the owner sees an editable owner-view, a visitor sees a read-only public-view. No navigation is modeled between the two views (view:multi)."
+  },
+  "archetype": "mixed",
+  "answers": [
+    { "id": "a1", "text": "Set up and edit my profile" },
+    { "id": "a2", "text": "Display the profile" }
+  ],
+  "requirements": [
+    { "id": "r1", "type": "do-data", "answerIds": ["a1"], "description": "edit my profile", "dataTypeIds": ["dt-profile"] },
+    { "id": "r2", "type": "read", "answerIds": ["a2"], "description": "display the profile", "dataTypeIds": ["dt-profile"] }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-profile",
+      "name": "Profile",
+      "cardinality": "singleton",
+      "source": "new",
+      "fields": [
+        { "name": "displayName", "type": "text", "required": true },
+        { "name": "bio", "type": "text", "required": true },
+        { "name": "location", "type": "text", "required": false }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "c-profile-display",
+      "name": "profile display",
+      "componentType": "detail",
+      "origin": "first-party",
+      "bindings": { "requirementIds": ["r2"], "dataTypeIds": ["dt-profile"] }
+    },
+    {
+      "id": "c-profile-edit",
+      "name": "profile edit form",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": { "requirementIds": ["r1"], "dataTypeIds": ["dt-profile"] }
+    }
+  ],
+  "views": [
+    { "id": "v-owner", "name": "owner view", "componentIds": ["c-profile-display", "c-profile-edit"] },
+    { "id": "v-public", "name": "public view", "componentIds": ["c-profile-display"] }
+  ]
+}

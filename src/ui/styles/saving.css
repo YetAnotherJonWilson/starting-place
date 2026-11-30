@@ -1,0 +1,148 @@
+/*
+ * The header's saving and account parts (§ 1 *Across every screen* and item 10, § 7 item 1
+ * point 3): the way back "← Dashboard /" (mockups/ui-04-layout-d.html .back, .sep), the saved
+ * mark and its popover (mockups/ui-11-notices.html .mark, .pop), the handle and Sign in, and
+ * the note under a dimmed menu entry. Each value a theme token.
+ */
+@layer components {
+  .header-slot[hidden],
+  .header-slot > [hidden],
+  .save-mark[hidden],
+  .save-pop[hidden] {
+    display: none;
+  }
+
+  .header-back-slot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .header-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: calc(-1 * var(--space-2));
+    padding: var(--space-back-y) var(--space-back-end) var(--space-back-y) var(--space-back-start);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-2);
+    text-decoration: none;
+    border-radius: var(--radius-control);
+  }
+
+  .header-back:hover,
+  .header-back:focus-visible {
+    background: var(--color-elevated);
+    color: var(--color-text);
+  }
+
+  .header-back-arrow {
+    font-size: var(--font-size-back-arrow);
+    line-height: 1;
+  }
+
+  .header-sep {
+    margin: 0 calc(-1 * var(--space-1));
+    font-size: var(--font-size-header-sep);
+    color: var(--color-border);
+  }
+
+  .header-account {
+    position: relative;
+  }
+
+  .save-mark {
+    padding: var(--space-save-mark-y) var(--space-save-mark-x);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .save-mark:hover {
+    background: var(--color-elevated);
+  }
+
+  .save-mark:is([data-state='unable'], [data-state='changed-elsewhere']) {
+    color: var(--color-warn);
+  }
+
+  .save-pop {
+    position: fixed;
+    z-index: var(--z-save-pop);
+    inline-size: min(var(--width-save-pop), calc(100vw - 2 * var(--space-2)));
+    padding: var(--space-save-pop-y) var(--space-save-pop-x);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-2);
+    background: var(--color-elevated);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .save-pop:focus {
+    outline: none;
+  }
+
+  .save-pop:focus-visible {
+    outline: var(--line-thin) solid var(--color-accent);
+  }
+
+  .save-pop-line {
+    margin: 0;
+  }
+
+  .save-pop-reason {
+    margin: var(--space-save-pop-reason);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+  }
+
+  .save-pop-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  /* A dimmed entry's note, under it: on hover and focus, and always on a screen without hover. */
+  .header-menu-note {
+    display: none;
+    padding: 0 var(--space-control-x) var(--space-menu-note-after);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+  }
+
+  li:hover > .header-menu-note,
+  .header-menu-item:focus-visible + .header-menu-note {
+    display: block;
+  }
+
+  @media (hover: none) {
+    .header-menu-note {
+      display: block;
+    }
+  }
+
+  /* Below 1024px (not drawn): the way back is its arrow alone, still named "Dashboard", and a
+     long handle is cut short, so the header keeps to as few lines as it can. */
+  @media (width < 1024px) {
+    .header-back-label {
+      position: absolute;
+      inline-size: var(--size-hidden);
+      block-size: var(--size-hidden);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .header-handle {
+      max-inline-size: var(--width-phone-handle);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

@@ -1,0 +1,221 @@
+/*
+ * The page around the workspace: the header (§ 1 item 16; mockups/ui-04-layout-d.html .hdr,
+ * .mode, .reenter, .burger), the banner under it (§ 1 item 21; mockups/ui-11-notices.html
+ * .banner), the card's failure strip (§ 1 item 13; ui-11 .fail.strip) and the Generate corner
+ * (ui-04 .gen-corner). Each value a theme token.
+ */
+@layer components {
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface-2);
+    border-block-end: var(--line-thin) solid var(--color-border);
+  }
+
+  .header-name {
+    font-weight: 600;
+    font-size: var(--font-size-name);
+  }
+
+  .header-workflow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-mode-y) var(--space-mode-x);
+    font-size: var(--font-size-mode);
+    color: var(--color-text-3);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-pill);
+  }
+
+  .header-workflow b {
+    font-weight: 400;
+    color: var(--color-accent);
+  }
+
+  .header-reenter {
+    padding: 0 var(--space-reenter-x);
+    font-size: var(--font-size-reenter);
+    color: var(--color-accent);
+    background: transparent;
+    border: var(--line-thin) solid var(--color-accent);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  .header-reenter[hidden] {
+    display: none;
+  }
+
+  .header-spacer {
+    flex: 1;
+  }
+
+  .header-menu {
+    position: relative;
+  }
+
+  .button.header-burger {
+    padding: var(--space-burger-y) var(--space-burger-x);
+    font-size: var(--font-size-burger);
+    line-height: 1;
+  }
+
+  .header-menu-list {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-1));
+    inset-inline-end: 0;
+    z-index: var(--z-menu);
+    min-inline-size: var(--width-menu);
+    margin: 0;
+    padding: var(--space-1);
+    list-style: none;
+    background: var(--color-elevated);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .header-menu-list[hidden] {
+    display: none;
+  }
+
+  .header-menu-item {
+    display: block;
+    inline-size: 100%;
+    padding: var(--space-control-y) var(--space-control-x);
+    font-size: var(--font-size-sm);
+    text-align: start;
+    color: var(--color-text);
+    background: none;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .header-menu-item:hover,
+  .header-menu-item:focus-visible {
+    background: var(--color-accent-glow);
+    outline: none;
+  }
+
+  .header-menu-item[aria-disabled='true'] {
+    color: var(--color-text-3);
+    cursor: default;
+  }
+
+  /* The banner: full width under the header, one sentence, its button right after the text. */
+  .banner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-banner-y) var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    border-block-end: var(--line-thin) solid var(--color-border);
+  }
+
+  .banner[hidden] {
+    display: none;
+  }
+
+  .banner[data-tone='error'] {
+    background: var(--color-error-glow);
+    border-inline-start: var(--line-notice) solid var(--color-error);
+  }
+
+  .banner[data-tone='warn'] {
+    background: var(--color-warn-glow);
+    border-inline-start: var(--line-notice) solid var(--color-warn);
+  }
+
+  .banner-mark {
+    font-weight: 700;
+  }
+
+  .banner[data-tone='error'] .banner-mark {
+    color: var(--color-error);
+  }
+
+  .banner[data-tone='warn'] .banner-mark {
+    color: var(--color-warn);
+  }
+
+  .banner-message small {
+    margin-inline-start: var(--space-1);
+    font-size: inherit;
+    color: var(--color-text-2);
+  }
+
+  /* The failure strip under the card's body (ui-11 scenario A step 2). */
+  .card-failure {
+    margin-block-start: var(--space-fail-before);
+    padding: var(--space-fail-y) var(--space-fail-x);
+    background: var(--color-error-glow);
+    border-inline-start: var(--line-notice) solid var(--color-error);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .card-failure-heading {
+    margin-block-end: var(--space-fail-head-after);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .card-failure-sentence {
+    font-size: var(--font-size-fail);
+    color: var(--color-text-2);
+  }
+
+  .card-failure-reason {
+    margin-block-start: var(--space-fail-reason-before);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-2);
+    overflow-wrap: anywhere;
+  }
+
+  /* The finished card's row: Back on the left, the other two on the right. */
+  .card-spacer {
+    flex: 1;
+  }
+
+  .card-buttons:has(.card-spacer) {
+    flex-wrap: wrap;
+  }
+
+  /* Generate in the workspace's corner, dimmed while anything is incomplete. */
+  .generate-corner {
+    position: fixed;
+    inset-inline-end: var(--space-4);
+    inset-block-end: var(--space-4);
+    z-index: var(--z-generate);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-1);
+  }
+
+  .generate-line {
+    font-size: var(--font-size-note);
+    color: var(--color-text-2);
+  }
+
+  .generate-line:empty {
+    display: none;
+  }
+
+  .button.primary[aria-disabled='true'] {
+    color: var(--color-text-3);
+    background: var(--color-elevated);
+    border-color: var(--color-border);
+    cursor: not-allowed;
+  }
+
+  .generate-corner[inert] {
+    opacity: var(--opacity-muted);
+  }
+}

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landing tour · design preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; }
+  :root {
+    --bg: #0c0c14; --paper: #16161f; --fill: #1e1e2a; --fill-2: #262634; --ink: #d8d8e4; --ink-2: #9a9ab0; --ink-3: #62627a;
+    --line: #3a3a4c; --line-2: #55556a; --sel: #00e5ff; --sel-dim: rgba(0,229,255,0.14);
+    --t-fast: 180ms; --t-slow: 600ms;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink);
+    font-size: 0.9rem; line-height: 1.5; padding: 1.5rem 2rem 4rem; }
+  h1 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.3rem; }
+  h2 { font-size: 0.95rem; font-weight: 600; margin: 2.2rem 0 0.2rem; }
+  .intro, .sub, .notes { color: var(--ink-2); font-size: 0.82rem; max-width: 76rem; }
+  .intro { margin-bottom: 1rem; }
+  .sub { margin-bottom: 0.6rem; }
+  .notes { margin-top: 0.6rem; }
+  .notes b { color: var(--ink); font-weight: 600; }
+  .btn { display: inline-block; border: 1px solid var(--line-2); border-radius: 4px; padding: 0.3rem 0.8rem; color: var(--ink); background: var(--fill); font-size: 0.78rem; white-space: nowrap; cursor: pointer; }
+  .btn.ghost { background: none; color: var(--ink-2); }
+  .btn.sm { padding: 0.15rem 0.5rem; font-size: 0.7rem; }
+  .btn.cur { border-color: var(--sel); color: var(--sel); }
+  .ctl { font-size: 0.72rem; color: var(--ink-3); margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+  .ctl .sep { width: 1px; height: 1rem; background: var(--line); margin: 0 0.3rem; }
+
+  /* ---- the screen ---- */
+  .screen { width: 1280px; height: 720px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+    position: relative; overflow: hidden; font-size: 0.78rem; color: var(--ink-2); }
+
+  /* the wizard's header bar */
+  .hdr { height: 44px; border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 1rem; gap: 0.8rem; color: var(--ink); background: var(--paper); position: relative; z-index: 12; }
+  .hdr .name { font-weight: 600; }
+  .hdr .sp { flex: 1; }
+  .hdr .hand { color: var(--ink-2); font-size: 0.74rem; }
+  .hdr .menu { color: var(--ink-2); font-size: 1rem; }
+  /* the owner's controls, in the header since 2026-10-18 (§ 7 item 2), as mockup 13 draws them: the switch, two words with an underline that slides, and the status line beside it,
+     one control that opens the status popover (ruled 2026-10-20; the popover is drawn in mockup 13). In this drawing the header is Maya's through the whole tour; only the
+     stranger's view (#visitor) shows the visitor's own header, with Sign in and nothing else */
+  .hdr .own { display: none; }
+  .screen.tour .hdr .own { display: contents; }
+  .screen.tour .hdr #hsign { display: none; }
+  .hdr .sep { width: 1px; height: 18px; background: var(--line-2); }
+  .hdr .mode { display: flex; gap: 16px; font-size: 0.76rem; letter-spacing: 0.02em; }
+  .hdr .mode span { position: relative; padding: 2px 0 3px; color: var(--ink-2); cursor: pointer; transition: color var(--t-fast); }
+  /* the underline moves from one word to the other: it draws in toward the left under Public page as it grows leftward under Dashboard */
+  .hdr .mode span::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--sel); transform: scaleX(0); transition: transform 450ms cubic-bezier(.4,0,.2,1); }
+  .hdr .mode .md::after { transform-origin: 100% 50%; }
+  .hdr .mode .mp::after { transform-origin: 0 50%; }
+  .screen.dash .hdr .mode .md, .screen:not(.dash) .hdr .mode .mp { color: var(--ink); font-weight: 600; }
+  .screen.dash .hdr .mode .md::after, .screen:not(.dash) .hdr .mode .mp::after { transform: scaleX(1); }
+  .hdr .stat { color: var(--ink-3); font-size: 0.72rem; white-space: nowrap; padding: 6px 0; cursor: pointer; }
+  .hdr .stat .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--sel); margin-right: 6px; vertical-align: 1px; }
+  .screen.dash .hdr .stat .dot { background: var(--ink-3); }
+  .hdr .stat .chev { color: var(--ink-3); margin-left: 4px; font-size: 0.8rem; }
+  .hdr .stat .wd, .screen.dash .hdr .stat .wp { display: none; }
+  .screen.dash .hdr .stat .wd { display: inline; }
+  .skip { font-size: 0.9rem; font-weight: 700; color: var(--bg); background: var(--sel); border: 1px solid var(--sel); border-radius: 6px;
+    padding: 0.35rem 1.1rem; cursor: pointer; box-shadow: 0 0 0 3px var(--sel-dim); transition: opacity var(--t-fast), filter var(--t-fast); }
+  .skip:hover { filter: brightness(1.15); }
+  /* the tour's own furniture, out of the header: a strip floating in the bottom right corner of the page, inset 13px like the arrows, with the dots, Sign in and Make your own page.
+     Bottom right because the foot's center is where the band caption (scenes 2 and 7) and the repo card (scene 3) sit; the strip is 425px wide, so both are kept left of x 844: the band caption spans the page's left edge to 813, the repo card ends at 808 */
+  .tourbar { position: absolute; right: 13px; bottom: 14px; z-index: 12; display: flex; align-items: center; gap: 0.9rem; padding: 0.35rem 0.5rem 0.35rem 1rem;
+    background: rgba(8,8,14,0.88); border: 1px solid var(--line-2); border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.45); backdrop-filter: blur(4px); }
+  .tourbar .tsep { width: 1px; height: 18px; background: var(--line-2); }
+  /* the Strip knob: light, a neutral near-white pill with dark text, ruled 2026-10-24 because the dark pill sits over the darkest part of the picture, the hills, and does not stand out there; dark is kept as the record.
+     The dots go dark on light, Sign in becomes a dark-outlined button, Make your own page keeps its cyan */
+  .screen.light .tourbar { background: rgba(247,247,250,0.96); border-color: rgba(0,0,0,0.18); box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  .screen.light .tourbar .tsep { background: rgba(0,0,0,0.18); }
+  .screen.light .tourbar .dots i { background: rgba(20,20,30,0.28); }
+  .screen.light .tourbar .dots i.seen { background: rgba(20,20,30,0.55); }
+  .screen.light .tourbar .dots i.on { background: #14141e; }
+  .screen.light .tourbar #tsign { color: #14141e; border-color: #14141e; background: none; }
+  .screen.light .tourbar .skip { box-shadow: 0 0 0 3px rgba(0,229,255,0.22); }
+  .screen.visitor .tourbar { display: none; }
+  .screen.q .tourbar .tsep, .screen.q .tourbar #tsign, .screen.q .tourbar #skip { display: none; }
+  .screen.q .tourbar { padding-right: 1rem; }
+  /* where you are in the tour: one dot per scene */
+  .dots { display: flex; gap: 7px; align-items: center; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); cursor: pointer; transition: background var(--t-fast), transform var(--t-fast); }
+  .dots i.on { background: var(--sel); transform: scale(1.3); }
+  .dots i.seen { background: var(--ink-3); }
+  .screen.visitor .dots, .screen.visitor .skip { display: none; }
+
+  /* the arrows: the tour moves only when one is pressed */
+  .arrow { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; z-index: 8; cursor: pointer;
+    background: rgba(8,8,14,0.88); border: 1px solid var(--line-2); color: #fff; font-size: 1.3rem; line-height: 44px; text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45); backdrop-filter: blur(4px); transition: opacity var(--t-fast), transform var(--t-fast), border-color var(--t-fast); user-select: none; }
+  .arrow:hover { border-color: var(--sel); transform: scale(1.06); }
+  .arrow.prev { left: 13px; }
+  .arrow.next { right: 13px; }
+  .arrow.next.pulse { animation: pulse 2.8s ease-in-out infinite; border-color: var(--sel); }
+  @keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(0,0,0,0.45), 0 0 10px rgba(0,229,255,0.25); }
+    50% { transform: scale(1.22); box-shadow: 0 8px 24px rgba(0,0,0,0.45), 0 0 36px rgba(0,229,255,0.85), 0 0 4px rgba(0,229,255,0.9); } }
+  .arrow.off { opacity: 0; pointer-events: none; }
+  .screen.visitor .arrow { display: none; }
+  .screen.q .arrow.prev { z-index: 12; }
+
+  /* ---- Maya's page: look A's type and layout, over a picture she chose as her page's background.
+          These are the page's own colors, for the masthead and the colophon ---- */
+  .screen { --p-ink: #f6efe0; --p-ink-2: #d9cfe0; --p-rule: rgba(246,239,224,0.35); --p-accent: #ffc27a;
+    --serif: 'Newsreader', Georgia, serif; --sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; --mono: 'IBM Plex Mono', Menlo, monospace; }
+  .page { position: absolute; inset: 44px 0 0 0; color: var(--p-ink); padding: 0 72px; font-family: var(--sans); font-size: 12px;
+    /* the picture, drawn here as a dusk sky over hills */
+    background:
+      radial-gradient(120% 60% at 20% 118%, #15172a 0 60%, transparent 60.3%),
+      radial-gradient(110% 55% at 85% 120%, #1e2140 0 60%, transparent 60.3%),
+      linear-gradient(180deg, #232a55 0%, #5b4a85 36%, #c9697a 62%, #f0a56b 80%, #f6cf94 100%); }
+  /* each app carries the colors its maker gave it: the same variable names, set again on the app's own panel */
+  .bands, .repo { --p-paper: #f5f1e8; --p-ink: #1b1a17; --p-ink-2: #6f695f; --p-rule: #cfc7b8; --p-accent: #c8412a; }
+  .reading .pub-only { --p-paper: #dde5df; --p-ink: #1b2421; --p-ink-2: #5c6a64; --p-rule: #b7c4bc; --p-accent: #2f6f5e; }
+  .reading .habits { --p-paper: #e3dfec; --p-ink: #201c2b; --p-ink-2: #655f75; --p-rule: #c3bdd2; --p-accent: #6a4fb3; }
+  .shows .box { --p-paper: #1b1a17; --p-ink: #f1ead9; --p-ink-2: #a59d8d; --p-rule: #4b463e; --p-accent: #e3b23c; }
+  .bands, .reading .pub-only, .reading .habits, .shows .box { background: var(--p-paper); color: var(--p-ink); }
+
+  /* the masthead */
+  .mast { display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 44px 0 16px; border-bottom: 1px solid var(--p-ink);
+    transition: opacity var(--t-slow), filter var(--t-slow); }
+  .mast .nm { font-family: var(--serif); font-weight: 400; font-size: 58px; line-height: 0.95; letter-spacing: -0.02em; font-variation-settings: 'opsz' 72; }
+  .mast .nm i { font-weight: 300; }
+  .mast .meta { text-align: right; font-size: 12px; color: var(--p-ink-2); line-height: 1.6; }
+  .mast .meta .hd { color: var(--p-ink); font-weight: 500; }
+  /* Maya's pointer: it presses the switch in the header, so the change of side has a visible cause */
+  .ptr { position: absolute; z-index: 13; width: 28px; height: 28px; opacity: 0; pointer-events: none; transform-origin: 0 0;
+    transition: left 900ms cubic-bezier(.3,.1,.2,1), top 900ms cubic-bezier(.3,.1,.2,1), opacity 300ms, transform 120ms; }
+  .ptr svg { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3)); }
+  .ptr.in { opacity: 1; }
+  .ptr.down { transform: scale(0.8); }
+  .ptr::before { content: ''; position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--p-accent); opacity: 0; }
+  .ptr.click::before { animation: click 500ms ease-out; }
+  @keyframes click { 0% { opacity: 0.9; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.7); } }
+  .sub-rule { height: 3px; border-bottom: 1px solid var(--p-rule); }
+  .beacon::after { content: ''; position: absolute; inset: -8px -12px; border: 2px solid var(--p-accent); border-radius: 4px; pointer-events: none; animation: beacon 1.5s ease-out infinite; }
+  @keyframes beacon { 0% { box-shadow: 0 0 0 0 rgba(200,65,42,0.55); } 100% { box-shadow: 0 0 0 16px rgba(200,65,42,0); } }
+
+  /* the three apps on an uneven grid */
+  .spread { display: grid; grid-template-columns: 5.2fr 3fr 3.8fr; column-gap: 22px; align-items: start; margin-top: 28px; min-height: 420px; }
+  .spread > section { position: relative; transition: opacity var(--t-slow), filter var(--t-slow), outline-color var(--t-slow), padding var(--t-slow); outline: 2px solid transparent; outline-offset: 6px; }
+  .spread > .bands { padding: 22px 24px 20px; }
+  .reading .pub-only, .reading .habits { padding: 16px 20px 14px; }
+  .spread h2 { margin-top: 0; }
+
+  /* what the tour does to the page: what is not lit fades into the picture; what is lit gets a pale ring */
+  .screen.tour .spread > section, .screen.tour .mast { opacity: 0.22; filter: grayscale(1); }
+  .screen.tour .spread > section.lit, .screen.tour .mast.lit { opacity: 1; filter: none; }
+  .screen.tour .spread > section.lit.ring { outline-color: #fff7e6; }
+  .screen.tour .foot { opacity: 0.22; }
+  .screen.first .spread > section, .screen.first .mast, .screen.first .foot { opacity: 0.08; }
+
+  /* app 1: Favorite bands */
+  .bands h2 { margin-bottom: 18px; font-family: var(--serif); font-weight: 400; font-style: italic; font-size: 30px; line-height: 1; letter-spacing: -0.01em; }
+  .bands ol { list-style: none; padding: 0; }
+  .bands li { display: grid; grid-template-columns: 74px 1fr auto; align-items: baseline; padding: 6px 0 8px; border-top: 1px solid var(--p-rule); animation: pop 350ms cubic-bezier(.2,.8,.3,1.3); position: relative; transition: padding var(--t-slow); }
+  .bands li.new { animation: pop 350ms cubic-bezier(.2,.8,.3,1.3), flash 1.6s ease-out; }
+  @keyframes flash { 0%, 30% { background: rgba(200,65,42,0.16); } 100% { background: transparent; } }
+  .bands li.new.held { animation: none; }
+  .bands li:first-child { border-top: 1px solid var(--p-ink); }
+  .bands .n { font-family: var(--serif); font-weight: 300; font-size: 60px; line-height: 1; font-variant-numeric: lining-nums; font-variation-settings: 'opsz' 72; color: var(--p-ink); transition: font-size var(--t-slow); }
+  .bands li:first-child .n { color: var(--p-accent); }
+  .bands .g { font-family: var(--serif); font-size: 26px; line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; transition: font-size var(--t-slow); }
+  .bands .m { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--p-ink-2); white-space: nowrap; }
+  .bands .m b { font-family: var(--serif); font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--p-ink); margin-left: 4px; }
+  .screen.dash .bands li { padding: 3px 0 5px; }
+  .screen.dash .bands .n { font-size: 46px; }
+  .screen.dash .bands .g { font-size: 22px; }
+  .screen.dash .bands h2 { margin-bottom: 12px; }
+  .bands h2 { transition: margin var(--t-slow); }
+  .drag { display: none; font-family: var(--mono); font-size: 12px; color: var(--p-ink-2); cursor: grab; align-self: center; opacity: 0; transition: opacity var(--t-slow) 300ms; }
+  .screen.dash .drag { display: block; opacity: 1; }
+  .screen.dash .bands li { grid-template-columns: 22px 62px 1fr auto; }
+  /* the add line, on the dashboard only */
+  /* off the dashboard it takes no room, so a panel ends where its content ends */
+  .addl { display: flex; align-items: baseline; gap: 14px; height: 0; margin-top: 0; padding-top: 0; border-top: 1px solid transparent; position: relative; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity var(--t-slow), transform var(--t-slow), height var(--t-slow), margin var(--t-slow), padding var(--t-slow), visibility 0s var(--t-slow); }
+  .addl .inp { flex: 1; font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--p-ink-2); border-bottom: 1px solid var(--p-ink); padding-bottom: 3px; white-space: nowrap; overflow: hidden; }
+  .addl .inp.typed { color: var(--p-ink); font-style: normal; }
+  .addl .abtn { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; color: var(--p-paper); background: var(--p-ink); padding: 5px 10px; transition: transform 120ms; }
+  .addl .abtn.press { transform: scale(0.9); }
+  .screen.dash .addl { opacity: 1; visibility: visible; transform: none; height: 40px; margin-top: 10px; padding-top: 8px; border-top-color: var(--p-rule); transition-delay: 300ms, 300ms, 0s, 0s, 0s, 0s; }
+  /* the middle column: the habit tracker slides in beneath the reading log */
+  .reading .dash-only { margin-top: 12px; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transform: translateY(16px); transition: max-height var(--t-slow) 300ms, opacity var(--t-slow) 300ms, transform var(--t-slow) 300ms, visibility 0s 900ms; }
+  .screen.dash .reading .dash-only { max-height: 320px; opacity: 1; visibility: visible; transform: none; transition-delay: 300ms, 300ms, 300ms, 0s; }
+
+  /* app 2: Reading log, and on the dashboard, Habits beneath it */
+  .reading { padding-top: 36px !important; }
+  .screen.dash .reading { padding-top: 0 !important; }
+  .reading h2 { font-family: var(--sans); font-weight: 600; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; padding-bottom: 8px; border-bottom: 2px solid var(--p-ink); display: flex; justify-content: space-between; align-items: baseline; }
+  .reading h2 .priv { font-family: var(--mono); font-weight: 400; font-size: 9.5px; letter-spacing: 0.04em; text-transform: none; color: var(--p-accent); }
+  .reading article { padding: 8px 0 7px; border-bottom: 1px solid var(--p-rule); }
+  .reading article:last-child { border-bottom: 0; padding-bottom: 0; }
+  .reading .t { font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.15; font-weight: 400; }
+  .reading .stars { display: block; margin-top: 4px; font-size: 12px; letter-spacing: 0.22em; color: var(--p-accent); }
+  .reading .stars s { text-decoration: none; color: var(--p-rule); }
+  .reading .st { display: block; font-size: 11.5px; color: var(--p-ink-2); margin-top: 2px; }
+  .reading .st.now { color: var(--p-ink); font-weight: 500; }
+  .reading .st.now::before { content: ""; display: inline-block; width: 14px; height: 1px; background: var(--p-ink); vertical-align: 3px; margin-right: 6px; }
+  .reading .hab { display: grid; grid-template-columns: 18px 1fr auto; column-gap: 12px; align-items: baseline; padding: 6px 0 5px; border-bottom: 1px solid var(--p-rule); }
+  .reading .hab .hb { width: 13px; height: 13px; border: 1px solid var(--p-ink); align-self: center; }
+  .reading .hab .hb.on { background: var(--p-ink); box-shadow: inset 0 0 0 2px var(--p-paper); }
+  .reading .hab .t { font-style: normal; font-size: 16px; }
+  .reading .hab .st { margin-top: 0; font-size: 10.5px; }
+  .reading .hab .st.now::before { display: none; }
+  .reading .dash-only .addl { margin-top: 2px; padding-top: 6px; }
+  .reading .dash-only .addl .inp { font-size: 15px; }
+
+  /* app 3: Upcoming shows, added from the app library */
+  .shows { display: flex; flex-direction: column; }
+  .shows .box { padding: 18px 22px 16px; border-top: 6px solid var(--p-accent); }
+  .shows h2 { font-family: var(--serif); font-weight: 700; font-size: 25px; line-height: 1; letter-spacing: -0.015em; font-variation-settings: 'opsz' 40; }
+  .shows .by { font-family: var(--mono); font-size: 10.5px; color: var(--p-ink-2); margin: 6px 0 12px; }
+  .shows .by span { color: var(--p-accent); }
+  .shows .gig { display: grid; grid-template-columns: 58px 1fr auto; gap: 12px; align-items: start; padding: 11px 0; border-top: 1px dashed var(--p-rule); }
+  .shows .d { font-family: var(--mono); text-align: center; line-height: 1; border: 1px solid var(--p-ink); padding: 5px 0 6px; background: var(--p-paper); }
+  .shows .d .dd { display: block; font-family: var(--serif); font-size: 26px; font-weight: 500; font-variation-settings: 'opsz' 60; }
+  .shows .d .wk { display: block; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; color: var(--p-ink-2); }
+  .shows .d .mo { display: block; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+  .shows .a { font-family: var(--serif); font-size: 18px; font-weight: 500; line-height: 1.15; }
+  .shows .v { display: block; font-size: 12px; color: var(--p-ink-2); margin-top: 3px; }
+  .shows .rs { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 7px; margin-top: 3px; background: var(--p-accent); color: var(--p-paper); }
+  .shows .rs.maybe { background: none; color: var(--p-ink); border: 1px solid var(--p-ink); padding: 1px 6px; }
+  .shows .addl { border-top: 1px dashed var(--p-rule); margin-top: 4px; }
+  .shows .addl .inp { font-size: 15px; }
+
+  /* the colophon: the stranger's door */
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 0; height: 46px; display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--p-ink); font-size: 11.5px; color: var(--p-ink-2); transition: opacity var(--t-slow); }
+  .foot .mk { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--p-ink); }
+  .foot u { text-decoration-color: var(--p-accent); text-underline-offset: 3px; text-decoration-thickness: 1px; color: var(--p-ink); cursor: pointer; }
+  @keyframes pop { from { transform: scale(0.92); opacity: 0; } }
+
+  /* scene 2: the repo card, set in the page's own type, and the lines from it */
+  .repo { position: absolute; left: 576px; top: 586px; width: 232px; padding: 10px 14px 11px; background: var(--p-paper); border: 1px solid var(--p-ink); z-index: 6; color: var(--p-ink);
+    font-family: var(--serif); font-size: 17px; line-height: 1.15; opacity: 0; transform: translateY(8px); transition: opacity 400ms, transform 400ms; box-shadow: 0 0 0 2px var(--p-accent), 0 10px 30px rgba(0,0,0,0.25); }
+  .repo.in { opacity: 1; transform: none; }
+  .repo .t { font-family: var(--mono); font-size: 9.5px; color: var(--p-ink-2); margin-top: 5px; line-height: 1.4; }
+  .ov { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+  .ov .ar { fill: none; stroke: #fff7e6; stroke-width: 2.5; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.55)); stroke-linecap: round; transition: stroke-dashoffset 700ms ease-out; }
+
+  /* scene 5: how one app was made, a small picture of the builder's workspace over the page */
+  .made { position: absolute; left: 170px; top: 92px; width: 940px; height: 480px; background: var(--fill); border: 1px solid var(--sel); border-radius: 10px; z-index: 9;
+    box-shadow: 0 0 0 3px var(--sel-dim), 0 24px 70px rgba(0,0,0,0.55); opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 500ms, transform 500ms; padding: 0.9rem 1.1rem; color: var(--ink); }
+  .made.in { opacity: 1; transform: none; }
+  .made .mh { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-bottom: 0.7rem; color: var(--ink); }
+  .ws { position: relative; height: 400px; font-size: 0.72rem; }
+  .rg { position: absolute; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .rg .bh { padding: 0.3rem 0.55rem; font-size: 0.64rem; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line); background: var(--fill-2); }
+  .rg .bh.mid { border-top: 1px solid var(--line); }
+  .rg .bb { padding: 0.45rem; }
+  .frame { position: absolute; left: 226px; top: 0; width: 680px; height: 400px; border: 1px dashed var(--line-2); border-radius: 8px; }
+  .frame .lbl { position: absolute; top: 6px; left: 12px; font-size: 0.58rem; color: var(--ink-3); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .card { background: var(--fill-2); border: 1px solid var(--line); border-radius: 6px; padding: 0.4rem 0.55rem; color: var(--ink); margin-bottom: 0.4rem; font-size: 0.7rem; line-height: 1.35;
+    opacity: 0; transform: translateY(6px); transition: opacity 350ms, transform 350ms, border-color 350ms; }
+  .card:last-child { margin-bottom: 0; }
+  .card.in { opacity: 1; transform: none; }
+  .card.hot { border-color: var(--sel); }
+  .card .t { font-size: 0.6rem; color: var(--ink-3); margin-top: 2px; }
+  .tile { border: 1px solid var(--line); border-radius: 6px; padding: 3px; background: var(--fill-2); margin-bottom: 0.45rem; opacity: 0; transform: translateY(6px); transition: opacity 350ms, transform 350ms, border-color 350ms; }
+  .tile.in { opacity: 1; transform: none; }
+  .tile.hot { border-color: var(--sel); }
+  .pic { background: var(--paper); border: 1px solid var(--line-2); border-radius: 4px; padding: 6px; }
+  .pic .ttl { font-size: 0.62rem; color: var(--ink-3); margin-bottom: 4px; white-space: nowrap; }
+  .pic .in { height: 10px; background: var(--fill-2); border: 1px solid var(--line); border-radius: 2px; margin-bottom: 4px; }
+  .pic .bt { width: 26px; height: 9px; background: var(--line-2); border-radius: 2px; margin-left: auto; }
+  .pic .li { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+  .pic .li i { width: 9px; height: 9px; border: 1px solid var(--line-2); border-radius: 2px; font-style: normal; font-size: 7px; line-height: 9px; text-align: center; color: var(--ink-3); }
+  .pic .li b { height: 5px; background: var(--line-2); border-radius: 2px; }
+  .vb { display: flex; gap: 4px; padding: 0.3rem 0.45rem; border-bottom: 1px solid var(--line); font-size: 0.6rem; color: var(--ink-3); }
+  .vb .tab { border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; }
+  .vb .tab.on { color: var(--ink); border-color: var(--line-2); background: var(--fill-2); }
+  .vb .sp { flex: 1; }
+  .tablet { margin: 0.5rem auto 0; width: 196px; height: 268px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--fill-2); padding: 8px; opacity: 0; transition: opacity 400ms; }
+  .tablet.in { opacity: 1; }
+  .tablet .tapp { height: 100%; background: var(--paper); border-radius: 4px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .tablet .tapp .ah { font-size: 0.66rem; font-weight: 600; color: var(--ink); }
+  .tablet .tapp .placed { border: 1px dashed var(--line-2); border-radius: 4px; padding: 5px; opacity: 0; transform: translateY(4px); transition: opacity 350ms, transform 350ms; }
+  .tablet .tapp .placed.in { opacity: 1; transform: none; }
+  .tablet .tapp .placed .pic { padding: 4px; }
+  .tablet .tapp .placed .pic .ttl { display: none; }
+  .wsov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .wsov .wide { fill: none; stroke: var(--sel); stroke-width: 6; stroke-linecap: round; opacity: 0.55; transition: stroke-dashoffset 600ms ease-out; }
+  .wsov text { font-size: 9px; font-weight: 600; fill: var(--sel); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; opacity: 0; transition: opacity 300ms; }
+  .wsov text.in { opacity: 1; }
+
+  /* captions: the wizard speaking, so in its own dark style */
+  .cap { position: absolute; z-index: 7; font-size: 1.35rem; line-height: 1.4; opacity: 0; transform: translateY(8px); max-width: 520px;
+    padding: 0.7rem 1rem 0.8rem; background: rgba(8,8,14,0.92); border-radius: 8px; border: 1px solid var(--line-2);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.5); color: #fff; transition: opacity 400ms, transform 400ms; }
+  .cap.in { opacity: 1; transform: none; }
+  .cap::before { content: ''; display: block; width: 32px; height: 3px; background: var(--sel); margin: 0 0 8px; border-radius: 2px; }
+  .cap.band { left: 73px; width: 740px; max-width: none; bottom: 60px; top: auto; text-align: center; padding: 0.9rem 2rem 1rem; }
+  .cap.band::before { margin: 0 auto 8px; }
+  .cap.mid { left: 50%; top: 50%; transform: translate(-50%, -46%); width: 840px; max-width: none; text-align: center; font-size: 1.7rem; padding: 1.2rem 2rem 1.3rem; }
+  .cap.mid.in { transform: translate(-50%, -50%); }
+  .cap.mid::before { margin: 0 auto 10px; }
+
+  /* the end: the question over a veil */
+  .veil { position: absolute; inset: 44px 0 0 0; background: rgba(12,12,20,0.8); z-index: 10; opacity: 0; transition: opacity 900ms; pointer-events: none; }
+  .veil.in { opacity: 1; }
+  .sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -46%); width: 540px; z-index: 11; opacity: 0; transition: opacity 700ms 300ms, transform 700ms 300ms; pointer-events: none; }
+  .sheet.in { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+  .sheet .cardq { background: var(--fill); border: 1px solid var(--line); border-radius: 8px; padding: 1.2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+  .sheet .cardq > * + * { margin-top: 0.6rem; }
+  .sheet h3 { color: var(--ink); font-size: 1.15rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .lblq { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+  .fine { font-size: 0.72rem; color: var(--ink-3); }
+  .fine u { cursor: pointer; }
+  .fine.lg { font-size: 0.85rem; color: var(--ink-2); }
+  .fine u.hi { color: var(--sel); }
+  .field { border: 1px solid var(--line-2); border-radius: 4px; padding: 0.4rem 0.6rem; background: var(--bg); color: var(--ink-3); position: relative; min-height: 96px; font-size: 0.95rem; }
+  .field .ph2 { position: absolute; inset: 0.4rem 0.6rem; color: var(--ink-3); transition: opacity var(--t-fast); }
+  .field .ph2.out { opacity: 0; }
+  .qrow { display: flex; justify-content: flex-end; gap: 0.5rem; align-items: center; }
+  .sheet .cardq { display: none; }
+  .sheet .cardq.on { display: block; }
+  .door { border: 1px solid var(--line-2); border-radius: 6px; padding: 0.7rem 0.9rem; background: var(--bg); color: var(--ink); font-size: 0.98rem; font-weight: 600; cursor: pointer; transition: border-color var(--t-fast), background var(--t-fast); }
+  .door:hover { border-color: var(--ink); background: var(--fill); }
+  .door .hint { display: block; margin-top: 0.25rem; font-size: 0.78rem; font-weight: 400; color: var(--ink-3); }
+  .door + .door { margin-top: 0.5rem; }
+  .hbox { border: 1px solid var(--line-2); border-radius: 4px; padding: 0.4rem 0.6rem; background: var(--bg); color: var(--ink-3); font-size: 0.95rem; }
+  .lbl1 { font-size: 0.72rem; color: var(--ink-3); margin-bottom: 0.2rem; }
+  .back { cursor: pointer; color: var(--ink-3); font-size: 1rem; margin-right: auto; }
+  .ghost { border: 1px solid var(--line-2); color: var(--ink-2); border-radius: 4px; padding: 0.3rem 0.9rem; font-size: 0.8rem; cursor: pointer; }
+  .btnq { cursor: pointer; }
+  .btnq { border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font-weight: 600; border-radius: 4px; padding: 0.3rem 0.9rem; font-size: 0.8rem; }
+  .screen.instant * { transition: none !important; animation: none !important; }
+</style>
+
+<style>
+  .pv-head { max-width: 1280px; margin: 0 0 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .pv-head .pv-tag { display: inline-block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #08080f; background: #00e5ff; border-radius: 99px; padding: 3px 10px; margin-bottom: 10px; }
+  .pv-head h1 { font-size: 26px; margin: 0 0 8px; }
+  .pv-head p { color: #b0b0c0; font-size: 15px; line-height: 1.5; margin: 0 0 6px; max-width: 900px; }
+  .pv-head a { color: #00e5ff; }
+</style>
+</head>
+<body>
+<div class="pv-head"><span class="pv-tag">Design preview</span><h1>The landing tour</h1><p>The first thing a visitor to starting.place will see: a short tour of an example person's page, the small atproto apps on it, and how one of them was made, ending on a choice to build a page or an app. Maya, Tomas and their apps are made up.</p><p>This is a clickable drawing of what we plan to build, not the working site. Step through it with the arrows at the sides, your arrow keys, or the scene buttons under the picture.</p><p>Drawn for a computer screen. <a href="/preview/">All previews</a> · <a href="/">Try the working wizard</a></p></div>
+
+
+<section>
+
+<div class="screen tour" id="s1">
+  <div class="hdr"><span class="name">AppSpec wizard</span><span class="own"><span class="sep"></span><span class="mode" id="mode"><span class="md">Dashboard</span><span class="mp">Public page</span></span><span class="stat"><span class="dot"></span><span class="wd">Only you see this</span><span class="wp">Public page · anyone can see this</span><span class="chev">›</span></span></span><span class="sp"></span><span class="btn ghost sm" id="hsign">Sign in</span><span class="own"><span class="hand">@maya.example.social</span><span class="menu">≡</span></span></div>
+
+  <div class="page">
+    <header class="mast" id="who">
+      <div><div class="nm">Maya <i>Lindqvist</i></div></div>
+      <div class="meta">
+        <div class="hd">@maya.example.social</div>
+      </div>
+    </header>
+    <div class="sub-rule"></div>
+
+    <div class="spread">
+      <!-- app 1: her own, on both arrangements -->
+      <section class="bands" id="p1">
+        <h2>Favorite bands</h2>
+        <ol>
+          <li><span class="drag">⋮⋮</span><span class="n">1</span><span class="g">Stereolab</span><span class="m">since<b>2019</b></span></li>
+          <li><span class="drag">⋮⋮</span><span class="n">2</span><span class="g">Broadcast</span><span class="m">since<b>2021</b></span></li>
+          <li><span class="drag">⋮⋮</span><span class="n">3</span><span class="g">Cate Le Bon</span><span class="m">since<b>2023</b></span></li>
+          <li><span class="drag">⋮⋮</span><span class="n">4</span><span class="g">Arthur Russell</span><span class="m">since<b>2024</b></span></li>
+          <li class="new" id="newband" style="display:none"><span class="drag">⋮⋮</span><span class="n">5</span><span class="g">Alice Coltrane</span><span class="m">since<b>today</b></span></li>
+        </ol>
+        <div class="addl" id="baddl"><span class="inp" id="binp">Add a band…</span><span class="abtn" id="bbtn">Add</span></div>
+      </section>
+
+      <!-- app 2: the reading log; on the dashboard, a private habit tracker beneath it -->
+      <section class="reading" id="p2">
+        <div class="pub-only">
+          <h2>Reading log</h2>
+          <article><div class="t">The Left Hand of Darkness</div><span class="stars">★★★★★</span><span class="st">finished last week</span></article>
+          <article><div class="t">Piranesi</div><span class="stars">★★★★<s>★</s></span><span class="st now">reading now</span></article>
+        </div>
+        <div class="dash-only"><div class="habits">
+          <h2>Habits <span class="priv">only you see this</span></h2>
+          <div class="hab"><span class="hb on"></span><span class="t">Practice cello</span><span class="st now">12 days</span></div>
+          <div class="hab"><span class="hb on"></span><span class="t">Walk before work</span><span class="st">3 days</span></div>
+          <div class="hab"><span class="hb"></span><span class="t">No phone after ten</span><span class="st">missed</span></div>
+          <div class="addl"><span class="inp">Add a habit…</span><span class="abtn">Add</span></div>
+        </div></div>
+      </section>
+
+      <!-- app 3: added from the app library -->
+      <section class="shows" id="p3">
+        <div class="box">
+          <h2>Upcoming shows</h2>
+          <div class="by">made by <span>@tomas.example.social</span></div>
+          <div class="gig"><span class="d"><span class="wk">Thu</span><span class="dd">8</span><span class="mo">Oct</span></span><span><span class="a">Cate Le Bon</span><span class="v">Union Chapel</span></span><span class="rs">going</span></div>
+          <div class="gig"><span class="d"><span class="wk">Sat</span><span class="dd">24</span><span class="mo">Oct</span></span><span><span class="a">Stereolab</span><span class="v">Roundhouse</span></span><span class="rs">going</span></div>
+          <div class="gig"><span class="d"><span class="wk">Fri</span><span class="dd">13</span><span class="mo">Nov</span></span><span><span class="a">Kelly Lee Owens</span><span class="v">EartH</span></span><span class="rs maybe">maybe</span></div>
+          <div class="addl"><span class="inp">Add a show…</span><span class="abtn">Add</span></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot" id="foot"><span><span class="mk">Made on AppSpec wizard</span> · <u>Make your own page</u></span></footer>
+  </div>
+
+  <div class="repo" id="repo">Maya's own repo<div class="t">her Personal Data Server · every record here is hers</div></div>
+  <svg class="ov" id="ov"></svg>
+
+  <!-- scene 5: how the bands app was made, the workspace in small -->
+  <div class="made" id="made">
+    <div class="mh">How “Favorite bands” was made</div>
+    <div class="ws">
+      <div class="rg" style="left:0; top:0; width:210px; height:400px;">
+        <div class="bh">Answers</div>
+        <div class="bb"><div class="card" id="c1">I want a ranked list of my favorite bands, and to add to it when I find a new one<div class="t">answer · 2 requirements</div></div></div>
+        <div class="bh mid">Requirements</div>
+        <div class="bb">
+          <div class="card" id="c2">Add a band to my list<div class="t">write · from answer 1</div></div>
+          <div class="card" id="c3">See my bands in order<div class="t">read · from answer 1</div></div>
+        </div>
+      </div>
+      <div class="frame"><span class="lbl">App diagram</span></div>
+      <div class="rg" style="left:242px; top:28px; width:180px; height:150px;">
+        <div class="bh">Maya’s repo (PDS)</div>
+        <div class="bb"><div class="card" id="c4">Favorite band<div class="t">record · name, since, rank</div></div></div>
+      </div>
+      <div class="rg" style="left:470px; top:28px; width:150px; height:356px;">
+        <div class="bh">Components</div>
+        <div class="bb">
+          <div class="tile" id="c5"><div class="pic"><div class="ttl">Add-band form</div><div class="in"></div><div class="bt"></div></div></div>
+          <div class="tile" id="c6"><div class="pic"><div class="ttl">Ranked list</div><div class="li"><i>1</i><b style="width:70%"></b></div><div class="li"><i>2</i><b style="width:50%"></b></div><div class="li"><i>3</i><b style="width:80%"></b></div><div class="li"><i>4</i><b style="width:45%"></b></div></div></div>
+        </div>
+      </div>
+      <div class="rg" style="left:668px; top:28px; width:224px; height:356px;">
+        <div class="bh">App Preview</div>
+        <div class="vb"><span class="tab on">My bands</span><span class="sp"></span><span>tablet</span></div>
+        <div class="tablet" id="tab"><div class="tapp"><div class="ah">Favorite bands</div>
+          <div class="placed" id="v1"><div class="pic"><div class="in"></div><div class="bt"></div></div></div>
+          <div class="placed" id="v2"><div class="pic"><div class="li"><i>1</i><b style="width:70%"></b></div><div class="li"><i>2</i><b style="width:50%"></b></div><div class="li"><i>3</i><b style="width:80%"></b></div><div class="li"><i>4</i><b style="width:45%"></b></div></div></div>
+        </div></div>
+      </div>
+      <svg class="wsov" id="wsov"><defs><marker id="mk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00e5ff"/></marker></defs></svg>
+    </div>
+  </div>
+
+  <div class="ptr" id="ptr"><svg viewBox="0 0 22 22" width="28" height="28"><path d="M2,1 L2,17 L6.4,13.2 L9.4,20 L12.2,18.8 L9.3,12.2 L15,12 z" fill="#1b1a17" stroke="#f5f1e8" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+  <div class="cap" id="cap"></div>
+  <div class="tourbar" id="tourbar"><span class="dots" id="dots"></span><span class="tsep"></span><span class="btn ghost sm" id="tsign">Sign in</span><span class="skip" id="skip">Make your own page</span></div>
+  <div class="arrow prev" id="prev" title="Back (←)">‹</div>
+  <div class="arrow next" id="next" title="Next (→)">›</div>
+  <div class="veil" id="veil"></div>
+  <div class="sheet" id="sheet">
+    <!-- the opening card: two doors (ruled 2026-09-28) -->
+    <div class="cardq on" id="qdoors">
+      <h3>Where would you like to begin?</h3>
+      <div class="door" id="dpage">Build my page from existing apps</div>
+      <div class="door" id="dapp">Create an app<span class="hint">Put it on your page, or download it and deploy it elsewhere.</span></div>
+      <div class="qrow"><span class="fine lg" style="margin-right:auto">Already have a page or an app? <u class="hi">Sign in</u>. Saved an app as a file? <u>Open it here</u>.</span></div>
+    </div>
+    <!-- after the app door: the text question, now the first answer -->
+    <div class="cardq" id="qtext">
+      <div class="lblq">Question 1</div>
+      <h3>What would you like to build?</h3>
+      <div class="field"><span class="ph2" id="ph">A list of my favorite bands I can add to</span></div>
+      <div class="qrow"><span class="back" id="tback" title="Back to the doors">←</span><span class="btnq" id="tnext">Next</span></div>
+    </div>
+    <!-- after the text card: the sign-in card as § 1 item 2 rules it, Continue without signing in kept -->
+    <div class="cardq" id="qsignapp">
+      <h3>Sign in to save your app in your own repo.</h3>
+      <div class="fine lg">Or continue without signing in, and your app is saved locally in this browser's storage.</div>
+      <div class="lbl1">Your handle</div>
+      <div class="hbox">you.bsky.social</div>
+      <div class="fine">New to atproto? <u>Make an account first</u>.</div>
+      <div class="qrow"><span class="back" id="aback" title="Back to the question">←</span><span class="ghost">Continue without signing in</span><span class="btnq">Sign in</span></div>
+    </div>
+    <!-- after the page door: the same card without Continue, since a page needs a repo -->
+    <div class="cardq" id="qsignpage">
+      <h3>Sign in to build your page.</h3>
+      <div class="fine lg">Your page lives in your own repo, so it starts with a sign-in.</div>
+      <div class="lbl1">Your handle</div>
+      <div class="hbox">you.bsky.social</div>
+      <div class="fine">New to atproto? <u>Make an account first</u>.</div>
+      <div class="qrow"><span class="back" id="pback" title="Back to the doors">←</span><span class="btnq">Sign in</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="ctl" id="bar">
+  <span class="btn sm" id="replay">From the top</span><span class="sep"></span><span id="scenes"></span><span class="sep"></span><span class="btn sm" id="vis">as a stranger sees Maya's page</span><span class="sep"></span><span class="lbl">Strip:</span><span class="btn sm" id="klight">light</span><span class="btn sm" id="kdark">dark</span><span class="sep"></span><span id="which"></span>
+</div>
+
+
+
+
+
+</section>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const screen = $('s1'), svg = $('ov'), cap = $('cap'), veil = $('veil'), sheet = $('sheet'), repo = $('repo'), made = $('made'), skip = $('skip'), which = $('which'), dots = $('dots');
+const PANES = ['p1','p2','p3'];
+let pending = [], cur = 0, rot = null, seen = 0;
+const at = (ms, fn) => pending.push(setTimeout(fn, ms));
+function clearAll() { pending.forEach(clearTimeout); pending = []; }
+function rect(el) { const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect();
+  return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height, cx: r.left - s.left + r.width / 2, cy: r.top - s.top + r.height / 2, r: r.right - s.left, b: r.bottom - s.top }; }
+function lit(ids, ring) { PANES.concat(['who']).forEach(id => { const on = ids.includes(id); $(id).classList.toggle('lit', on); $(id).classList.toggle('ring', on && !!ring); }); }
+const CAP = {
+  band: el => { el.className = 'cap band'; el.style.cssText = ''; },
+  mid: el => { el.className = 'cap mid'; el.style.cssText = ''; },
+  p1: el => { el.className = 'cap'; el.style.cssText = 'left:640px; top:250px;'; },
+  p3: el => { el.className = 'cap'; el.style.cssText = 'left:200px; top:250px;'; },
+  top: el => { el.className = 'cap'; el.style.cssText = 'left:520px; top:84px;'; },
+  dash: el => { el.className = 'cap'; el.style.cssText = 'left:846px; top:290px; max-width:364px;'; },
+};
+function caption(t, P) { cap.classList.remove('in'); at(250, () => { P(cap); cap.textContent = t; cap.classList.add('in'); }); }
+function line(x1, y1, x2, y2) {
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'ar');
+  const mx = (x1 + x2) / 2; p.setAttribute('d', `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+  svg.appendChild(p); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; requestAnimationFrame(() => requestAnimationFrame(() => p.style.strokeDashoffset = 0));
+}
+function repoLines() {
+  svg.innerHTML = ''; const R = rect(repo);
+  const B = rect($('p1')); line(R.x, R.cy, B.x + B.w - 30, B.y + B.h - 40);
+  const S = rect($('p3').querySelector('.box')); line(R.r, R.cy, S.x + 20, S.b - 30);
+}
+function wide(x1, y1, x2, y2, label) {
+  const o = $('wsov'); const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 'wide'); p.setAttribute('marker-end', 'url(#mk)');
+  const mx = (x1 + x2) / 2; p.setAttribute('d', `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`); o.appendChild(p);
+  const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; requestAnimationFrame(() => requestAnimationFrame(() => p.style.strokeDashoffset = 0));
+  const t = document.createElementNS(NS, 'text'); t.setAttribute('x', mx); t.setAttribute('y', (y1 + y2) / 2 - 8); t.setAttribute('text-anchor', 'middle'); t.textContent = label; o.appendChild(t); at(500, () => t.classList.add('in'));
+}
+function wideArrows() {
+  const ws = $('wsov').getBoundingClientRect(); const R = el => { const r = el.getBoundingClientRect(); return { x: r.left - ws.left, y: r.top - ws.top, r: r.right - ws.left, cy: r.top - ws.top + r.height / 2 }; };
+  const d = R($('c4')), f = R($('c5')), l = R($('c6'));
+  wide(f.x, f.cy, d.r, d.cy - 10, 'add');          /* the form writes a record */
+  wide(d.r, d.cy + 10, l.x, l.cy, 'list');         /* the record feeds the list */
+}
+/* from scene 6 on the dashboard stays, with the band she added in scene 5 still on the list */
+function held() { screen.classList.add('dash'); $('newband').classList.add('held'); $('newband').style.display = ''; }
+function resetPicture() {
+  screen.classList.remove('dash', 'visitor', 'q', 'first'); screen.classList.add('tour'); lit([]); svg.innerHTML = ''; repo.classList.remove('in'); made.classList.remove('in');
+  ['c1','c2','c3','c4','c5','c6','v1','v2','tab'].forEach(id => $(id).classList.remove('in', 'hot')); [...$('wsov').children].filter(n => n.tagName !== 'defs').forEach(n => n.remove()); $('newband').style.display = 'none'; $('newband').classList.remove('held'); $('binp').textContent = 'Add a band…'; $('binp').classList.remove('typed');
+  $('ptr').classList.remove('in', 'down', 'click'); $('baddl').classList.remove('beacon'); veil.classList.remove('in'); sheet.classList.remove('in'); cap.classList.remove('in'); card('qdoors'); if (rot) { clearInterval(rot); rot = null; }
+}
+function typeBand() {
+  const inp = $('binp'), word = 'Alice Coltrane'; inp.textContent = ''; inp.classList.add('typed');
+  word.split('').forEach((ch, i) => at(60 * i, () => inp.textContent += ch));
+  at(60 * word.length + 300, () => { $('bbtn').classList.add('press'); at(140, () => $('bbtn').classList.remove('press')); $('newband').style.display = ''; inp.textContent = 'Add a band…'; inp.classList.remove('typed'); });
+}
+/* the pointer comes up to one word of the switch and presses it; what the press does runs after */
+function press(el, then) {
+  const p = $('ptr'), r = rect(el);
+  p.style.transition = 'none'; p.style.left = (r.cx + 90) + 'px'; p.style.top = (r.cy + 80) + 'px';
+  at(500, () => { p.style.transition = ''; p.classList.add('in'); p.style.left = (r.cx - 3) + 'px'; p.style.top = (r.cy + 1) + 'px'; });
+  at(1600, () => p.classList.add('down', 'click'));
+  at(1760, () => { p.classList.remove('down'); then(); });
+  at(2700, () => p.classList.remove('in', 'click'));
+}
+const SCENES = [
+  { name: 'Opening', run() { screen.classList.add('first'); lit([]); caption('This is Maya’s page. Three small apps, all running live, all hers.', CAP.mid); } },
+  { name: 'The page', run() { lit(PANES.concat(['who'])); } },   /* no caption, ruled 2026-10-24: scene 1 says the sentence */
+  { name: 'Her repo', run() { lit(['p1','who'], true); caption('Each one reads her own data, kept in an account she owns, not on our servers. She can take it anywhere.', CAP.p1);
+      at(900, () => { repo.classList.add('in'); at(300, repoLines); }); } },
+  { name: 'Dashboard', run(wasDash) { lit(['p1','p2','who']);
+      const turn = () => { screen.classList.add('dash'); caption('Signed in, she sees the private side of the same page: the same apps, now editable, and one more that only she sees.', CAP.dash); };
+      if (wasDash) turn(); else press($('mode').querySelector('.md'), turn); } },
+  { name: 'She adds a band', run() { screen.classList.add('dash'); lit(['p1','who']);
+      caption('She adds a band. It is saved straight to her own repo, and the page shows it at once.', CAP.p1);
+      at(800, () => $('baddl').classList.add('beacon')); at(2400, typeBand); at(2400 + 60 * 14 + 500, () => $('baddl').classList.remove('beacon')); } },
+  { name: 'From the library', run() { held(); lit(['p3'], true); caption('She made three of these. The fourth she added from our app library, and it runs on her data all the same.', CAP.p3); } },
+  { name: 'How it was made', run() { held(); lit([]); made.classList.add('in'); caption('Every app here was made by answering questions. No code.', CAP.band);
+      const steps = ['c1','c2','c3','c4','c5','c6'];
+      steps.forEach((id, i) => at(700 + 650 * i, () => { steps.forEach(k => $(k).classList.remove('hot')); $(id).classList.add('in', 'hot'); }));
+      at(700 + 650 * 6, () => { steps.forEach(k => $(k).classList.remove('hot')); wideArrows(); });
+      at(700 + 650 * 6 + 900, () => { $('tab').classList.add('in'); at(300, () => $('v1').classList.add('in')); at(700, () => $('v2').classList.add('in')); }); } },
+  { name: 'Together', run() { held(); lit(PANES.concat(['who'])); caption('Your data. Your page. Your apps. You own all of it.', CAP.top); } },
+  { name: 'Where to begin', run() { held(); lit([]); screen.classList.add('q'); veil.classList.add('in'); sheet.classList.add('in'); card('qdoors'); } },
+];
+const PH = ['A list of my favorite bands I can add to', 'A grocery list I share with my partner', 'A reading log with stars', 'A habit tracker only I can see', 'Concerts I am going to', 'A page that shows my Bluesky posts about food'];
+function card(id) { ['qdoors','qtext','qsignapp','qsignpage'].forEach(k => $(k).classList.toggle('on', k === id)); if (rot) { clearInterval(rot); rot = null; } if (id === 'qtext') rotate(); }
+$('dapp').onclick = () => card('qtext'); $('dpage').onclick = () => card('qsignpage');
+$('tnext').onclick = () => card('qsignapp'); $('tback').onclick = () => card('qdoors'); $('aback').onclick = () => card('qtext'); $('pback').onclick = () => card('qdoors');
+function rotate() { let i = 0; const ph = $('ph'); rot = setInterval(() => { ph.classList.add('out'); setTimeout(() => { i = (i + 1) % PH.length; ph.textContent = PH[i]; ph.classList.remove('out'); }, 180); }, 3000); }
+function goto(n, instant) {
+  n = Math.max(0, Math.min(SCENES.length - 1, n));
+  const wasDash = screen.classList.contains('dash');
+  clearAll(); resetPicture(); cur = n; seen = Math.max(seen, n);
+  if (instant) { screen.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => screen.classList.remove('instant'))); }
+  SCENES[n].run(wasDash); mark();
+}
+function visitor() { clearAll(); resetPicture(); screen.classList.remove('tour'); screen.classList.add('visitor'); cur = -1; mark(); }
+function mark() {
+  document.querySelectorAll('#scenes .btn').forEach((b, i) => b.classList.toggle('cur', i === cur)); $('vis').classList.toggle('cur', cur === -1);
+  dots.querySelectorAll('i').forEach((d, i) => { d.classList.toggle('on', i === cur); d.classList.toggle('seen', i !== cur && i <= seen); });
+  $('prev').classList.toggle('off', cur <= 0); $('next').classList.toggle('off', cur >= SCENES.length - 1);
+  $('next').classList.toggle('pulse', cur === 0);
+  which.textContent = cur === -1 ? 'the stranger’s view: no tour, the footer is the door' : `scene ${cur + 1} of ${SCENES.length}: ${SCENES[cur].name} · waiting for an arrow`;
+}
+SCENES.forEach((s, i) => {
+  const b = document.createElement('span'); b.className = 'btn sm'; b.textContent = `${i + 1} ${s.name}`; b.onclick = () => goto(i, true); $('scenes').appendChild(b);
+  const d = document.createElement('i'); d.onclick = () => goto(i); dots.appendChild(d);
+});
+$('replay').onclick = () => { seen = 0; goto(0); };
+$('vis').onclick = () => visitor();
+$('prev').onclick = () => goto(cur - 1);
+$('next').onclick = () => goto(cur + 1);
+document.addEventListener('keydown', e => { if (cur < 0 || e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') { e.preventDefault(); goto(cur + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); goto(cur - 1); } });
+skip.onclick = () => goto(SCENES.length - 1);
+$('foot').querySelector('u').onclick = () => { seen = 0; goto(0); };
+/* the Strip knob: light (ruled 2026-10-24, the default) or dark (as drawn 2026-10-22, kept as the record); 'dark' in the hash sets it */
+function strip(light) { screen.classList.toggle('light', light); $('kdark').classList.toggle('cur', !light); $('klight').classList.toggle('cur', light); }
+$('kdark').onclick = () => strip(false); $('klight').onclick = () => strip(true);
+strip(!/dark/.test(location.hash));
+const h = location.hash.replace('#', '').replace(/-?(light|dark)/, '');
+if (h === 'visitor') visitor(); else if (h === 'question') goto(SCENES.length - 1, true); else if (['qtext','qsignapp','qsignpage'].includes(h)) { goto(SCENES.length - 1, true); card(h); } else if (/^s[1-9]$/.test(h)) { seen = +h[1] - 1; goto(+h[1] - 1, true); } else goto(0);
+</script>
+</body>
+</html>

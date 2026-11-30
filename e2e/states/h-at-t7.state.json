@@ -1,0 +1,98 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Add items to my list and see what others nearby are adding"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "add items to my list"
+      },
+      {
+        "id": "r2",
+        "type": "read",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "see what others nearby are adding"
+      }
+    ],
+    "components": [],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Grocery list"
+    }
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "namedPieces": [
+      "r1",
+      "r2"
+    ],
+    "draftDataType": {
+      "forRequirementId": "r1"
+    },
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T6:r1"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T2",
+        "routed": true,
+        "seq": 4
+      },
+      {
+        "templateId": "T6",
+        "target": "r2",
+        "answerId": "a1",
+        "seq": 7
+      },
+      {
+        "templateId": "T15",
+        "target": "r1",
+        "answerId": "a1",
+        "seq": 8
+      },
+      {
+        "templateId": "T15",
+        "target": "r2",
+        "answerId": "a1",
+        "seq": 9
+      },
+      {
+        "templateId": "T7",
+        "target": "r1",
+        "answerId": "a1",
+        "seq": 10
+      },
+      {
+        "templateId": "T6",
+        "target": "r1",
+        "routed": true,
+        "answerId": "a1",
+        "seq": 11
+      }
+    ],
+    "seqCounter": 12,
+    "chain": "a1"
+  }
+}

@@ -1,0 +1,361 @@
+/*
+ * The dialog card (§ 1 items 5 and 15) and its controls. Sizes, spacing and layout from
+ * mockups/ui-09-question-cards.html (.dlg, .step, .q, .why, .opt, .lbl, .hd, input,
+ * textarea, .row, .btn, .arrow, .centered), each value a theme token.
+ */
+@layer components {
+  .card {
+    position: absolute;
+    z-index: 6;
+    inline-size: var(--card-w);
+    max-inline-size: calc(100% - 2 * var(--space-2));
+    padding: var(--space-card-y) var(--space-4);
+    font-size: var(--font-size-card);
+    background: var(--color-elevated);
+    border: var(--line-thin) solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card), var(--ring-card);
+  }
+
+  .card[hidden] {
+    display: none;
+  }
+
+  /* The card itself takes focus when it opens; it is not a control, so it draws no outline. */
+  .card:focus {
+    outline: none;
+  }
+
+  /* Asked before any item: centered over the muted workspace (scenario F). */
+  .card[data-place='centered'] {
+    inset-block-start: var(--card-top);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+  }
+
+  .card[data-place='centered'] .card-arrow {
+    display: none;
+  }
+
+  .card-arrow {
+    position: absolute;
+    inset-block-start: var(--arrow-top);
+    inline-size: var(--arrow-size);
+    block-size: var(--arrow-size);
+    background: var(--color-elevated);
+    border-inline-start: var(--line-thin) solid var(--color-accent);
+    border-block-start: var(--line-thin) solid var(--color-accent);
+  }
+
+  .card[data-side='right'] .card-arrow {
+    inset-inline-start: var(--arrow-inset);
+    transform: rotate(-45deg);
+  }
+
+  .card[data-side='left'] .card-arrow {
+    inset-inline-end: var(--arrow-inset);
+    transform: rotate(135deg);
+  }
+
+  .card[data-side='none'] .card-arrow {
+    display: none;
+  }
+
+  /* The top line: the card's title, and on its right the counter or the step's name. */
+  .card-title {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-block-end: var(--space-step-after);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+  }
+
+  .card-title b {
+    font-weight: 500;
+    color: var(--color-text-2);
+    white-space: nowrap;
+  }
+
+  /* The person's own words, quoted above the controls (scenarios D, H, I, J). */
+  .card-quote {
+    margin-block-end: var(--space-quote-after);
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+  }
+
+  .card-quote i {
+    color: var(--color-text-2);
+  }
+
+  .card-prompt {
+    margin-block-end: var(--space-2);
+    font-size: inherit;
+    font-weight: 600;
+  }
+
+  .card-note {
+    margin-block-end: var(--space-note-after);
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+  }
+
+  /* A choice from a short list: the option rows. */
+  .card-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-options-gap);
+    margin: 0 0 var(--space-options-after);
+    padding: 0;
+    border: none;
+    min-inline-size: 0;
+  }
+
+  .card-header {
+    margin: var(--space-header-before) 0 var(--space-header-after);
+    padding: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-header);
+  }
+
+  .option {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-control-y) var(--space-control-x);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+
+  /* The browser's own radio button covers the row, unseen, so the row is what is clicked. */
+  .option input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .option small {
+    color: var(--color-text-3);
+  }
+
+  .option:hover,
+  .option:has(input:checked) {
+    border-color: var(--color-accent);
+    background: var(--color-accent-glow);
+  }
+
+  /* On the lit row the second line is lighter, so it keeps its contrast. */
+  .option:has(input:checked) small {
+    color: var(--color-text-2);
+  }
+
+  .option:has(input:focus-visible) {
+    outline: var(--line-thick) solid var(--color-accent);
+    outline-offset: var(--line-thick);
+  }
+
+  /* A section of rows under its header ("Already in this app", "Or"). */
+  .card-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-options-gap);
+  }
+
+  /* A way out is drawn dashed, beside the options or on its own (scenarios H, I, K). */
+  .option.is-way-out,
+  .card-way-out {
+    border-style: dashed;
+    color: var(--color-text-2);
+  }
+
+  /* A row greyed and not choosable ("already attached", scenario K). */
+  .option.is-disabled {
+    opacity: var(--opacity-disabled);
+    cursor: default;
+  }
+
+  .option.is-disabled input {
+    cursor: default;
+  }
+
+  .option.is-disabled:hover {
+    border-color: var(--color-border-2);
+    background: none;
+  }
+
+  /* A way out on its own: a row pressed to choose it. */
+  .card-way-out {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    inline-size: 100%;
+    margin-block-start: var(--space-row-gap);
+    padding: var(--space-control-y) var(--space-control-x);
+    text-align: start;
+    background: transparent;
+    border-width: var(--line-thin);
+    border-color: var(--color-border-2);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+
+  .card-way-out small {
+    color: var(--color-text-3);
+  }
+
+  .card-way-out:hover:not(:disabled),
+  .card-way-out[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-glow);
+  }
+
+  .card-way-out:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: default;
+  }
+
+  /* A repeating entry: the items so far, then each add row (scenario I's pieces card). */
+  .card-repeat .card-header[hidden],
+  .card-added[hidden] {
+    display: none;
+  }
+
+  .card-added {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card-added li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-block-end: var(--space-added-after);
+    padding: var(--space-added-y) var(--space-added-x);
+    font-size: var(--font-size-added);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .card-added small {
+    color: var(--color-text-3);
+  }
+
+  .card-inline {
+    display: flex;
+    gap: var(--space-row-gap);
+    align-items: center;
+    margin-block-start: var(--space-row-gap);
+  }
+
+  .card-select {
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--space-control-y) var(--space-field-x);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-control);
+  }
+
+  /* One line of text, and a box for a sentence (scenario F's name, scenario D's box). */
+  .card-label {
+    display: block;
+    margin: var(--space-label-before) 0 var(--space-label-after);
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+  }
+
+  .card-line,
+  .card-box {
+    inline-size: 100%;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-control);
+  }
+
+  .card-line {
+    padding: var(--space-control-y) var(--space-field-x);
+  }
+
+  .card-box {
+    display: block;
+    min-block-size: var(--size-textarea-min);
+    padding: var(--space-textarea-y) var(--space-field-x);
+    line-height: var(--line-height-textarea);
+    resize: vertical;
+  }
+
+  /* The bottom row: Next, or the label the question gives. */
+  .card-buttons {
+    display: flex;
+    gap: var(--space-row-gap);
+    align-items: center;
+    justify-content: flex-end;
+    margin-block-start: var(--space-row-before);
+  }
+
+  .button {
+    padding: var(--space-control-y) var(--space-button-x);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    color: var(--color-text-2);
+    background: transparent;
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+
+  .button:disabled {
+    opacity: var(--opacity-button-disabled);
+    cursor: default;
+  }
+
+  .button.primary {
+    font-weight: 600;
+    color: var(--color-bg);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .button.primary:disabled {
+    opacity: 1;
+    color: var(--color-text-3);
+    background: var(--color-elevated);
+    border-color: var(--color-border);
+    cursor: not-allowed;
+  }
+
+  /* The sentence under a line that cannot take what is typed (§ 2 item 5's name in use). */
+  .card-refusal {
+    margin-block-start: var(--space-label-after);
+    font-size: var(--font-size-note);
+    color: var(--color-warn);
+  }
+
+  .card-refusal[hidden],
+  .card-disclosure[hidden] {
+    display: none;
+  }
+
+  /* What a picked row means, shown after it is picked and not gating (§ 1 item 15). */
+  .card-disclosure {
+    margin-block-end: var(--space-options-after);
+    padding: var(--space-control-y) var(--space-field-x);
+    font-size: var(--font-size-note);
+    color: var(--color-text-2);
+    border-inline-start: var(--line-thick) solid var(--color-accent-line);
+  }
+
+  .card-inline .card-line {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}

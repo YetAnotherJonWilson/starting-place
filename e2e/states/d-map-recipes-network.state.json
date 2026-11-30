@@ -1,0 +1,134 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "See my saved recipes"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "read",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "my saved recipes",
+        "dataTypeIds": [
+          "dt1"
+        ],
+        "readIds": [
+          "read1"
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "c1",
+        "name": "My saved recipes",
+        "bindings": {
+          "requirementIds": [
+            "r1"
+          ],
+          "dataTypeIds": [
+            "dt1"
+          ],
+          "readIds": [
+            "read1"
+          ]
+        }
+      }
+    ],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Recipe box"
+    },
+    "dataTypes": [
+      {
+        "id": "dt1",
+        "name": "recipe",
+        "source": "existing-lexicon",
+        "lexicon": {
+          "nsid": "at.functions.recipe"
+        },
+        "fields": []
+      }
+    ],
+    "reads": [
+      {
+        "id": "read1",
+        "name": "Recipes from everyone",
+        "description": "my saved recipes",
+        "returns": {
+          "dataTypeId": "dt1",
+          "list": true
+        },
+        "from": "network",
+        "answeredBy": {
+          "contract": "declared"
+        }
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "publishedTypes": [
+      [
+        "dt1",
+        {
+          "cardinality": "collection",
+          "fields": [
+            {
+              "name": "createdAt",
+              "type": "date",
+              "required": false
+            },
+            {
+              "name": "sourceUrl",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "steps",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "title",
+              "type": "text",
+              "required": true
+            }
+          ]
+        }
+      ]
+    ],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T5:r1",
+      "T6:r1",
+      "T16:r1",
+      "T15:r1"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T12",
+        "target": "c1",
+        "answerId": "a1",
+        "seq": 11
+      }
+    ],
+    "seqCounter": 12,
+    "chain": "a1"
+  }
+}

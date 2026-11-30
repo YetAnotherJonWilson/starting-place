@@ -1,0 +1,28 @@
+{
+  "questions": [
+    { "answer": { "fit": "core" } },
+    { "answer": { "archetype": "do-led", "name": "Checklist" } },
+    { "answer": { "id": "a1", "text": "Add an item" } },
+    { "answer": { "substrate": "data", "actor": "user" } },
+    { "answer": { "mode": "keep-as-one", "requirements": [{}] } },
+    { "answer": { "description": "add an item" } },
+    { "answer": { "choice": "new" } },
+    { "answer": { "several": true } },
+    { "answer": { "id": "dt-item", "name": "Item" } },
+    { "answer": { "fieldName": "name", "required": true, "fieldType": "text" } },
+    { "answer": { "kind": "manual" } },
+    { "answer": { "fieldName": "done", "required": true, "fieldType": "yes-no" } },
+    { "answer": { "done": true } },
+    { "answer": { "choice": "nothing-else" } },
+    { "answer": { "id": "a2", "text": "Check an item" } },
+    { "answer": { "substrate": "data", "actor": "user" } },
+    { "answer": { "mode": "keep-as-one", "requirements": [{}] } },
+    { "answer": { "description": "check an item" } },
+    { "answer": { "choice": "existing", "dataTypeId": "dt-item" } },
+    { "answer": { "choice": "nothing-else" } },
+    { "answer": { "done": true } },
+    [{ "share": "one" }],
+    [{ "realization": { "realization": "componentType", "componentType": "checklist" } }, { "labelField": "name", "checkedField": "done" }, { "fit": "fits" }],
+    [{ "viewName": "Home" }]
+  ]
+}

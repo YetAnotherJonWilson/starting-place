@@ -1,0 +1,126 @@
+{
+  "appspec": "0",
+  "app": {
+    "name": "Bluesky Composer",
+    "description": "Write posts (records in the existing app.bsky.feed.post lexicon, into your own repo) and read the network timeline (from Bluesky's AppView)."
+  },
+  "archetype": "mixed",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "I write posts — records in the existing app.bsky.feed.post lexicon, into my own repo."
+    },
+    {
+      "id": "a2",
+      "text": "The app reads the network timeline — posts from across the network, answered by Bluesky's AppView."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": [
+        "a1"
+      ],
+      "description": "write a post",
+      "dataTypeIds": [
+        "dt-post"
+      ]
+    },
+    {
+      "id": "r2",
+      "type": "read",
+      "answerIds": [
+        "a2"
+      ],
+      "description": "see the network timeline",
+      "dataTypeIds": [
+        "dt-post"
+      ],
+      "readIds": [
+        "read-timeline"
+      ]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-post",
+      "name": "post",
+      "source": "existing-lexicon",
+      "lexicon": {
+        "nsid": "app.bsky.feed.post"
+      },
+      "fields": [
+        {
+          "name": "text",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "createdAt",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "cardinality": "collection"
+    }
+  ],
+  "reads": [
+    {
+      "id": "read-timeline",
+      "returns": {
+        "dataTypeId": "dt-post",
+        "list": true
+      },
+      "from": "network",
+      "answeredBy": {
+        "contract": "external",
+        "servedBy": "did:web:api.bsky.app",
+        "method": "app.bsky.feed.getTimeline"
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "c-compose",
+      "name": "compose post",
+      "bindings": {
+        "requirementIds": [
+          "r1"
+        ],
+        "dataTypeIds": [
+          "dt-post"
+        ]
+      },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-timeline",
+      "name": "timeline",
+      "bindings": {
+        "requirementIds": [
+          "r2"
+        ],
+        "dataTypeIds": [
+          "dt-post"
+        ],
+        "readIds": [
+          "read-timeline"
+        ]
+      },
+      "componentType": "list",
+      "origin": "first-party"
+    }
+  ],
+  "views": [
+    {
+      "id": "v-home",
+      "name": "home — compose a post atop the network timeline",
+      "componentIds": [
+        "c-compose",
+        "c-timeline"
+      ]
+    }
+  ]
+}

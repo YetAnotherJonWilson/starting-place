@@ -1,0 +1,189 @@
+{
+  "//": "COMPLETE self-contained true-document. Completion run 2026-06-08 over the ratified appview cluster (decisions.md 2026-06-08, DQ-21..24) + the agreed co-spec extension (06-reviews-board.md). Hand-authorable, self-contained — no live NSID resolution (both data types are source:new). #6 is the slate's isolating example for OWNED appview aggregation over open membership: the records are single-writer, the aggregation is per-query (methods[].served:\"appview\", DQ-21); a Place is owned data referenced CROSS-REPO (DQ-22, the slate's first cross-repo reference; no system-id — a Place is created once and referenced, never co-edited); a read BINDS the method (bindings.methodIds, DQ-23/P7); and BOTH parameterizes species are exercised (DQ-24): place-list->place-detail drill-down (view-target) and place-search->in-place results (component-target, the #5 debt). 'My reviews' view + review-card reuse (view:multi / card:component-reuse) are deliberately NOT built — separate coverage debt.",
+  "appspec": "0",
+  "app": {
+    "name": "Public Reviews Board",
+    "description": "Anyone can review a place (a cafe, a venue) by writing a rating + comment to their own repo; the app shows all reviews of a given place, aggregated across everyone via an appview. Browse a list of places, open one to see its reviews, and write your own — searching existing places before adding a new one."
+  },
+  "archetype": "mixed",
+  "answers": [
+    { "id": "a1", "text": "Anyone can review a place (a cafe, a venue): write a rating + comment to their own repo." },
+    { "id": "a2", "text": "The app shows all reviews of a given place, aggregated across everyone." },
+    { "id": "a3", "text": "The app's home is a browsable list of places, aggregated across repos; selecting a place opens its detail view (the place's info plus all its reviews)." },
+    { "id": "a4", "text": "To add a review for a place not yet listed, the user searches existing places first (a search input filtering an in-place results list); if none match, they add a new place." }
+  ],
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "description": "write a review (rating + comment) for a place",
+      "dataTypeIds": ["dt-review"]
+    },
+    {
+      "id": "r2",
+      "type": "read",
+      "answerIds": ["a2", "a3"],
+      "description": "show all reviews of a given place, aggregated across everyone",
+      "dataTypeIds": ["dt-review"],
+      "readIds": ["m-get-reviews-for-place"]
+    },
+    {
+      "id": "r3",
+      "type": "read",
+      "answerIds": ["a3"],
+      "description": "browse the list of places (aggregated across repos)",
+      "dataTypeIds": ["dt-place"],
+      "readIds": ["m-get-places"]
+    },
+    {
+      "id": "r4",
+      "type": "read",
+      "answerIds": ["a3"],
+      "description": "see a place's info",
+      "dataTypeIds": ["dt-place"]
+    },
+    {
+      "id": "r5",
+      "type": "do-ui",
+      "answerIds": ["a4"],
+      "description": "search existing places by name"
+    },
+    {
+      "id": "r6",
+      "type": "read",
+      "answerIds": ["a4"],
+      "description": "see the places matching the search (in-place results)",
+      "dataTypeIds": ["dt-place"],
+      "readIds": ["m-get-places"]
+    },
+    {
+      "id": "r7",
+      "type": "do-data",
+      "answerIds": ["a4"],
+      "description": "add a new place",
+      "dataTypeIds": ["dt-place"]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-review",
+      "name": "Review",
+      "cardinality": "collection",
+      "source": "new",
+      "//mergeIdentity": "Reads-refactor addition (2026-09-01): the structural identity question now fires for every written type read beyond self — reviews answer 'each record distinct' (the note's own point-5 parenthetical), so per-record. The old flow never asked.",
+      "mergeIdentity": "per-record",
+      "fields": [
+        { "name": "score", "type": "number", "required": true },
+        { "name": "comment", "type": "text", "required": true },
+        {
+          "name": "place",
+          "type": "reference",
+          "refTarget": "dt-place",
+          "required": true,
+          "//ref": "CROSS-REPO reference (DQ-22, 2026-06-08; the slate's first). An AT-URI strong ref to a Place record that MAY live in another user's repo — ATProto refs are repo-agnostic. Two users' reviews of the same place group under one Place via this reference; the appview aggregates by it. No system-id: a Place is referenced, never co-edited."
+        }
+      ]
+    },
+    {
+      "id": "dt-place",
+      "name": "Place",
+      "cardinality": "collection",
+      "source": "new",
+      "mergeIdentity": "per-record",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "//name": "Co-spec-grounded: the Definition calls a place 'a cafe, a venue', and the extension's place-list / place-search both key on the place's name. Only `name` is authored — the co-spec/extension name no further Place fields, and inventing one (address, category) would be unsupported. If a future co-spec extension names more, they accrete additively at T9."
+        }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "id": "m-get-reviews-for-place",
+      "name": "getReviewsForPlace",
+      "//": "Reads-refactor translation of served:appview (2026-09-01, mechanical): a network read whose contract is DECLARED in this spec — answered by the app's own deployment (servedBy absent; the runnable-default guarantee applies as before). Ids kept from the old methods[] node.",
+      "description": "Aggregate all reviews of a given place, across every user's repo. The cross-repo merge is implementation (meta-pattern); the method declares only the I/O shape.",
+      "inputs": [
+        { "name": "place", "type": { "dataTypeId": "dt-place" } }
+      ],
+      "returns": { "dataTypeId": "dt-review", "list": true },
+      "from": "network",
+      "answeredBy": { "contract": "declared" }
+    },
+    {
+      "id": "m-get-places",
+      "name": "getPlaces",
+      "description": "Aggregate every user's Place records into one browsable list, across repos. Also the source for the in-place place-search results.",
+      "returns": { "dataTypeId": "dt-place", "list": true },
+      "from": "network",
+      "answeredBy": { "contract": "declared" }
+    }
+  ],
+  "components": [
+    {
+      "id": "c-place-list",
+      "name": "place list — the home view's browsable list of all places, served by the getPlaces appview aggregation",
+      "bindings": { "requirementIds": ["r3"], "dataTypeIds": ["dt-place"], "readIds": ["m-get-places"] },
+      "componentType": "list",
+      "origin": "first-party",
+      "//parameterizes": "DRILL-DOWN (view-target species, DQ-24): selecting a place opens its detail view (v-place-detail), parameterized by the selected Place. Already-covered species (#1/#2) — included because owned-Place makes the read path a drill-down.",
+      "parameterizes": "v-place-detail"
+    },
+    {
+      "id": "c-place-detail",
+      "name": "place detail",
+      "openDescription": "a place's info plus all its reviews (an info header atop a reviews list)",
+      "//bindings": "card:req-fanin — fulfills r4 (see the place's info) AND r2 (show all its reviews, aggregated). card:multi-datatype — binds Place (info) AND Review (via the bound method). The reviews arrive via the getReviewsForPlace method (DQ-23/P7: the read BINDS the method; render derives from returns = list of Review). Parameterized BY the selected place (the runtime place value rides the inbound drill-down from c-place-list; the method's static input slot is dt-place).",
+      "bindings": { "requirementIds": ["r4", "r2"], "dataTypeIds": ["dt-place", "dt-review"], "readIds": ["m-get-reviews-for-place"] },
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "//realization": "open, accepted as terminal (acceptedAsTerminal + openDescription, finding 11): a place-info header atop a reviews list is a compound the closed componentType set has no single primitive for (it is two data renders fused, like #5's input-atop-list). Completion predicate permits a MARKED open component (DQ-15/16/17). No origin (open carries none)."
+    },
+    {
+      "id": "c-write-review",
+      "name": "write-review form — reachable from place detail; Review.place is set to the place in context",
+      "//bindings": "do-data write of a Review (r1). componentType:form, render derived from Review's fields (score, comment, place). Reached from c-place-detail (the 'write a review for that place' affordance); the place reference is the place in context (the detail view's parameter).",
+      "bindings": { "requirementIds": ["r1"], "dataTypeIds": ["dt-review"] },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-place-search",
+      "name": "place search",
+      "openDescription": "a name input for finding an existing place before adding a new one (search-before-create)",
+      "//bindings": "do-ui input (r5), binds NO data type (a search box over names). Kept as its OWN component (not folded into the results read) because T15's consumer-cardinality criterion: the search has an independent purpose in the write path (search-before-create dedup, DQ-22) and the user reuses the typed value to decide add-vs-open. So input and results are SEPARATE — drawing the parameterizes edge.",
+      "bindings": { "requirementIds": ["r5"] },
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "//realization": "open, accepted as terminal (acceptedAsTerminal + openDescription, finding 11): a no-data do-ui input has no bound type to derive a form from (the #5 c-feed / #3 c-timer pattern, DQ-20). No origin.",
+      "//parameterizes": "COMPONENT-TARGET species (DQ-24, the #5 debt, first genuinely exercised): the search input's value parameterizes the in-place results read (c-place-results), which stays on screen — nothing navigates. Target is a COMPONENT (vs. c-place-list's VIEW target), so the edge does not navigate.",
+      "parameterizes": "c-place-results"
+    },
+    {
+      "id": "c-place-results",
+      "name": "place results — the in-place list of places matching the search; if none match, the user adds a new place",
+      "//bindings": "read (r6) over Place, served by the getPlaces aggregation, filtered in-place by the c-place-search input value. Parameterized BY c-place-search (component-target). The 'add a new place' affordance (r7) when nothing matches.",
+      "bindings": { "requirementIds": ["r6", "r7"], "dataTypeIds": ["dt-place"], "readIds": ["m-get-places"] },
+      "componentType": "list",
+      "origin": "first-party"
+    }
+  ],
+  "views": [
+    {
+      "id": "v-home",
+      "name": "home — the browsable list of places, plus search-before-create (search existing places, add a new one if none match)",
+      "//componentIds": "c-place-list (browse all places, drill-down to a place's detail), c-place-search + c-place-results (search-before-create: the search input parameterizes the in-place results; the 'add a new place' affordance appears when nothing matches). Search-before-create is a HOME/browse affordance — you reach for it when your place is not in the list — so it lives here, not inside a specific place's detail (QA fix A, 2026-06-08).",
+      "componentIds": ["c-place-list", "c-place-search", "c-place-results"]
+    },
+    {
+      "id": "v-place-detail",
+      "name": "place detail — a selected place's info, its aggregated reviews, and the write-review affordance",
+      "//componentIds": "c-place-detail (info + reviews, parameterized by the place selected via the home drill-down), c-write-review (write a review for the place in context).",
+      "componentIds": ["c-place-detail", "c-write-review"]
+    }
+  ]
+}

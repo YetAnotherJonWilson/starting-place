@@ -1,0 +1,122 @@
+{
+  "questions": [
+    [
+      {
+        "fit": "core"
+      }
+    ],
+    [
+      {
+        "name": "Recipe box",
+        "description": "",
+        "archetype": "do-led"
+      }
+    ],
+    [
+      {
+        "text": "See my saved recipes"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "app"
+      }
+    ],
+    [
+      {
+        "mode": "one"
+      }
+    ],
+    [
+      {
+        "description": "my saved recipes"
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "already-on-network"
+        }
+      },
+      {
+        "found": {
+          "nsid": "at.functions.recipe",
+          "description": "A recipe — invented on the spot to prove AT Search can index a lexicon it has never seen.",
+          "cardinality": "collection",
+          "fields": [
+            {
+              "name": "createdAt",
+              "required": false,
+              "type": "date"
+            },
+            {
+              "name": "sourceUrl",
+              "required": false,
+              "type": "text"
+            },
+            {
+              "name": "steps",
+              "required": true,
+              "type": "text"
+            },
+            {
+              "name": "title",
+              "required": true,
+              "type": "text"
+            },
+            {
+              "name": "ingredients",
+              "required": false,
+              "lexiconType": "array of string"
+            },
+            {
+              "name": "tags",
+              "required": false,
+              "lexiconType": "array of string"
+            }
+          ]
+        }
+      },
+      {
+        "name": "recipe"
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      },
+      {
+        "from": "network"
+      }
+    ],
+    [
+      {
+        "who": "declared"
+      },
+      {
+        "returns": {
+          "dataTypeId": "dt1",
+          "list": true
+        }
+      },
+      {
+        "inputs": []
+      },
+      {
+        "name": "Recipes from everyone",
+        "description": "my saved recipes"
+      }
+    ],
+    [
+      {
+        "done": true
+      }
+    ],
+    []
+  ]
+}

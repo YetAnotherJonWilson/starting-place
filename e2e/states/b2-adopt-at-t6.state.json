@@ -1,0 +1,64 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "See my saved recipes"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "read",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "my saved recipes"
+      }
+    ],
+    "components": [],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Recipe box"
+    }
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T5:r1"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T2",
+        "routed": true,
+        "seq": 4
+      },
+      {
+        "templateId": "T6",
+        "target": "r1",
+        "answerId": "a1",
+        "seq": 7
+      },
+      {
+        "templateId": "T15",
+        "target": "r1",
+        "answerId": "a1",
+        "seq": 8
+      }
+    ],
+    "seqCounter": 9,
+    "chain": "a1"
+  }
+}

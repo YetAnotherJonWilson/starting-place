@@ -1,0 +1,218 @@
+{
+  "appspec": "0",
+  "app": {
+    "name": "Meditation Timer",
+    "description": "A single-user meditation app centered on an interactive timer, with saved presets, ordered intervals carrying custom sounds, user-added sound files, and a saved video library whose selected embed plays in-app."
+  },
+  "archetype": "do-led",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "A meditation app that shows me a timer that I can interact with."
+    },
+    {
+      "id": "a2",
+      "text": "I want to be able to set a preset."
+    },
+    {
+      "id": "a3",
+      "text": "I want to be able to start a preset."
+    },
+    {
+      "id": "a4",
+      "text": "I want to be able to just set and start the timer from scratch."
+    },
+    {
+      "id": "a5",
+      "text": "All presets and impromptu timer settings should allow intervals, with custom sounds."
+    },
+    {
+      "id": "a6",
+      "text": "I should be able to add sounds."
+    },
+    {
+      "id": "a7",
+      "text": "Bonus: play external videos in-app."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "r-set-preset",
+      "type": "do-data",
+      "answerIds": ["a2"],
+      "description": "set a preset",
+      "dataTypeIds": ["dt-preset"]
+    },
+    {
+      "id": "r-start-preset-read",
+      "type": "read",
+      "answerIds": ["a3"],
+      "description": "start a preset (the chosen Preset record)",
+      "dataTypeIds": ["dt-preset"]
+    },
+    {
+      "id": "r-start-preset-control",
+      "type": "do-ui",
+      "answerIds": ["a3"],
+      "description": "start a preset (the Timer interaction driven by the read preset)"
+    },
+    {
+      "id": "r-from-scratch",
+      "type": "do-ui",
+      "answerIds": ["a4"],
+      "description": "just set and start the timer from scratch"
+    },
+    {
+      "id": "r-configure-intervals",
+      "type": "do-data",
+      "answerIds": ["a5"],
+      "description": "configure intervals, each with a custom sound, on a preset",
+      "dataTypeIds": ["dt-preset"]
+    },
+    {
+      "id": "r-add-sound",
+      "type": "do-data",
+      "answerIds": ["a6"],
+      "description": "add sounds",
+      "dataTypeIds": ["dt-sound"]
+    },
+    {
+      "id": "r-save-video",
+      "type": "do-data",
+      "answerIds": ["a7"],
+      "description": "enter and save a video (a title and an embed URL)",
+      "dataTypeIds": ["dt-video"]
+    },
+    {
+      "id": "r-list-videos",
+      "type": "read",
+      "answerIds": ["a7"],
+      "description": "list and pick from the saved videos",
+      "dataTypeIds": ["dt-video"]
+    },
+    {
+      "id": "r-play-video",
+      "type": "read",
+      "answerIds": ["a7"],
+      "description": "display the selected video (read its saved URL and render the embed)",
+      "dataTypeIds": ["dt-video"]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-preset",
+      "name": "Preset",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        { "name": "name", "type": "text", "required": true },
+        {
+          "name": "intervals",
+          "type": "object-list",
+          "required": true,
+          "fields": [
+            { "name": "duration", "type": "number", "required": true },
+            { "name": "sound", "type": "reference", "refTarget": "dt-sound", "required": false }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dt-sound",
+      "name": "Sound",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        { "name": "name", "type": "text", "required": true },
+        { "name": "audio", "type": "blob", "accept": ["audio/*"], "required": true }
+      ]
+    },
+    {
+      "id": "dt-video",
+      "name": "Video",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        { "name": "title", "type": "text", "required": true },
+        { "name": "url", "type": "text", "required": true }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "c-timer",
+      "name": "countdown timer",
+      "openDescription": "interactive countdown timer the user can start, pause, and reset; optionally configured from a saved Preset",
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "bindings": {
+        "requirementIds": ["r-start-preset-control", "r-from-scratch", "r-start-preset-read"],
+        "dataTypeIds": ["dt-preset"]
+      }
+    },
+    {
+      "id": "c-preset-form",
+      "name": "preset editor",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r-set-preset", "r-configure-intervals"],
+        "dataTypeIds": ["dt-preset"]
+      }
+    },
+    {
+      "id": "c-add-sound",
+      "name": "add-sound form",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r-add-sound"],
+        "dataTypeIds": ["dt-sound"]
+      }
+    },
+    {
+      "id": "c-video-form",
+      "name": "save-video form",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r-save-video"],
+        "dataTypeIds": ["dt-video"]
+      }
+    },
+    {
+      "id": "c-video-list",
+      "name": "saved videos",
+      "componentType": "list",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r-list-videos"],
+        "dataTypeIds": ["dt-video"]
+      },
+      "parameterizes": "v-video"
+    },
+    {
+      "id": "c-video-player",
+      "name": "video player",
+      "openDescription": "an in-app player that renders and plays the selected saved video's embed URL",
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "bindings": {
+        "requirementIds": ["r-play-video"],
+        "dataTypeIds": ["dt-video"]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "v-timer",
+      "name": "timer",
+      "componentIds": ["c-timer", "c-preset-form", "c-add-sound", "c-video-form", "c-video-list"]
+    },
+    {
+      "id": "v-video",
+      "name": "video player",
+      "componentIds": ["c-video-player"]
+    }
+  ]
+}

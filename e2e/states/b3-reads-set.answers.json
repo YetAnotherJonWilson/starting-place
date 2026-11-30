@@ -1,0 +1,92 @@
+{
+  "questions": [
+    [
+      {
+        "fit": "core"
+      }
+    ],
+    [
+      {
+        "name": "Grocery list",
+        "description": "",
+        "archetype": "do-led"
+      }
+    ],
+    [
+      {
+        "text": "See what others nearby are adding"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "app"
+      }
+    ],
+    [
+      {
+        "mode": "one"
+      }
+    ],
+    [
+      {
+        "description": "what others nearby are adding"
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "new"
+        }
+      }
+    ],
+    {
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "answer": {
+        "id": "dt-item",
+        "name": "Grocery item"
+      }
+    },
+    {
+      "answer": {
+        "fieldName": "name",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "answer": {
+        "fieldName": "added",
+        "required": true,
+        "fieldType": "date"
+      }
+    },
+    {
+      "answer": {
+        "done": true
+      }
+    },
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      },
+      {
+        "from": "set"
+      }
+    ]
+  ],
+  "_note": "Grocery list, a read of a set of people's grocery items; continues at T13 (which people)."
+}

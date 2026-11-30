@@ -1,0 +1,176 @@
+{
+  "questions": [
+    [
+      {
+        "fit": "core"
+      }
+    ],
+    [
+      {
+        "name": "Grocery list",
+        "description": "",
+        "archetype": "do-led"
+      }
+    ],
+    [
+      {
+        "text": "Add items to my grocery list"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "user"
+      }
+    ],
+    [
+      {
+        "mode": "one"
+      }
+    ],
+    [
+      {
+        "description": "add an item to my list"
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "new"
+        }
+      }
+    ],
+    [
+      {
+        "several": true
+      }
+    ],
+    [
+      {
+        "name": "Grocery item"
+      }
+    ],
+    [
+      {
+        "fieldName": "name"
+      },
+      {
+        "fieldType": "text"
+      },
+      {
+        "required": true
+      }
+    ],
+    [
+      {
+        "kind": "manual"
+      }
+    ],
+    [
+      {
+        "done": true
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      }
+    ],
+    [
+      {
+        "text": "See what is on my list"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "app"
+      }
+    ],
+    [
+      {
+        "mode": "one"
+      }
+    ],
+    [
+      {
+        "description": "what is on my list"
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "existing",
+          "dataTypeId": "dt1"
+        }
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      },
+      {
+        "from": "self"
+      }
+    ],
+    [
+      {
+        "done": true
+      }
+    ],
+    [
+      {
+        "share": "each"
+      }
+    ],
+    [
+      {
+        "realization": {
+          "realization": "componentType",
+          "componentType": "form"
+        }
+      },
+      {
+        "fit": "fits"
+      }
+    ],
+    [],
+    [
+      {
+        "realization": {
+          "realization": "componentType",
+          "componentType": "list"
+        }
+      },
+      {
+        "fit": "fits"
+      }
+    ],
+    [
+      {
+        "open": true
+      },
+      {
+        "detailViewName": "Grocery item details"
+      }
+    ],
+    [
+      {
+        "viewName": "Home"
+      }
+    ],
+    [
+      {}
+    ],
+    []
+  ],
+  "_note": "Task F: the grocery list walked to the end, for the layout editing and moves."
+}

@@ -1,0 +1,342 @@
+/*
+ * The app diagram's Components column and its arrows (§ 1 items 4 and 14), and the wide
+ * card with its tiles (§ 1 item 15, scenario B). Sizes and looks from
+ * mockups/ui-04-layout-d.html (.lane.arrows, .lane.components, .tile, .pic, svg .wide,
+ * svg .pill) and mockups/ui-09-question-cards.html (.dlg.wide, .grid, .filter).
+ */
+@layer layout {
+  .diagram {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: var(--space-3);
+  }
+
+  /* The data lane comes first, then the arrows' lane, then the components, then the views. */
+  .map-data {
+    order: 1;
+  }
+
+  .map-arrows-lane {
+    order: 2;
+    flex: 0 1 var(--width-arrows);
+    min-inline-size: var(--space-4);
+  }
+
+  .map-components {
+    order: 3;
+    flex: 0 1 var(--width-components);
+    min-inline-size: 0;
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .lane.views {
+    order: 4;
+  }
+}
+
+@layer components {
+  /* While a card is open the diagram's own regions are muted one by one, not the diagram whole. */
+  .workspace[data-card] .diagram.region:has(> .region) {
+    opacity: 1;
+    border-color: var(--color-border-2);
+  }
+
+  /* The column grows with its tiles; it never scrolls on its own (a tile sliding in would make it). */
+  .map-components .section-body {
+    padding: var(--space-2);
+    overflow: visible;
+  }
+
+  .map-tiles {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .map-tile {
+    position: relative;
+    margin-block-end: var(--space-2);
+    padding: var(--pic-tile-pad);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .map-tile.is-new {
+    animation: text-card-slide-in var(--motion-slide) ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-tile.is-new {
+      animation-name: text-card-fade-in;
+    }
+  }
+
+  /* The little pictures: ui-04's .pic, and the kinds it does not draw in the same parts. */
+  .pic {
+    min-block-size: var(--pic-min-h);
+    padding: var(--pic-pad);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .pic.p-none {
+    border-style: dashed;
+  }
+
+  .pic .ttl {
+    margin-block-end: var(--pic-gap);
+    overflow: hidden;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .pic b {
+    display: block;
+    block-size: var(--pic-bar);
+    background: var(--color-border-2);
+    border-radius: var(--pic-radius);
+  }
+
+  .pic .in {
+    block-size: var(--pic-input-h);
+    margin-block-end: var(--pic-gap);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--pic-radius);
+  }
+
+  .pic .bt {
+    inline-size: var(--pic-button-w);
+    block-size: var(--pic-button-h);
+    margin-inline-start: auto;
+    background: var(--color-border-2);
+    border-radius: var(--pic-radius);
+  }
+
+  .pic .li,
+  .pic .kv,
+  .pic .ln {
+    display: flex;
+    align-items: center;
+    gap: var(--pic-pad);
+    margin-block-end: var(--pic-row-after);
+  }
+
+  .pic .li i {
+    flex: none;
+    inline-size: var(--pic-tick);
+    block-size: var(--pic-tick);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--pic-radius-tick);
+  }
+
+  .pic .li i.ck {
+    background: var(--color-border-2);
+  }
+
+  .pic .kv b.k {
+    background: var(--color-border);
+  }
+
+  .pic .who {
+    display: flex;
+    align-items: center;
+    gap: var(--pic-tick);
+  }
+
+  .pic .av {
+    flex: none;
+    inline-size: var(--pic-avatar);
+    block-size: var(--pic-avatar);
+    background: var(--color-border-2);
+    border-radius: 50%;
+  }
+
+  .pic .nm {
+    flex: 1;
+    max-inline-size: var(--pic-name-max);
+    block-size: var(--pic-bar-name);
+    background: var(--color-border-2);
+    border-radius: var(--pic-radius);
+  }
+
+  .pic .tb {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--pic-radius);
+  }
+
+  .pic .tb i {
+    block-size: var(--pic-tick);
+    border: var(--line-thin) solid var(--color-border);
+  }
+
+  .pic .tb i.th {
+    background: var(--color-border-2);
+  }
+
+  .pic .mn {
+    display: flex;
+    gap: var(--pic-gap);
+  }
+
+  .pic .mn i {
+    flex: 1;
+    block-size: var(--pic-button-h);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-pill);
+  }
+
+  .pic b.tx {
+    margin-block-end: var(--pic-gap);
+  }
+
+  .pic b.hd {
+    block-size: var(--pic-bar-head);
+    margin-block-end: var(--pic-row-after);
+  }
+
+  .pic .im {
+    inline-size: 40%;
+    block-size: var(--pic-avatar);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--pic-radius);
+  }
+
+  .pic .pg {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pic-pad);
+  }
+
+  .pic .pg i,
+  .pic .ln i {
+    font-style: normal;
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    color: var(--color-text-3);
+  }
+
+  .pic .ln b {
+    block-size: 0;
+    border-block-end: var(--line-thick) solid var(--color-border-2);
+    background: none;
+  }
+
+  .pic .op {
+    block-size: var(--pic-open-h);
+    border: var(--line-thin) dashed var(--color-border-2);
+    border-radius: var(--pic-radius);
+  }
+
+  /* An Inlay component: a framed block, a tab on its top edge, two pieces inside. */
+  .pic .il {
+    position: relative;
+    display: flex;
+    gap: var(--pic-gap);
+    margin-block-start: var(--pic-gap);
+    padding: var(--pic-gap);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--pic-radius);
+  }
+
+  .pic .il .tg {
+    position: absolute;
+    inset-block-start: calc(var(--pic-gap) * -1);
+    inset-inline-start: var(--pic-pad);
+    inline-size: var(--pic-tick);
+    block-size: var(--pic-gap);
+    background: var(--color-border-2);
+    border-radius: var(--pic-radius-tick);
+  }
+
+  .pic .il .sl {
+    flex: 1;
+    block-size: var(--pic-input-h);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--pic-radius);
+  }
+
+  /* The arrows: one picture over the diagram (ui-04's svg .wide and .pill). */
+  .map-arrows {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .map-arrow-line {
+    fill: none;
+    stroke: var(--color-arrow);
+    stroke-width: var(--arrow-width);
+    stroke-linecap: butt;
+    opacity: var(--opacity-arrow);
+  }
+
+  .map-arrow-head {
+    fill: var(--color-arrow);
+  }
+
+  .map-arrow-pill rect {
+    fill: var(--color-elevated);
+    stroke: var(--color-border-2);
+  }
+
+  .map-arrow-pill text {
+    fill: var(--color-text-2);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-pill);
+    text-anchor: middle;
+  }
+
+  /* The wide card, for a step that needs a grid, a search or a table (scenarios B and C). */
+  .card[data-wide] {
+    inline-size: var(--card-w-wide);
+  }
+
+  .card-filter {
+    inline-size: 100%;
+    margin-block-end: var(--space-2);
+    padding: var(--space-control-y) var(--space-field-x);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-control);
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-tile-min), 1fr));
+    gap: var(--space-options-gap);
+    margin-block-end: var(--space-row-gap);
+  }
+
+  .option.tile {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--card-tile-gap);
+  }
+
+  .option.tile[hidden] {
+    display: none;
+  }
+
+  .option.tile small {
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-tile);
+  }
+}

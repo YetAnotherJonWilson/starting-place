@@ -1,0 +1,11 @@
+@layer utilities {
+  /* Read by a screen reader, not drawn. */
+  .visually-hidden {
+    position: absolute;
+    inline-size: var(--size-hidden);
+    block-size: var(--size-hidden);
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}

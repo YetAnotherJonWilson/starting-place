@@ -1,0 +1,11 @@
+{
+  "questions": [
+    [{ "fit": "core" }],
+    [{ "name": "Recipe box", "description": "", "archetype": "do-led" }],
+    [{ "text": "See my saved recipes" }],
+    [{ "saved": "yes" }, { "who": "app" }],
+    [{ "mode": "one" }],
+    [{ "description": "my saved recipes" }]
+  ],
+  "_note": "Recipe box: one read, worded; continues at T6 with no data type yet (task b2-adopt)."
+}

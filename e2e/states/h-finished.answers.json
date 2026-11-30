@@ -1,0 +1,180 @@
+{
+  "questions": [
+    [
+      {
+        "fit": "core"
+      }
+    ],
+    [
+      {
+        "name": "Grocery list",
+        "description": "",
+        "archetype": "do-led"
+      }
+    ],
+    [
+      {
+        "text": "Add items to my grocery list"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "user"
+      }
+    ],
+    [
+      {
+        "mode": "one"
+      }
+    ],
+    [
+      {
+        "description": "add an item to my list"
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "new"
+        }
+      }
+    ],
+    {
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "answer": {
+        "id": "dt-item",
+        "name": "Grocery item"
+      }
+    },
+    {
+      "answer": {
+        "fieldName": "name",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "answer": {
+        "done": true
+      }
+    },
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      }
+    ],
+    [
+      {
+        "text": "See what is on my list"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "app"
+      }
+    ],
+    [
+      {
+        "mode": "one"
+      }
+    ],
+    [
+      {
+        "description": "what is on my list"
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "existing",
+          "dataTypeId": "dt-item"
+        }
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      },
+      {
+        "from": "self"
+      }
+    ],
+    [
+      {
+        "done": true
+      }
+    ],
+    {
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-add",
+            "name": "Add-item form",
+            "requirementIds": [
+              "r1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "answer": {
+        "realization": "componentType",
+        "componentType": "form"
+      }
+    },
+    {
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-list",
+            "name": "Item list",
+            "requirementIds": [
+              "r2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "answer": {
+        "species": "drill-down",
+        "open": false
+      }
+    },
+    [
+      {
+        "viewName": "My list"
+      }
+    ],
+    [
+      {}
+    ]
+  ],
+  "_note": "Grocery list, every question answered: the page opens on the finished card."
+}

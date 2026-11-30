@@ -1,0 +1,165 @@
+/*
+ * The workspace (§ 1 item 4): the left box, answers above requirements, and the app
+ * diagram's region beside it. Sizes, spacing and layout from mockups/ui-04-layout-d.html
+ * (.main, .left, .sec-h, .sec-b, .card, .diagram), each value a theme token.
+ */
+@layer layout {
+  .workspace {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    min-block-size: 100vh;
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .left-box {
+    flex: 0 1 var(--width-left);
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    font-size: var(--font-size-sm);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .diagram {
+    flex: 1 1 var(--width-left);
+    min-inline-size: 0;
+    border: var(--line-thin) dashed var(--color-border-2);
+    border-radius: var(--radius-lg);
+  }
+}
+
+@layer components {
+  /* A region is muted while a card is open, and the card's own region is lit (§ 1 item 14). */
+  .region {
+    transition:
+      opacity var(--motion-fast),
+      border-color var(--motion-fast);
+  }
+
+  .workspace[data-card] .region {
+    opacity: var(--opacity-muted);
+  }
+
+  .workspace[data-card] .region.is-active {
+    opacity: 1;
+    border-color: var(--color-accent);
+  }
+
+  /* The diagram holds regions of its own (Data, Components, Views): while one of them is
+     lit, the diagram is not muted as a whole, and each region inside mutes itself. */
+  .workspace[data-card] .diagram:has(.region.is-active) {
+    opacity: 1;
+    border-color: var(--color-border-2);
+  }
+
+  .left-box .region {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    flex: 1 1 auto;
+    border: var(--line-thin) solid transparent;
+    border-radius: var(--radius-lg);
+  }
+
+  .left-box .region.answers {
+    flex: 0 1 auto;
+  }
+
+  /* A region's list fills it, so a selected item's note, shown below the item, has the
+     region's room to show in; past that the list scrolls (experiment-log entry 37). */
+  .left-box .region > .section-body {
+    flex: 1 1 auto;
+    min-block-size: 0;
+  }
+
+  .left-box .divider {
+    flex: none;
+    block-size: var(--line-thin);
+    background: var(--color-border);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-section-y) var(--space-3);
+    background: var(--color-surface-2);
+    border-block-end: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .section-head h2 {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-2);
+  }
+
+  .workspace[data-card] .region.is-active .section-head h2 {
+    color: var(--color-accent);
+  }
+
+  .section-body {
+    padding: var(--space-2);
+    padding-inline-start: calc(var(--space-2) + var(--trace-gutter));
+    overflow-y: auto;
+  }
+
+  /* One text card per answer (ui-04's .card). */
+  .text-card {
+    padding: var(--space-text-card-y) var(--space-text-card-x);
+    margin-block-end: var(--space-text-card-after);
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  /* The line under a text card's words ("answer · 2 requirements", "write · from answer 1"). */
+  .text-card-text,
+  .text-card-line {
+    display: block;
+  }
+
+  .text-card-line {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+  }
+
+  /* A card that joins the map slides in (§ 1 item 14); with reduced motion on it fades in
+     in place, for the same length (§ 4 item 4 point 4). */
+  .text-card.is-new {
+    animation: text-card-slide-in var(--motion-slide) ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .text-card.is-new {
+      animation-name: text-card-fade-in;
+    }
+  }
+
+  @keyframes text-card-slide-in {
+    from {
+      transform: translateX(calc(-1 * var(--slide-distance)));
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @keyframes text-card-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

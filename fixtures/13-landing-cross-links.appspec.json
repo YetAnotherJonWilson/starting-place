@@ -1,0 +1,98 @@
+{
+  "appspec": "0",
+  "app": {
+    "name": "Product Landing Microsite",
+    "description": "A dataless product landing microsite — three fixed pages (Home / Features / Pricing) joined by specific contextual cross-links: a call-to-action on one page points at one particular other page, plus back links. Every element is static authored content; the reader lands on Home and moves by clicking a specific authored view→view link (view:multi-nav, chrome, direct). The link graph is asymmetric and authored — not a uniform menu bar (that would be the menu subtype) and not data-selected (no records to pick from). The reader reads the page and clicks fixed links (show, not do)."
+  },
+  "archetype": "know-led",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "A product landing microsite — three pages (Home, Features, Pricing) joined by specific call-to-action / back links; the reader lands on Home and moves by clicking these specific authored links."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show the home / landing page"
+    },
+    {
+      "id": "r2",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show the features page"
+    },
+    {
+      "id": "r3",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show the pricing page"
+    }
+  ],
+  "components": [
+    {
+      "id": "c-home",
+      "name": "home content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r1"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Meet Acme — ship faster" },
+        { "type": "paragraph", "text": "Acme is the simplest way to get your product in front of customers. No setup, no fuss — just results. Take a look at what it can do, then see how affordable it is." }
+      ]
+    },
+    {
+      "id": "c-features",
+      "name": "features content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r2"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Features" },
+        { "type": "paragraph", "text": "Acme gives you one-click publishing, real-time analytics, and a clean editor your whole team can use." },
+        { "type": "paragraph", "text": "Everything works out of the box — bring your content, and Acme handles the rest." }
+      ]
+    },
+    {
+      "id": "c-pricing",
+      "name": "pricing content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Pricing" },
+        { "type": "paragraph", "text": "Start free and upgrade when you're ready. The Pro plan is a flat monthly rate with no per-seat charges and no surprises." }
+      ]
+    },
+    {
+      "id": "c-nav",
+      "name": "cross-links",
+      "componentType": "direct",
+      "origin": "first-party",
+      "bindings": {
+        "viewIds": ["v-home", "v-features", "v-pricing"],
+        "nav": {
+          "navControlType": "direct",
+          "landingViewId": "v-home",
+          "links": [
+            { "fromViewId": "v-home", "toViewId": "v-features", "label": "See features" },
+            { "fromViewId": "v-home", "toViewId": "v-pricing", "label": "View pricing" },
+            { "fromViewId": "v-features", "toViewId": "v-pricing", "label": "See pricing" },
+            { "fromViewId": "v-features", "toViewId": "v-home", "label": "Back to home" },
+            { "fromViewId": "v-pricing", "toViewId": "v-home", "label": "Back to home" }
+          ]
+        }
+      }
+    }
+  ],
+  "views": [
+    { "id": "v-home", "name": "home", "componentIds": ["c-home", "c-nav"] },
+    { "id": "v-features", "name": "features", "componentIds": ["c-features", "c-nav"] },
+    { "id": "v-pricing", "name": "pricing", "componentIds": ["c-pricing", "c-nav"] }
+  ]
+}

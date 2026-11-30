@@ -1,0 +1,7 @@
+{
+  "questions": [
+    [{ "fit": "core" }],
+    [{ "name": "Reading log", "description": "", "archetype": "do-led" }]
+  ],
+  "_note": "Task X: T0 and T1 answered; the next card is T2's first \"one thing\" card, which the test skips."
+}

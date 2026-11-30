@@ -1,0 +1,56 @@
+{
+  "questions": [
+    [
+      {
+        "fit": "core"
+      }
+    ],
+    [
+      {
+        "name": "Grocery list",
+        "description": "",
+        "archetype": "do-led"
+      }
+    ],
+    [
+      {
+        "text": "Add items to my list and see what others nearby are adding"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "user"
+      }
+    ],
+    [
+      {
+        "mode": "several"
+      },
+      {
+        "pieces": [
+          {
+            "entry": "new",
+            "description": "add items to my list",
+            "type": "do-data"
+          },
+          {
+            "entry": "new",
+            "description": "see what others nearby are adding",
+            "type": "read"
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "pick": {
+          "choice": "new"
+        }
+      }
+    ]
+  ],
+  "_note": "A grocery list's first requirement, at T7; T8's name card follows."
+}

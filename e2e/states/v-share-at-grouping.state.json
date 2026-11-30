@@ -1,0 +1,105 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Add an item"
+      },
+      {
+        "id": "a2",
+        "text": "Check an item"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "add an item",
+        "dataTypeIds": [
+          "dt-item"
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "do-data",
+        "answerIds": [
+          "a2"
+        ],
+        "description": "check an item",
+        "dataTypeIds": [
+          "dt-item"
+        ]
+      }
+    ],
+    "components": [],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Checklist"
+    },
+    "dataTypes": [
+      {
+        "id": "dt-item",
+        "name": "Item",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "done",
+            "type": "yes-no",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T4:r1",
+      "T6:r1",
+      "T7:r1",
+      "T8:r1",
+      "T9:dt-item",
+      "T17:dt-item",
+      "T3:a2",
+      "T3.5:a2",
+      "T4:r2",
+      "T6:r2"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T15",
+        "target": "r1",
+        "answerId": "a1",
+        "seq": 8
+      },
+      {
+        "templateId": "T15",
+        "target": "r2",
+        "answerId": "a2",
+        "seq": 21
+      }
+    ],
+    "seqCounter": 23
+  }
+}

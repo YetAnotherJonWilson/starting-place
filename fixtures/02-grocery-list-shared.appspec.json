@@ -1,0 +1,205 @@
+{
+  "appspec": "0",
+  "app": {
+    "name": "Grocery List (shared)",
+    "description": "A grocery list app shared between two known users; each writes to their own ATProto repo and clients merge."
+  },
+  "archetype": "do-led",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "I want to be able to add an item"
+    },
+    {
+      "id": "a2",
+      "text": "I need multiple lists — one for my Target shopping order, and one for my IGA Grocery Store, and maybe others, like when I go to the mall"
+    },
+    {
+      "id": "a3",
+      "text": "I see a header that says, 'Select a grocery list', and below that I see two options to choose from: Target and IGA Grocery."
+    },
+    {
+      "id": "a4",
+      "text": "When I open one of my lists, I see the items on it."
+    },
+    {
+      "id": "a5",
+      "text": "As I shop, I want to be able to check items off the list, so I can see what's still to get."
+    },
+    {
+      "id": "a6",
+      "text": "I want to be able to remove an item I no longer need."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "description": "add an item",
+      "dataTypeIds": ["dt-item"]
+    },
+    {
+      "id": "r2",
+      "type": "do-data",
+      "answerIds": ["a2"],
+      "description": "keep multiple named lists",
+      "dataTypeIds": ["dt-list"]
+    },
+    {
+      "id": "r3",
+      "type": "read",
+      "answerIds": ["a3"],
+      "description": "see my lists",
+      "dataTypeIds": ["dt-list"],
+      "readIds": ["read-r3"]
+    },
+    {
+      "id": "r4",
+      "type": "read",
+      "answerIds": ["a4"],
+      "description": "see the items on the opened list",
+      "dataTypeIds": ["dt-item"],
+      "readIds": ["read-r4"]
+    },
+    {
+      "id": "r5",
+      "type": "do-data",
+      "answerIds": ["a5"],
+      "description": "check off an item",
+      "dataTypeIds": ["dt-item"]
+    },
+    {
+      "id": "r6",
+      "type": "do-data",
+      "answerIds": ["a6"],
+      "description": "remove an item",
+      "dataTypeIds": ["dt-item"]
+    },
+    {
+      "id": "r7",
+      "type": "show",
+      "answerIds": ["a3"],
+      "description": "display the picker header"
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-item",
+      "name": "grocery-item",
+      "cardinality": "collection",
+      "source": "new",
+      "mergeIdentity": "system-id",
+      "fields": [
+        { "name": "id", "type": "id", "required": true },
+        { "name": "name", "type": "text", "required": true },
+        { "name": "list", "type": "reference", "refTarget": "dt-list", "required": false },
+        {
+          "name": "status",
+          "type": "enum",
+          "values": ["pending", "done", "removed"],
+          "tombstoneValue": "removed",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "dt-list",
+      "name": "List",
+      "cardinality": "collection",
+      "source": "new",
+      "mergeIdentity": "system-id",
+      "fields": [
+        { "name": "id", "type": "id", "required": true },
+        { "name": "name", "type": "text", "required": true }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "id": "read-r3",
+      "//": "Reads-refactor translation of topology:multi-writer-merge (2026-09-01, mechanical): the sharing lives on the READ now — the lists shown are the whole set's, merged client-side. The old spec never said WHO the set is ('two known users' was prose only), so the faithful minimum is the deploy-configured form; the roster gap is now visible instead of silent.",
+      "returns": { "dataTypeId": "dt-list", "list": true },
+      "from": { "set": "configured" }
+    },
+    {
+      "id": "read-r4",
+      "returns": { "dataTypeId": "dt-item", "list": true },
+      "from": { "set": "configured" }
+    }
+  ],
+  "components": [
+    {
+      "id": "c4",
+      "name": "picker heading",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r7"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Select a grocery list" }
+      ]
+    },
+    {
+      "id": "c1",
+      "name": "list picker",
+      "componentType": "list",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"],
+        "dataTypeIds": ["dt-list"],
+        "readIds": ["read-r3"]
+      },
+      "parameterizes": "v2"
+    },
+    {
+      "id": "c5",
+      "name": "add-list form",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r2"],
+        "dataTypeIds": ["dt-list"]
+      }
+    },
+    {
+      "id": "c3",
+      "name": "items on this list",
+      "componentType": "checklist",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r4", "r5", "r6"],
+        "dataTypeIds": ["dt-item"],
+        "readIds": ["read-r4"]
+      },
+      "componentConfig": {
+        "labelField": "name",
+        "checkedField": "status",
+        "checkedValue": "done",
+        "uncheckedValue": "pending"
+      }
+    },
+    {
+      "id": "c2",
+      "name": "add-item form",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r1"],
+        "dataTypeIds": ["dt-item"]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "v1",
+      "name": "list picker",
+      "componentIds": ["c4", "c1", "c5"]
+    },
+    {
+      "id": "v2",
+      "name": "single list",
+      "componentIds": ["c3", "c2"]
+    }
+  ]
+}

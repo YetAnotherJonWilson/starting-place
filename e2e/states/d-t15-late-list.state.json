@@ -1,0 +1,114 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Type to search"
+      },
+      {
+        "id": "a2",
+        "text": "See my grocery list"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "do-ui",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "type a search"
+      },
+      {
+        "id": "r2",
+        "type": "read",
+        "answerIds": [
+          "a2"
+        ],
+        "description": "my grocery list",
+        "dataTypeIds": [
+          "dt-item"
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "c1",
+        "name": "Type a search",
+        "bindings": {
+          "requirementIds": [
+            "r1"
+          ]
+        },
+        "componentType": "open",
+        "openDescription": "a search box",
+        "acceptedAsTerminal": true
+      }
+    ],
+    "views": [
+      {
+        "id": "v1",
+        "name": "Home",
+        "componentIds": [
+          "c1"
+        ]
+      }
+    ],
+    "archetype": "do-led",
+    "app": {
+      "name": "Grocery list"
+    },
+    "dataTypes": [
+      {
+        "id": "dt-item",
+        "name": "Grocery item",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T4:r1",
+      "T15:r1",
+      "T12:c1",
+      "T20:c1",
+      "T3:a2",
+      "T3.5:a2",
+      "T5:r2",
+      "T6:r2",
+      "T7:r2",
+      "T8:r2",
+      "T9:dt-item",
+      "T17:dt-item"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T15",
+        "target": "r2",
+        "answerId": "a2",
+        "seq": 16
+      }
+    ],
+    "seqCounter": 23
+  }
+}

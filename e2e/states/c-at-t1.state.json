@@ -1,0 +1,27 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [],
+    "requirements": [],
+    "components": [],
+    "views": []
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T1",
+        "seq": 1
+      }
+    ],
+    "seqCounter": 2
+  }
+}

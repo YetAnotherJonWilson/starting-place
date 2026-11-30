@@ -1,0 +1,101 @@
+{
+  "appspec": "0",
+  "app": {
+    "name": "Personal Site",
+    "description": "A multi-page personal website with three fixed pages (Home, About, Links) joined by a fixed top-nav menu present on every page. Dataless: every element is static authored content; movement is by clicking fixed menu destinations, not by selecting a data record (view:multi-nav, chrome)."
+  },
+  "archetype": "know-led",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "A personal website with three fixed pages — Home, About, and Links — joined by a fixed top-nav menu present on every page."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show the home page"
+    },
+    {
+      "id": "r2",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show the about page"
+    },
+    {
+      "id": "r3",
+      "type": "show",
+      "answerIds": ["a1"],
+      "description": "show the links page"
+    }
+  ],
+  "components": [
+    {
+      "id": "c-home",
+      "name": "home content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r1"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Hi, I'm Alex" },
+        { "type": "paragraph", "text": "Welcome to my corner of the web. I build things and write about them here." }
+      ]
+    },
+    {
+      "id": "c-about",
+      "name": "about content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r2"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "About" },
+        { "type": "paragraph", "text": "I'm a designer and developer based in the Pacific Northwest." },
+        { "type": "paragraph", "text": "Over the years I've worked on everything from small static sites to large collaborative tools. I care about clarity, craft, and shipping." }
+      ]
+    },
+    {
+      "id": "c-links",
+      "name": "links content",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"]
+      },
+      "contentNodes": [
+        { "type": "heading", "text": "Links" },
+        { "type": "caption", "text": "Bluesky" },
+        { "type": "paragraph", "text": "https://bsky.app/profile/alex.example" },
+        { "type": "caption", "text": "GitHub" },
+        { "type": "paragraph", "text": "https://github.com/alex" },
+        { "type": "caption", "text": "Newsletter" },
+        { "type": "paragraph", "text": "https://alex.example/newsletter" }
+      ]
+    },
+    {
+      "id": "c-nav",
+      "name": "site menu",
+      "componentType": "menu",
+      "origin": "first-party",
+      "bindings": {
+        "viewIds": ["v-home", "v-about", "v-links"],
+        "nav": {
+          "navControlType": "menu",
+          "landingViewId": "v-home",
+          "items": [
+            { "viewId": "v-home", "label": "Home" },
+            { "viewId": "v-about", "label": "About" },
+            { "viewId": "v-links", "label": "Links" }
+          ]
+        }
+      }
+    }
+  ],
+  "views": [
+    { "id": "v-home", "name": "home page", "componentIds": ["c-home", "c-nav"] },
+    { "id": "v-about", "name": "about page", "componentIds": ["c-about", "c-nav"] },
+    { "id": "v-links", "name": "links page", "componentIds": ["c-links", "c-nav"] }
+  ]
+}

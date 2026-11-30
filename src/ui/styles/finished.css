@@ -1,0 +1,29 @@
+/*
+ * The finished card (§ 1 item 7; mockups/ui-28-finished-card.html scene 1): the card's own
+ * heading and note, and under them a row of links, Close for now (.dlg .row.links, .lnk).
+ */
+@layer components {
+  .card[data-step='finished'] .card-note {
+    line-height: var(--line-height-body);
+  }
+
+  .card-links {
+    display: flex;
+    gap: var(--space-links-gap);
+    margin-block-start: var(--space-row-gap);
+  }
+
+  .card-link {
+    padding: 0;
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .card-link:hover {
+    color: var(--color-text-2);
+  }
+}

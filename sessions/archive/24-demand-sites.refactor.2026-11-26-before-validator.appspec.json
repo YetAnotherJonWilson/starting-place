@@ -1,0 +1,693 @@
+{
+  "appspec": "0",
+  "app": {
+    "name": "Demand",
+    "description": "A demand board. People post requests for something they want to exist or happen — a performer to come and perform somewhere, an app someone should build, a product someone should make — and others who want the same thing join the request, so whoever could make it happen can see how much demand there is."
+  },
+  "archetype": "mixed",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "People post requests for a performer, an app, or a product, and others join a request to show demand; performer supporters say where they are."
+    },
+    {
+      "id": "a2",
+      "text": "I own the requests I posted: I post updates on them, mark them fulfilled, and can hand them to someone else."
+    },
+    {
+      "id": "a3",
+      "text": "I can ask the owner of a similar request to merge it with mine, or ask for ownership of one."
+    },
+    {
+      "id": "a4",
+      "text": "The app remembers which kind I want to see first."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "read",
+      "answerIds": [
+        "a1"
+      ],
+      "description": "browse the board: the open requests, shown one kind at a time (performer, app, or product)",
+      "dataTypeIds": [
+        "dt-request"
+      ],
+      "readIds": [
+        "m-get-board"
+      ]
+    },
+    {
+      "id": "r2",
+      "type": "do-data",
+      "answerIds": [
+        "a1"
+      ],
+      "description": "post a request for a performer, an app, or a product",
+      "dataTypeIds": [
+        "dt-request"
+      ]
+    },
+    {
+      "id": "r3",
+      "type": "do-data",
+      "answerIds": [
+        "a1"
+      ],
+      "description": "join a request to show demand; on a performer request, say where I am",
+      "dataTypeIds": [
+        "dt-support"
+      ]
+    },
+    {
+      "id": "r4",
+      "type": "read",
+      "answerIds": [
+        "a1"
+      ],
+      "description": "on a request's page, see how many people have joined it and who they are",
+      "dataTypeIds": [
+        "dt-support"
+      ],
+      "readIds": [
+        "m-get-supporters"
+      ]
+    },
+    {
+      "id": "r5",
+      "type": "read",
+      "answerIds": [
+        "a2"
+      ],
+      "description": "see my own requests (the ones I posted), open and fulfilled",
+      "dataTypeIds": [
+        "dt-request"
+      ]
+    },
+    {
+      "id": "r6",
+      "type": "do-data",
+      "answerIds": [
+        "a2"
+      ],
+      "description": "post an update on a request I own (or one I have been granted): a short text tied to the request",
+      "dataTypeIds": [
+        "dt-update"
+      ]
+    },
+    {
+      "id": "r7",
+      "type": "do-data",
+      "answerIds": [
+        "a2"
+      ],
+      "description": "mark a request of mine fulfilled (or reopen it) by changing its status",
+      "dataTypeIds": [
+        "dt-request"
+      ]
+    },
+    {
+      "id": "r8",
+      "type": "do-data",
+      "answerIds": [
+        "a2"
+      ],
+      "description": "grant ownership or co-ownership of a request I own to another user, so the app treats their updates and status changes as official",
+      "dataTypeIds": [
+        "dt-ownership-grant"
+      ]
+    },
+    {
+      "id": "r9",
+      "type": "read",
+      "answerIds": [
+        "a2"
+      ],
+      "description": "on a request's page, see the updates posted on it by its owner and by anyone the owner granted",
+      "dataTypeIds": [
+        "dt-update"
+      ],
+      "readIds": [
+        "m-get-updates"
+      ]
+    },
+    {
+      "id": "r10",
+      "type": "do-data",
+      "answerIds": [
+        "a3"
+      ],
+      "description": "ask the owner of a request either to merge it with my own request (naming mine) or to grant me ownership of it, with an optional note",
+      "dataTypeIds": [
+        "dt-ask"
+      ]
+    },
+    {
+      "id": "r11",
+      "type": "do-data",
+      "answerIds": [
+        "a3"
+      ],
+      "description": "mark a request of mine as merged into another request, so it shows as merged and its supporters count toward that one",
+      "dataTypeIds": [
+        "dt-request"
+      ]
+    },
+    {
+      "id": "r12",
+      "type": "read",
+      "answerIds": [
+        "a3"
+      ],
+      "description": "on a request's page, the supporter count and list include the supporters of any request merged into it",
+      "dataTypeIds": [
+        "dt-support",
+        "dt-request"
+      ],
+      "readIds": [
+        "m-get-supporters"
+      ]
+    },
+    {
+      "id": "r13",
+      "type": "read",
+      "answerIds": [
+        "a3"
+      ],
+      "description": "see the asks aimed at my requests (merge asks and ownership asks), so I can act on them by hand",
+      "dataTypeIds": [
+        "dt-ask"
+      ],
+      "readIds": [
+        "m-get-asks-for-my-requests"
+      ]
+    },
+    {
+      "id": "r14",
+      "type": "do-data",
+      "answerIds": [
+        "a4"
+      ],
+      "description": "set my default kind (performer, app, or product), so the board opens on that kind for me",
+      "dataTypeIds": [
+        "dt-settings"
+      ]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-request",
+      "name": "Request",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "kind",
+          "type": "enum",
+          "values": [
+            "performer",
+            "app",
+            "product"
+          ],
+          "required": true
+        },
+        {
+          "name": "performerType",
+          "type": "enum",
+          "values": [
+            "comedian",
+            "musician-band",
+            "magician",
+            "other"
+          ],
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "values": [
+            "open",
+            "fulfilled"
+          ],
+          "required": true
+        },
+        {
+          "name": "mergedInto",
+          "type": "reference",
+          "refTarget": "dt-request",
+          "required": false
+        },
+        {
+          "name": "mergedFrom",
+          "type": "list-of-reference",
+          "refTarget": "dt-request",
+          "required": false
+        }
+      ],
+      "mergeIdentity": "per-record"
+    },
+    {
+      "id": "dt-support",
+      "name": "Support",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        {
+          "name": "request",
+          "type": "reference",
+          "refTarget": "dt-request",
+          "required": true
+        },
+        {
+          "name": "location",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "mergeIdentity": "per-record"
+    },
+    {
+      "id": "dt-update",
+      "name": "Update",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        {
+          "name": "request",
+          "type": "reference",
+          "refTarget": "dt-request",
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "mergeIdentity": "per-record"
+    },
+    {
+      "id": "dt-ownership-grant",
+      "name": "OwnershipGrant",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        {
+          "name": "request",
+          "type": "reference",
+          "refTarget": "dt-request",
+          "required": true
+        },
+        {
+          "name": "grantee",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "dt-ask",
+      "name": "Ask",
+      "cardinality": "collection",
+      "source": "new",
+      "fields": [
+        {
+          "name": "request",
+          "type": "reference",
+          "refTarget": "dt-request",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "enum",
+          "values": [
+            "merge",
+            "ownership"
+          ],
+          "required": true
+        },
+        {
+          "name": "fromRequest",
+          "type": "reference",
+          "refTarget": "dt-request",
+          "required": false
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "mergeIdentity": "per-record"
+    },
+    {
+      "id": "dt-settings",
+      "name": "Settings",
+      "cardinality": "singleton",
+      "source": "new",
+      "fields": [
+        {
+          "name": "defaultKind",
+          "type": "enum",
+          "values": [
+            "performer",
+            "app",
+            "product"
+          ],
+          "required": true
+        }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "id": "m-get-board",
+      "name": "getBoard",
+      "description": "The board: open requests gathered from everyone's repos. The app shows one kind at a time (performer, app, or product — the viewer's chosen kind, starting from their remembered default) and leaves out fulfilled requests and requests merged into another; the by-kind and open-only filtering is done by the app over what this returns.",
+      "returns": {
+        "dataTypeId": "dt-request",
+        "list": true
+      },
+      "from": "network",
+      "answeredBy": {
+        "contract": "declared"
+      }
+    },
+    {
+      "id": "m-get-supporters",
+      "name": "getSupporters",
+      "description": "The Support records gathered from everyone's repos for the given request and for every request merged into it: the request's own mergedFrom list is followed, and followed again from each request it reaches (chains), a link counting only where the absorbed request's mergedInto points back at the absorber (both owners recorded it). Who has joined (with their location on performer requests); one entry per supporter — someone who joined two requests that were later merged counts once; the count is the list's length. Computed from live records each time the page is opened; nothing is written when a merge is accepted.",
+      "returns": {
+        "dataTypeId": "dt-support",
+        "list": true
+      },
+      "input": {
+        "dataTypeId": "dt-request"
+      },
+      "from": "network",
+      "answeredBy": {
+        "contract": "declared"
+      },
+      "inputFollows": {
+        "field": "mergedFrom",
+        "transitive": true,
+        "reciprocal": "mergedInto",
+        "dedupeBy": "author"
+      }
+    },
+    {
+      "id": "m-get-updates",
+      "name": "getUpdates",
+      "description": "The Update records pointing at the given request, gathered from everyone's repos. The app shows as official those written by the request's owner or by anyone named in one of the owner's OwnershipGrant records for it.",
+      "returns": {
+        "dataTypeId": "dt-update",
+        "list": true
+      },
+      "input": {
+        "dataTypeId": "dt-request"
+      },
+      "from": "network",
+      "answeredBy": {
+        "contract": "declared"
+      }
+    },
+    {
+      "id": "m-get-asks-for-my-requests",
+      "name": "getAsksForMyRequests",
+      "description": "The Ask records gathered from everyone's repos, kept only where the ask's request points at one of the caller's own Request records — merge asks (naming the asker's own request) and ownership asks. The owner acts on them by hand; nothing is derived.",
+      "returns": {
+        "dataTypeId": "dt-ask",
+        "list": true
+      },
+      "from": "network",
+      "answeredBy": {
+        "contract": "declared"
+      },
+      "scope": {
+        "by": {
+          "field": "request"
+        },
+        "in": {
+          "dataTypeId": "dt-request"
+        }
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "c-board",
+      "name": "the board (open requests of one kind)",
+      "bindings": {
+        "requirementIds": [
+          "r1"
+        ],
+        "dataTypeIds": [
+          "dt-request"
+        ],
+        "readIds": [
+          "m-get-board"
+        ]
+      },
+      "componentType": "list",
+      "origin": "first-party",
+      "parameterizes": "v-request"
+    },
+    {
+      "id": "c-post-form",
+      "name": "post a request",
+      "bindings": {
+        "requirementIds": [
+          "r2"
+        ],
+        "dataTypeIds": [
+          "dt-request"
+        ]
+      },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-join-form",
+      "name": "join this request",
+      "bindings": {
+        "requirementIds": [
+          "r3"
+        ],
+        "dataTypeIds": [
+          "dt-support"
+        ]
+      },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-supporters",
+      "name": "who has joined (count and list)",
+      "bindings": {
+        "requirementIds": [
+          "r4",
+          "r12"
+        ],
+        "dataTypeIds": [
+          "dt-support",
+          "dt-request"
+        ],
+        "readIds": [
+          "m-get-supporters"
+        ]
+      },
+      "componentType": "list",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-menu",
+      "name": "menu",
+      "componentType": "menu",
+      "origin": "first-party",
+      "bindings": {
+        "viewIds": [
+          "v-board",
+          "v-my-requests",
+          "v-settings"
+        ],
+        "nav": {
+          "navControlType": "menu",
+          "landingViewId": "v-board",
+          "items": [
+            {
+              "viewId": "v-board",
+              "label": "Board"
+            },
+            {
+              "viewId": "v-my-requests",
+              "label": "My requests"
+            },
+            {
+              "viewId": "v-settings"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c-my-requests",
+      "name": "my requests (mark fulfilled from here)",
+      "bindings": {
+        "requirementIds": [
+          "r5",
+          "r7",
+          "r11"
+        ],
+        "dataTypeIds": [
+          "dt-request"
+        ]
+      },
+      "parameterizes": "v-request",
+      "componentType": "list",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-update-form",
+      "name": "post an update",
+      "bindings": {
+        "requirementIds": [
+          "r6"
+        ],
+        "dataTypeIds": [
+          "dt-update"
+        ]
+      },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-grant-form",
+      "name": "grant ownership or co-ownership",
+      "bindings": {
+        "requirementIds": [
+          "r8"
+        ],
+        "dataTypeIds": [
+          "dt-ownership-grant"
+        ]
+      },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-updates",
+      "name": "updates on this request",
+      "bindings": {
+        "requirementIds": [
+          "r9"
+        ],
+        "dataTypeIds": [
+          "dt-update"
+        ],
+        "readIds": [
+          "m-get-updates"
+        ]
+      },
+      "componentType": "list",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-ask-form",
+      "name": "ask the owner (to merge, or for ownership)",
+      "bindings": {
+        "requirementIds": [
+          "r10"
+        ],
+        "dataTypeIds": [
+          "dt-ask"
+        ]
+      },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-asks",
+      "name": "asks aimed at my requests",
+      "bindings": {
+        "requirementIds": [
+          "r13"
+        ],
+        "dataTypeIds": [
+          "dt-ask"
+        ],
+        "readIds": [
+          "m-get-asks-for-my-requests"
+        ]
+      },
+      "componentType": "list",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-settings",
+      "name": "settings (my default kind)",
+      "bindings": {
+        "requirementIds": [
+          "r14"
+        ],
+        "dataTypeIds": [
+          "dt-settings"
+        ]
+      },
+      "componentType": "form",
+      "origin": "first-party",
+      "parameterizes": "c-board"
+    }
+  ],
+  "views": [
+    {
+      "id": "v-request",
+      "name": "request page",
+      "componentIds": [
+        "c-supporters",
+        "c-join-form",
+        "c-updates",
+        "c-update-form",
+        "c-ask-form",
+        "c-menu"
+      ]
+    },
+    {
+      "id": "v-board",
+      "name": "board",
+      "componentIds": [
+        "c-board",
+        "c-post-form",
+        "c-menu"
+      ]
+    },
+    {
+      "id": "v-my-requests",
+      "name": "my requests",
+      "componentIds": [
+        "c-my-requests",
+        "c-asks",
+        "c-grant-form",
+        "c-menu"
+      ]
+    },
+    {
+      "id": "v-settings",
+      "name": "settings",
+      "componentIds": [
+        "c-settings",
+        "c-menu"
+      ]
+    }
+  ]
+}

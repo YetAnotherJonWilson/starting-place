@@ -1,0 +1,60 @@
+/*
+ * The notice of Open a file under the header (§ 1 items 9 and 13): the replace confirm and the
+ * reason a file will not open. Not drawn (Appendix B); it takes the banner's look (frame.css
+ * .banner), warn for the confirm and error for the reason, with its buttons in a row under it.
+ * Each value a theme token.
+ */
+@layer components {
+  .file-notice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-banner-y) var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    border-block-end: var(--line-thin) solid var(--color-border);
+  }
+
+  .file-notice[hidden] {
+    display: none;
+  }
+
+  .file-notice[data-tone='warn'] {
+    background: var(--color-warn-glow);
+    border-inline-start: var(--line-notice) solid var(--color-warn);
+  }
+
+  .file-notice[data-tone='error'] {
+    background: var(--color-error-glow);
+    border-inline-start: var(--line-notice) solid var(--color-error);
+  }
+
+  .file-notice-heading {
+    font-size: inherit;
+    font-weight: 600;
+  }
+
+  .file-notice-heading:focus {
+    outline: none;
+  }
+
+  .file-notice-sentence,
+  .file-notice-reasons {
+    color: var(--color-text-2);
+  }
+
+  .file-notice-reasons {
+    padding-inline-start: var(--space-4);
+    list-style: disc;
+  }
+
+  .file-notice-reasons[hidden] {
+    display: none;
+  }
+
+  .file-notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}

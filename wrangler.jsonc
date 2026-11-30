@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "appspec-wizard",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-27",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // Every request reaches the worker first: it has routes of its own (the apps' hosts, client
+    // metadata, the www redirect, the lexicon-garden proxy, /apps, /api, /gen-libs,
+    // /.well-known) and hands the rest to the page's files. A path list here once left the
+    // client metadata answered by the page.
+    "run_worker_first": true
+  },
+  // The deployed apps' files and who owns each app's address (experiment-log entries 40 point 5
+  // and 54). The bucket is made by hand once.
+  "r2_buckets": [
+    { "binding": "APPS", "bucket_name": "appspec-apps" }
+  ],
+  // The wizard on its two custom domains; every deployed app on a subdomain of its own
+  // (experiment-log entry 54), reached through the wildcard route and a proxied wildcard DNS
+  // record made by hand. The worker tells the two apart by the request's host.
+  "routes": [
+    { "pattern": "starting.place", "custom_domain": true },
+    { "pattern": "www.starting.place", "custom_domain": true },
+    { "pattern": "*.starting.place/*", "zone_name": "starting.place" }
+  ],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}

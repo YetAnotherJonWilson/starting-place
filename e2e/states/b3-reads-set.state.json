@@ -1,0 +1,93 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "See what others nearby are adding"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "read",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "what others nearby are adding",
+        "dataTypeIds": [
+          "dt-item"
+        ]
+      }
+    ],
+    "components": [],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Grocery list"
+    },
+    "dataTypes": [
+      {
+        "id": "dt-item",
+        "name": "Grocery item",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "added",
+            "type": "date",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T5:r1",
+      "T6:r1",
+      "T7:r1",
+      "T8:r1",
+      "T9:dt-item",
+      "T17:dt-item"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T2",
+        "routed": true,
+        "seq": 4
+      },
+      {
+        "templateId": "T15",
+        "target": "r1",
+        "answerId": "a1",
+        "seq": 8
+      },
+      {
+        "templateId": "T13",
+        "target": "r1",
+        "routed": true,
+        "answerId": "a1",
+        "seq": 16
+      }
+    ],
+    "seqCounter": 17,
+    "chain": "a1"
+  }
+}

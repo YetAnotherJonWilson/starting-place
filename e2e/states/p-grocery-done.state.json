@@ -1,0 +1,156 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Add items to my grocery list"
+      },
+      {
+        "id": "a2",
+        "text": "See what is on my list"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "add an item to my list",
+        "dataTypeIds": [
+          "dt1"
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "read",
+        "answerIds": [
+          "a2"
+        ],
+        "description": "what is on my list",
+        "dataTypeIds": [
+          "dt1"
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "c1",
+        "name": "Add an item to my list",
+        "bindings": {
+          "requirementIds": [
+            "r1"
+          ],
+          "dataTypeIds": [
+            "dt1"
+          ]
+        },
+        "componentType": "form",
+        "origin": "first-party"
+      },
+      {
+        "id": "c2",
+        "name": "What is on my list",
+        "bindings": {
+          "requirementIds": [
+            "r2"
+          ],
+          "dataTypeIds": [
+            "dt1"
+          ]
+        },
+        "componentType": "list",
+        "origin": "first-party",
+        "parameterizes": "v1"
+      },
+      {
+        "id": "c3",
+        "name": "Grocery item details",
+        "componentType": "detail",
+        "origin": "first-party",
+        "bindings": {
+          "requirementIds": [
+            "r2"
+          ],
+          "dataTypeIds": [
+            "dt1"
+          ]
+        }
+      }
+    ],
+    "views": [
+      {
+        "id": "v1",
+        "name": "Grocery item details",
+        "componentIds": [
+          "c3"
+        ]
+      },
+      {
+        "id": "v2",
+        "name": "Home",
+        "componentIds": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "archetype": "do-led",
+    "app": {
+      "name": "Grocery list"
+    },
+    "dataTypes": [
+      {
+        "id": "dt1",
+        "name": "Grocery item",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T4:r1",
+      "T6:r1",
+      "T7:r1",
+      "T8:r1",
+      "T9:dt1",
+      "T17:dt1",
+      "T3:a2",
+      "T3.5:a2",
+      "T5:r2",
+      "T6:r2",
+      "T15:r1",
+      "T12:c1",
+      "T15:r2",
+      "T12:c2",
+      "T11:c2",
+      "T20:c1",
+      "T20:v2.order:c1,c2"
+    ],
+    "generationRequested": false,
+    "navViewSet": [
+      "v2"
+    ]
+  },
+  "worklist": {
+    "items": [],
+    "seqCounter": 29
+  }
+}

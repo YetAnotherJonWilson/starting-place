@@ -1,0 +1,7 @@
+{
+  "questions": [
+    [{ "fit": "core" }],
+    [{ "name": "Reading log", "description": "", "archetype": "do-led" }]
+  ],
+  "_note": "Task F: the app named and its kind chosen, nothing else; the walk switches to manual here and builds the rest by hand."
+}

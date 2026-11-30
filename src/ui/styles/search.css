@@ -1,0 +1,204 @@
+/*
+ * The wide card and the search with preview (§ 1 item 15; scenario C of
+ * mockups/ui-09-question-cards.html: .wide, .tabs, .tab, .pills, .pill, .sortrow, .res,
+ * .more, table.fields, .scroll; the failure in place of mockups/ui-11-notices.html: .fail.warn).
+ */
+@layer components {
+  .card-tabs {
+    display: flex;
+    margin-block-end: var(--space-2);
+    border-block-end: var(--line-thin) solid var(--color-border);
+  }
+
+  .card-tab {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-3);
+    background: none;
+    border: none;
+    border-block-end: var(--line-thick) solid transparent;
+    cursor: pointer;
+  }
+
+  .card-tab.is-on {
+    color: var(--color-accent);
+    border-block-end-color: var(--color-accent);
+  }
+
+  .card-tab-panel[hidden] {
+    display: none;
+  }
+
+  .card-search-results {
+    margin-block-start: var(--space-2);
+  }
+
+  .card-results {
+    max-block-size: var(--size-results-max);
+    overflow-y: auto;
+  }
+
+  .card-search-status {
+    margin-block: var(--space-2);
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+  }
+
+  /* A result: its address and category on the first line, then its description and numbers. */
+  .card-result {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .card-result.is-chosen {
+    margin-block-end: var(--space-2);
+    padding: var(--space-control-y) var(--space-control-x);
+    border: var(--line-thin) solid var(--color-accent);
+    border-radius: var(--radius-control);
+    background: var(--color-accent-glow);
+  }
+
+  .card-result-nsid {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-note);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .card-result-tag {
+    margin-inline-start: var(--space-1);
+    padding: 0 var(--space-2);
+    font-family: var(--font-ui);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-2);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-pill);
+  }
+
+  .card-result-description {
+    font-size: var(--font-size-note);
+    color: var(--color-text-2);
+  }
+
+  .card-result-stats {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-2);
+  }
+
+  .card-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-block-end: var(--space-2);
+  }
+
+  .card-pill {
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-2);
+    background: none;
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  .card-pill small {
+    color: var(--color-text-2);
+  }
+
+  .card-pill[aria-pressed='true'] {
+    color: var(--color-text);
+    background: var(--color-accent-glow);
+    border-color: var(--color-accent);
+  }
+
+  .card-sort {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+  }
+
+  .card-sort .card-select {
+    flex: none;
+  }
+
+  .card-more {
+    padding: var(--space-1) 0;
+    font-size: var(--font-size-note);
+    color: var(--color-text-3);
+    text-decoration: underline;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .card-more[hidden] {
+    display: none;
+  }
+
+  /* The failure in place, with Retry in it (§ 1 item 13, "the card in place"). */
+  .card-failure {
+    margin: var(--space-1) 0 var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: var(--line-thick) solid var(--color-warn);
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: var(--color-warn-glow);
+  }
+
+  .card-failure-heading {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .card-failure-sentence {
+    font-size: var(--font-size-note);
+    color: var(--color-text-2);
+  }
+
+  .card-failure-reason {
+    margin-block-start: var(--space-1);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-2);
+    word-break: break-all;
+  }
+
+  .card-failure-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: var(--space-2);
+  }
+
+  /* The preview's table of fields. */
+  .card-fields {
+    inline-size: 100%;
+    margin-block-end: var(--space-2);
+    font-size: var(--font-size-note);
+    border-collapse: collapse;
+  }
+
+  .card-fields th {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--color-text-3);
+    text-align: start;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-header);
+    border-block-end: var(--line-thin) solid var(--color-border);
+  }
+
+  .card-fields td {
+    padding: var(--space-1) var(--space-2);
+    color: var(--color-text-2);
+    border-block-end: var(--line-thin) solid var(--color-border);
+  }
+
+  .card-fields td:first-child {
+    font-family: var(--font-mono);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+}

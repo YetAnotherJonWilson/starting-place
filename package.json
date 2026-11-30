@@ -1,0 +1,41 @@
+{
+  "name": "starting-place",
+  "license": "MIT",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "pack-libs": "vite-node scripts/pack-libs.ts",
+    "build": "npm run pack-libs && vite build",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "check:imports": "node scripts/check-imports.mjs",
+    "check": "npm run typecheck && npm test && npm run test:browser && npm run check:imports",
+    "wizard": "vite-node src/driver/main.ts --",
+    "states": "vite-node scripts/make-states.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.1.1",
+    "jsdom": "^29.1.1",
+    "typescript": "^5.7.2",
+    "vite": "^7.3.8",
+    "vite-node": "^5.3.0",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.168.0"
+  },
+  "dependencies": {
+    "@atproto/api": "^0.19.19",
+    "@atproto/oauth-client-browser": "^0.3.42",
+    "@noble/curves": "^1.9.7",
+    "jszip": "^3.10.2",
+    "sucrase": "^3.35.1"
+  }
+}

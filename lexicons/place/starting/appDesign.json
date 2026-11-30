@@ -1,0 +1,32 @@
+{
+  "lexicon": 1,
+  "id": "place.starting.appDesign",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "One app being built in the AppSpec wizard: the document and the wizard's bookkeeping, as the wizard saves them.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["version", "document", "bookkeeping", "createdAt", "updatedAt"],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The record's own version; the wizard upgrades an older record on open."
+          },
+          "document": {
+            "type": "unknown",
+            "description": "The app's AppSpec document."
+          },
+          "bookkeeping": {
+            "type": "unknown",
+            "description": "The wizard's bookkeeping: the session ledger, the worklist and the outstanding question."
+          },
+          "createdAt": { "type": "string", "format": "datetime" },
+          "updatedAt": { "type": "string", "format": "datetime" }
+        }
+      }
+    }
+  }
+}

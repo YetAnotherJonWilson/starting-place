@@ -1,0 +1,77 @@
+{
+  "questions": [
+    [
+      {
+        "fit": "core"
+      }
+    ],
+    [
+      {
+        "name": "Profile page",
+        "description": "",
+        "archetype": "do-led"
+      }
+    ],
+    [
+      {
+        "text": "Show my profile"
+      }
+    ],
+    [
+      {
+        "saved": "yes"
+      },
+      {
+        "who": "app"
+      }
+    ],
+    [
+      {
+        "mode": "one"
+      }
+    ],
+    [
+      {
+        "description": "my profile"
+      }
+    ],
+    {
+      "answer": {
+        "choice": "already-on-network",
+        "name": "profile",
+        "nsid": "app.bsky.actor.profile",
+        "published": {
+          "cardinality": "singleton",
+          "fields": [
+            {
+              "name": "displayName",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "description",
+              "type": "text",
+              "required": false
+            }
+          ]
+        }
+      }
+    },
+    [
+      {
+        "pick": {
+          "choice": "nothing-else"
+        }
+      },
+      {
+        "from": "self"
+      }
+    ],
+    [
+      {
+        "done": true
+      }
+    ],
+    []
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "//": "COMPLETE self-contained true-document. Completion run 2026-06-14 over the three ratified rulings DQ-30/DQ-31/DQ-32 (decisions.md, all 2026-06-14) + the agreed co-spec extension (08-interests-calendar.md). #8 is the data-origin / heterogeneous-display example: a single-writer IRL-interests calendar of interest-tagged dated items, populated MANUALLY plus ONE seeded external origin (Event). The dated kinds genuinely diverge (Event has a venue, TicketRelease a purchase link, Todo a done-state), so they are DISTINCT data types (DQ-31), rendered as ONE date-sorted surface by a component-level UNION render (bindings.union, the slate's first display:union — neither served:appview aggregation nor served:computed derivation). Open-endedness lives in the interest tag taxonomy (category enum-with-other) + a generic catch-all Note member. Event's records are SEEDED from one external source alongside manual entry (origin:{kind:seeded}, DQ-30 / T17 — the slate's first origin mark; A8 data-origin axis; absent ⇒ manual default for the other four kinds). 'Customizable' is taken in its persisted sense: an ordinary single-writer SINGLETON Settings type (DQ-32 — the slate's FIRST cardinality:singleton; no bespoke construct). Hand-authorable, self-contained: every shape is source:new; the seed source is a declared opaque label (sync logic = implementation, re-sync = OQ7-deferred, one-time seed modeled). date (not datetime) is the co-spec-grounded facet; datetime stays OQ-flow-2-deferred.",
+  "appspec": "0",
+  "app": {
+    "name": "IRL Interests Calendar",
+    "description": "An upcoming calendar of dated items — events, deadlines, ticket releases, todos, and freeform notes — organized by your own IRL interests (ballet, opera, concerts, plays & musicals, conferences, other). You put in your interests and add items manually; events can also be seeded from an external source you subscribe an interest to, sitting alongside your manual entries and editable like any owned record. One calendar surface merges every kind of dated item by date. A persisted Settings record customizes the default view and which interests are shown."
+  },
+  "archetype": "do-led",
+  "//archetype": "T1: co-spec — 'single-writer, do-led', 'mostly redundant with #1'. The primary value is the action (put in interests, add/update dated items). arch:do-led.",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "A user puts in their interests"
+    },
+    {
+      "id": "a2",
+      "text": "organizes them"
+    },
+    {
+      "id": "a3",
+      "text": "updates the upcoming events manually"
+    },
+    {
+      "id": "a4",
+      "text": "The UI displays a calendar that can be customized and updated not just with event dates, but deadlines, ticket releases, early bird deadlines, research todos etc."
+    }
+  ],
+  "//answers": "T2: verbatim from Source intent, scoped to manual + calendar. The parked 'or uses ai / subscribes to updates / possibly community' clause is NOT captured (co-spec parks the non-manual notification/AI/community mechanisms as OQ6/OQ7). The agreed co-spec extension (DQ-30) adds ONE non-manual origin — Event seeding — modeled via T17 on dt-event, not as a separate answer/requirement.",
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "description": "put in their interests",
+      "dataTypeIds": ["dt-interest"]
+    },
+    {
+      "id": "r2",
+      "type": "do-data",
+      "answerIds": ["a2"],
+      "//desc": "T3: organizing interests = the category taxonomy on Interest (co-spec models taxonomy as the category enum, parks user-tags). Folded onto the same interest form as r1 (the category field is authored on dt-interest) — see c-interest-form.",
+      "description": "organize interests by category",
+      "dataTypeIds": ["dt-interest"]
+    },
+    {
+      "id": "r3",
+      "type": "do-data",
+      "answerIds": ["a3"],
+      "//desc": "T3: data=yes (PDS records for the dated items), actor=user → do-data. 'manually' is the data-origin signal (DQ-30): the dated items are manually authored EXCEPT Event, which is also seeded (origin on dt-event). One write requirement spanning the divergent dated kinds → it fans out to one add-form per kind (card:req-fanout) since the kinds diverge (DQ-31).",
+      "description": "add and update upcoming dated items manually",
+      "dataTypeIds": ["dt-event", "dt-deadline", "dt-ticket-release", "dt-todo", "dt-note"]
+    },
+    {
+      "id": "r4",
+      "type": "read",
+      "answerIds": ["a4"],
+      "//desc": "T3.5 fan-out of a4 (display half): 'The UI displays a calendar' → read. The calendar is the heterogeneous-UNION display over all dated-item kinds, keyed on the shared date facet (DQ-31). card:answer-fanout — a4 also yields r5 (the 'customized' half).",
+      "description": "display a calendar merging all dated items, ordered by date",
+      "dataTypeIds": ["dt-event", "dt-deadline", "dt-ticket-release", "dt-todo", "dt-note"]
+    },
+    {
+      "id": "r5",
+      "type": "do-data",
+      "answerIds": ["a4"],
+      "//desc": "T3.5 fan-out of a4 (customized half): 'a calendar that can be customized' → persisted preferences (DQ-32 persisted reading) = ordinary single-writer SINGLETON Settings data, edited via a form. do-data over dt-settings. The ephemeral reading (collapse/expand, week-vs-month that resets) is out of declarative scope (meta-pattern) and not modeled.",
+      "description": "customize the calendar — set the default view and which interests are shown",
+      "dataTypeIds": ["dt-settings"]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-interest",
+      "name": "Interest",
+      "cardinality": "collection",
+      "//cardinality": "T7: a user keeps SEVERAL interests → collection.",
+      "source": "new",
+      "fields": [
+        { "name": "name", "type": "text", "required": true },
+        {
+          "name": "category",
+          "type": "enum",
+          "values": ["ballet", "opera", "concerts", "plays-and-musicals", "conferences", "other"],
+          "required": true,
+          "//category": "T9-enum: the interest taxonomy (co-spec-named values: 'ballet, opera, concerts, plays and musicals, conferences, any other'). 'other' is the open-ended relief valve (DQ-31: open-endedness lives in the tag taxonomy + the catch-all member, not in unbounded typed kinds). enum is a ratified field type (DQ-10/11). single-writer + per-record ⇒ no tombstoneValue (T9-enum step 2 skipped)."
+        }
+      ]
+    },
+    {
+      "id": "dt-event",
+      "name": "Event",
+      "cardinality": "collection",
+      "source": "new",
+      "origin": {
+        "kind": "seeded",
+        "source": { "name": "subscribed events source" }
+      },
+      "//origin": "DQ-30 / T17 (the slate's FIRST origin mark; A8 data-origin axis = seeded): Event's records are SEEDED from one external source the user subscribes an interest to, sitting alongside manually-added events in the same owned collection (mixed origin, NO per-record mark — manual adds are always allowed on an owned editable type; per-record provenance is OQ7-deferred). origin is the seed/owned SIBLING of read-appview (same external source, but materialized into an editable owned collection rather than read live). source.name is the declared external source (a faithful generic label re-supplied from the co-spec's own 'subscribes to updates from the source' — the co-spec names no concrete service, so ref is absent). The fetch/parse/match logic is implementation (meta-pattern); refresh / re-sync / dedup-on-edit / notifications are OQ7-deferred (a one-time seed is modeled). Future origins (generated=AI, community) are open-bottom — not added speculatively (parked by co-spec).",
+      "fields": [
+        { "name": "title", "type": "text", "required": true },
+        {
+          "name": "date",
+          "type": "date",
+          "required": true,
+          "//date": "The shared union facet (renderBy on c-calendar). co-spec-grounded as date, NOT datetime (OQ-flow-2 still defers datetime — the closed set's date suffices for a calendar)."
+        },
+        {
+          "name": "venue",
+          "type": "text",
+          "required": false,
+          "//venue": "Event-specific divergent field (an Event has a place) — the reason the kinds are DISTINCT types, not one flattened DatedItem (DQ-31 rejected horn b)."
+        },
+        {
+          "name": "interest",
+          "type": "reference",
+          "refTarget": "dt-interest",
+          "required": true,
+          "//interest": "Every dated item links to an Interest (the organizing taxonomy; co-spec: items are organized by interest)."
+        }
+      ]
+    },
+    {
+      "id": "dt-deadline",
+      "name": "Deadline",
+      "cardinality": "collection",
+      "source": "new",
+      "//note": "Manual origin (no origin mark — the unmarked default; T17 not fired). 'early bird deadlines' (co-spec) are a Deadline (its own kind, not a separate type — same shape).",
+      "fields": [
+        { "name": "title", "type": "text", "required": true },
+        { "name": "date", "type": "date", "required": true, "//date": "shared union facet." },
+        {
+          "name": "earlyBird",
+          "type": "yes-no",
+          "required": false,
+          "//earlyBird": "Deadline-specific divergent field: marks the co-spec's 'early bird deadlines' as a flavor of Deadline."
+        },
+        { "name": "interest", "type": "reference", "refTarget": "dt-interest", "required": true }
+      ]
+    },
+    {
+      "id": "dt-ticket-release",
+      "name": "TicketRelease",
+      "cardinality": "collection",
+      "source": "new",
+      "//note": "Manual origin (no origin mark). co-spec: 'ticket releases'.",
+      "fields": [
+        { "name": "title", "type": "text", "required": true },
+        { "name": "date", "type": "date", "required": true, "//date": "shared union facet." },
+        {
+          "name": "purchaseUrl",
+          "type": "text",
+          "required": false,
+          "//purchaseUrl": "TicketRelease-specific divergent field: where to buy (a link — the DQ-16 external-URL text path, no blob)."
+        },
+        { "name": "interest", "type": "reference", "refTarget": "dt-interest", "required": true }
+      ]
+    },
+    {
+      "id": "dt-todo",
+      "name": "Todo",
+      "cardinality": "collection",
+      "source": "new",
+      "//note": "Manual origin (no origin mark). co-spec: 'research todos'.",
+      "fields": [
+        { "name": "title", "type": "text", "required": true },
+        { "name": "date", "type": "date", "required": true, "//date": "shared union facet (the due/target date)." },
+        {
+          "name": "done",
+          "type": "yes-no",
+          "required": false,
+          "//done": "Todo-specific divergent field: the done-state (a Todo has completion, an Event does not — the per-kind divergence DQ-31 preserves)."
+        },
+        { "name": "interest", "type": "reference", "refTarget": "dt-interest", "required": true }
+      ]
+    },
+    {
+      "id": "dt-note",
+      "name": "Note",
+      "cardinality": "collection",
+      "source": "new",
+      "//note": "DQ-31 GENERIC CATCH-ALL member: carries ONLY the shared fields (title, date, interest) — no divergent per-kind field. It is the relief valve for 'any other thing you'd put on a calendar... etc.' (the co-spec's open-ended clause), the enum-'other' valve lifted to the kind level. Closure of the union member set is the deliberate price of typed per-kind fields; open-endedness lives here + in the interest tag taxonomy. Manual origin (no origin mark).",
+      "fields": [
+        { "name": "title", "type": "text", "required": true },
+        { "name": "date", "type": "date", "required": true, "//date": "shared union facet." },
+        { "name": "interest", "type": "reference", "refTarget": "dt-interest", "required": true }
+      ]
+    },
+    {
+      "id": "dt-settings",
+      "name": "Settings",
+      "cardinality": "singleton",
+      "//cardinality": "T7: NOT a thing you keep several of — ONE per-user preferences record → singleton. DQ-32: 'customizable' (persisted reading) = ordinary single-writer SINGLETON data, NO bespoke construct. The slate's FIRST cardinality:singleton exercise (all prior emitted types are collections).",
+      "source": "new",
+      "fields": [
+        {
+          "name": "defaultView",
+          "type": "enum",
+          "values": ["calendar", "list"],
+          "required": false,
+          "//defaultView": "The remembered default view — a persisted preference (DQ-32 persisted reading). enum over the framework-meaningful display modes."
+        },
+        {
+          "name": "visibleInterests",
+          "type": "object-list",
+          "required": false,
+          "//visibleInterests": "Which interests the calendar shows (co-spec 'customized'). Modeled as an object-list of single references (DQ-15): the interior, co-edited grocery-item rule routes the other way from a separate collection — these visible-interest selections are interior to Settings, co-edited with it, no independent lifecycle → EMBED, not a reference collection. v0 has no scalar 'list-of-references', so the embedded object-list of {interest: reference} is the ratified Green expression. Where this setting actually DRIVES the calendar read, the existing parameterizes edge carries it (DQ-32 config-consumption boundary) — that drive is left to app-level wiring here (no calendar filter modeled, keeping the example scoped).",
+          "fields": [
+            { "name": "interest", "type": "reference", "refTarget": "dt-interest", "required": true }
+          ]
+        }
+      ]
+    }
+  ],
+  "//methods": "None. The calendar is a DISPLAY-TIME union of the user's OWN single-writer collections (DQ-31) — NOT a served:appview aggregation (no cross-repo) nor a served:computed derivation (no new values). The seed origin (DQ-30) is a declared per-type facet, not a method; its sync logic is implementation. So there is no methods[] node.",
+  "components": [
+    {
+      "id": "c-interest-form",
+      "name": "interest form — add an interest with its category",
+      "//bindings": "card:req-fanin — r1 (put in their interests) + r2 (organize by category) fold onto ONE form (the category enum is a field on dt-interest; organizing IS choosing the category at entry — no separate read in the co-spec). T15 default one-per-requirement adjusted: a single form serves both.",
+      "bindings": { "requirementIds": ["r1", "r2"], "dataTypeIds": ["dt-interest"] },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-event-form",
+      "name": "event form — add or edit an event (manual; seeded events are editable here too)",
+      "//bindings": "r3 add-form for the Event kind. card:req-fanout — r3 ('add/update dated items manually') fans out to one form PER divergent dated kind (DQ-31: kinds diverge, so distinct forms). Seeded Events (DQ-30) are editable through this same form (owned, editable records).",
+      "bindings": { "requirementIds": ["r3"], "dataTypeIds": ["dt-event"] },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-deadline-form",
+      "name": "deadline form — add or edit a deadline (incl. early-bird)",
+      "bindings": { "requirementIds": ["r3"], "dataTypeIds": ["dt-deadline"] },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-ticket-release-form",
+      "name": "ticket-release form — add or edit a ticket release",
+      "bindings": { "requirementIds": ["r3"], "dataTypeIds": ["dt-ticket-release"] },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-todo-form",
+      "name": "todo form — add or edit a research todo",
+      "bindings": { "requirementIds": ["r3"], "dataTypeIds": ["dt-todo"] },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-note-form",
+      "name": "note form — add any other dated item (the catch-all)",
+      "//bindings": "r3 add-form for the generic catch-all Note kind (DQ-31).",
+      "bindings": { "requirementIds": ["r3"], "dataTypeIds": ["dt-note"] },
+      "componentType": "form",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-calendar",
+      "name": "calendar — every dated item (events, deadlines, ticket releases, todos, notes) merged into one surface ordered by date",
+      "//bindings": "r4 read, realized as a HETEROGENEOUS-UNION render (DQ-31 / T12): bindings.union merges the five dated-item types into ONE date-keyed surface. memberTypeIds is the CLOSED member set (includes the catch-all Note); renderBy='date' is the shared facet present on EVERY member (validation holds: all five carry a required date field). This is the slate's FIRST display:union — a DISPLAY-TIME merge of the user's OWN single-writer collections, distinct from a served:appview aggregation and a served:computed derivation. dataTypeIds carries the same member set for direct binding; the union sub-object is what marks 'merge into one shared-facet list' (vs. 'several types as separate inputs').",
+      "bindings": {
+        "requirementIds": ["r4"],
+        "dataTypeIds": ["dt-event", "dt-deadline", "dt-ticket-release", "dt-todo", "dt-note"],
+        "union": {
+          "memberTypeIds": ["dt-event", "dt-deadline", "dt-ticket-release", "dt-todo", "dt-note"],
+          "renderBy": "date"
+        }
+      },
+      "componentType": "list",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-settings",
+      "name": "settings — customize the default view and which interests are shown",
+      "//bindings": "r5 do-data over the singleton Settings, realized as a form (DQ-32: persisted customization = an ordinary single-writer singleton edited by a form — the existing flow, no bespoke construct). The slate's first singleton-bound component.",
+      "bindings": { "requirementIds": ["r5"], "dataTypeIds": ["dt-settings"] },
+      "componentType": "form",
+      "origin": "first-party"
+    }
+  ],
+  "views": [
+    {
+      "id": "v-home",
+      "name": "home — the calendar, the add-item forms, the interest form, and settings",
+      "//componentIds": "view:single. One surface holds: c-calendar (the union display, the centerpiece); the per-kind add forms (c-event-form / c-deadline-form / c-ticket-release-form / c-todo-form / c-note-form, r3's card:req-fanout); c-interest-form (define/organize interests); c-settings (persisted customization). Kept to a single view — the co-spec needs no view-to-view navigation, and no drill-down detail is modeled (a heterogeneous union-detail view is not co-spec-required and would be a separate fork). So no chrome nav (T10 not triggered) and no parameterizes edge.",
+      "componentIds": [
+        "c-calendar",
+        "c-event-form",
+        "c-deadline-form",
+        "c-ticket-release-form",
+        "c-todo-form",
+        "c-note-form",
+        "c-interest-form",
+        "c-settings"
+      ]
+    }
+  ]
+}

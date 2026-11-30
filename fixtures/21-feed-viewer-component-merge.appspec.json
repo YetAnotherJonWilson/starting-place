@@ -1,0 +1,76 @@
+{
+  "//": "COMPLETE self-contained true-document — the SECOND legitimate realization of the #5 Bluesky feed viewer (see 05-bluesky-feed-viewer.appspec.json for the formation-time single-open-compound authoring; deliberately NOT equal to it — the DQ-57-amended target). Authored 2026-08-15 in two phases: phase 1 built the handle input and the feed as TWO separate components (the builder's T15 override of the consumer-cardinality pre-answer) wired by the component-target parameterizes edge (T11 species B); phase 2 fired the DQ-57 'combine components' user event, which wrapped both in the first-party c-feed-viewer group (componentType 'group', one ordered children slot on bindings.slots) — composition, never fusion: the children stay first-class with their realizations, bindings, and requirement traces, the parameterizes edge survives as the group's internal wiring, the group binds no requirement (a pure display grouping has no behavior to trace), and c-feed's derived list rendering is kept — the richer document, where #5's open compound describes its whole render in prose. The event is not answer-borne: answers[] is a1/a2 only. See 21-feed-viewer-component-merge.md 'Phase-2 completion run'.",
+  "appspec": "0",
+  "app": {
+    "name": "Bluesky Feed Viewer",
+    "description": "Shows posts from a chosen Bluesky handle/feed, read from the public Bluesky appview. Owns no data."
+  },
+  "archetype": "know-led",
+  "answers": [
+    { "id": "a1", "text": "The user picks a handle." },
+    { "id": "a2", "text": "The app reads that account's posts from the public Bluesky appview and displays them." }
+  ],
+  "requirements": [
+    { "id": "r1", "type": "do-ui", "answerIds": ["a1"], "description": "pick a handle/feed to view" },
+    { "id": "r2", "type": "read",  "answerIds": ["a2"], "description": "see the posts from the chosen account", "dataTypeIds": ["dt-post"], "readIds": ["read-posts"] }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-post",
+      "name": "post",
+      "cardinality": "collection",
+      "source": "existing-lexicon",
+      "lexicon": { "nsid": "app.bsky.feed.post" },
+      "//lexicon": "NSID-only (the #5-established contract, verified at atproto.com/specs/lexicon): a lexicon has NO per-schema content version — `lexicon: 1` is the Lexicon LANGUAGE version, uniform and uninformative, so not carried. The NSID is the shape contract: evolution within an NSID must stay backwards-compatible, and a breaking change requires a new NSID — so the projected required fields text/createdAt cannot break under this NSID. No version pin invented.",
+      "//fields": "Declared projection (DQ-19): only the fields the feed component binds, snapshotted from the live-consulted lexicon at c-feed's T12 list realization, which also snapshotted the cardinality (finding 15: record-key scheme not literal:self ⇒ collection). Author identity is appview-ambient (not a post-record field); embed (a lexicon union) is not bound so not projected. The phase-2 combine event fired NO re-ask, so nothing was left to author type-side (write-once union — the DQ-56 interplay moot by construction).",
+      "fields": [
+        { "name": "text", "type": "text", "required": true },
+        { "name": "createdAt", "type": "date", "required": true }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "id": "read-posts",
+      "//": "Reads-refactor translation of topology:read-appview (2026-09-01, mechanical; the #5 rule): the external-read fact moves onto the READ — from the whole network, answered by someone else's API (the public Bluesky appview). The old shape never named the service or method; the slots exist now, unfilled by translation.",
+      "returns": { "dataTypeId": "dt-post", "list": true },
+      "from": "network",
+      "answeredBy": { "contract": "external" }
+    }
+  ],
+  "components": [
+    {
+      "id": "c-handle-picker",
+      "name": "handle picker",
+      "//realization": "The DQ-20 shape: a no-data do-ui input realized separately, open-terminal with the builder's accept sign-off (open sets no origin). Its parameterizes edge is the T11 species-B component-target wire — the input's value feeds the sibling read in place, nothing navigates; after the phase-2 combine event both ends sit inside c-feed-viewer's children slot, so the edge is the group's internal wiring (it survives intact — its ends remain distinct components, DQ-57 ruling 2).",
+      "bindings": { "requirementIds": ["r1"] },
+      "parameterizes": "c-feed",
+      "componentType": "open",
+      "openDescription": "a handle/feed input",
+      "acceptedAsTerminal": true
+    },
+    {
+      "id": "c-feed",
+      "name": "feed",
+      "//realization": "A plain list over dt-post — the render derives (no componentConfig; the #1 precedent). This derived rendering is exactly what the DQ-57 composition preserves and #5's fused open compound gives up.",
+      "bindings": { "requirementIds": ["r2"], "dataTypeIds": ["dt-post"], "readIds": ["read-posts"] },
+      "componentType": "list",
+      "origin": "first-party"
+    },
+    {
+      "id": "c-feed-viewer",
+      "name": "feed viewer",
+      "//realization": "Minted by the DQ-57 'combine components' user event (2026-08-15) over c-handle-picker + c-feed — the first componentType:'group': a first-party curated container with ONE framework-defined ordered `children` slot on the DQ-49 bindings.slots surface (no published definition, no fetch). Meaning: one placeable unit; children render in order (prior view order — input first). Binds NO requirement (ruling 4: a pure display grouping has no behavior to trace; the behaviors stay traced on the children). Event-minted only — never offered on T12's menu.",
+      "bindings": {
+        "slots": {
+          "children": { "componentIds": ["c-handle-picker", "c-feed"] }
+        }
+      },
+      "componentType": "group",
+      "origin": "first-party"
+    }
+  ],
+  "views": [
+    { "id": "v-feed", "name": "feed viewer", "componentIds": ["c-feed-viewer"] }
+  ]
+}

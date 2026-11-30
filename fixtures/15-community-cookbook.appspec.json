@@ -1,0 +1,112 @@
+{
+  "//": "COMPLETE self-contained true-document. Run 2026-06-26 over the ratified, propagated DQ-38 (decisions.md 2026-06-26) — A8's SECOND open-bottom origin value, origin:community (forked-into-owned from the open peer network). #15 is the #8 single-writer owned-editable base + EXACTLY ONE new factor: dt-recipe's records originate by being FORKED from peers' public records (origin:{kind:community, source:{name}}) rather than manual/seeded/generated. The forked recipes are MATERIALIZED into the user's own editable collection — fork a recipe and edit it and the edit sticks, the copy survives if the author later changes or deletes theirs — so this is origin:community (write-side, owned, editable copies you curate), NOT topology:appview (read-side LIVE aggregation of peers' records that owns nothing and recomputes as repos change). THREE honesty lines held: (1) community != appview — forked recipes live on dt-recipe.origin as owned editable copies, single-writer, NO served:appview method (methods[] empty); (2) community != seeded — the source is the OPEN PEER NETWORK browsed-and-forked (selective per-record adoption from many peers), NOT one subscribed feed, so a DISTINCT kind:community (not kind:seeded with a community-shaped source); (3) the community browse is the FORK PICKER (consulted at adoption time, the c-generate / c-timer terminal-open pattern), NOT a standing read-appview requirement/component. source.ref is ABSENT — the co-spec names no concrete recipe-lexicon NSID (it left the NSID illustrative, as #8 left its seed ref absent and #14 its generated ref absent); the ref-reading for community is 'the lexicon NSID peers publish', and a concrete NSID would pin it, but the distinctness of community origin is carried by the kind value itself, not by ref presence (the ratified point: a distinct enum value signals 'different ingestion operation, handle its own way'). Deliberately single-writer, single owned type, view:single, no nav, no method — so the origin kind is the ONLY thing under test (the #13 / #14 posture: Green over an authored-ahead framework decision). Closes the SECOND of A8's two open-bottom values (seeded=#8, generated=#14, this=community) — with #14 this CLOSES A8's open bottom; all four origin values (manual / seeded / generated / community) are now exercised.",
+  "appspec": "0",
+  "app": {
+    "name": "Community Cookbook",
+    "description": "A personal recipe app whose cookbook the user builds partly by forking recipes other people have published. You browse the open network of community-published recipes, pick the ones you like, and fork them into your own cookbook, where each forked recipe becomes an ordinary owned record — you can adjust the quantities, rewrite a step, add a note, or delete it, all in one collection alongside recipes you write from scratch (mixed origin). Then you browse and cook from your own cookbook. Fork a recipe and edit it: your copy diverges and persists independent of the original — if the author later changes or deletes theirs, your fork stands."
+  },
+  "archetype": "do-led",
+  "//archetype": "T1: the primary value is building and owning a cookbook (fork / write / edit / curate recipes); cooking-from is the secondary read. The browse-and-fork is the ingestion affordance, not a standing read — the #8 / #1 do-led shape. arch:do-led.",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "A community cookbook — I browse recipes other people have published, fork the ones I like into my own cookbook, edit them freely, also write my own, and cook from my cookbook."
+    }
+  ],
+  "//answers": "T2: one verbatim intent sentence re-supplied from the co-spec (the agreed intent). T0 framing pass: PDS data is the SPINE — own/edit/cook a Recipe collection; the community fork is merely ONE ingestion path into it (a good fit, not a side-organ — origin does not change which side you are on). No mutation from T0.",
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the community-ingestion half) -> card:answer-fanout. T3: substrate=data (it creates Recipe records in the PDS by forking), actor=user (the user browses peers and chooses which to fork) -> do-data. The fork affordance is a user-initiated write that MATERIALIZES selected peer records as owned editable copies into the owned collection; it is backed by the origin:community type (dt-recipe), NOT by a method. The community is the SOURCE the fork copies from (dt-recipe.origin.source), not a live query — no methods[] node (honesty line 1). The browse is the fork picker, consulted at adoption time, NOT a standing read-appview (honesty line 3).",
+      "description": "fork community recipes into my cookbook",
+      "dataTypeIds": ["dt-recipe"]
+    },
+    {
+      "id": "r2",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the owned-editable half). T3: data=yes, actor=user -> do-data. Write / edit / delete my own recipes — this is the MATERIALIZATION PROOF: a forked recipe is editable (adjust the quantities, rewrite a step, the edit sticks and the copy diverges, persisting independent of the original), and a from-scratch recipe carries no origin mark (mixed origin needs no per-record mark, DQ-30). CRUD over the owned dt-recipe collection.",
+      "description": "write, edit, and delete my own recipes",
+      "dataTypeIds": ["dt-recipe"]
+    },
+    {
+      "id": "r3",
+      "type": "read",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the cook-from half). T3: data=yes, actor=app (display) -> read. Browse / display my cookbook. A direct read of the owned dt-recipe collection (forked + from-scratch recipes together) — no method.",
+      "description": "browse my cookbook",
+      "dataTypeIds": ["dt-recipe"]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-recipe",
+      "name": "Recipe",
+      "cardinality": "collection",
+      "//cardinality": "T7 'a thing you keep several of?' yes -> collection (a cookbook of many recipes).",
+      "source": "new",
+      "origin": {
+        "kind": "community",
+        "source": { "name": "community recipes" }
+      },
+      "//origin": "DQ-38b / T17 (A8 data-origin axis = community — the SECOND exercise of A8's open-bottom, closing it with #14's generated): dt-recipe's records are FORKED FROM THE OPEN PEER NETWORK into this owned, editable collection. The community IS the source — the data analog of the inlay open-community COMPONENT register (DQ-7's two-register model), the same open-bottom philosophy applied to records. source.name is the human label re-supplied from the co-spec ('community-published recipes'); source.ref is ABSENT — the ref-reading for community is 'the lexicon NSID peers publish (browsed and forked)', and the co-spec names no concrete recipe-lexicon NSID (it leaves it illustrative, as #8 left its seed ref absent and #14 its generated ref absent). The DISTINCTNESS of community origin is carried by the kind value itself, not by ref presence — the ratified point: a distinct enum value signals 'different ingestion OPERATION, handle its own way' (different T17 branch, different runtime, plausible attribution). A concrete recipe-lexicon NSID would pin ref; not needed to tick the axis or to be honest. origin:community is the MATERIALIZED-INTO-OWNED SIBLING of served:appview — peers' records, but COPIED ONCE into an editable collection the user then owns and curates, NOT live-aggregated server-side and recomputed each view. Honesty test held: after a recipe lands, it is owned-and-editable (this — the fork diverges and survives the source), not aggregated-on-read (an appview). So NO methods[] node, NO served:appview (honesty line 1); the source is the open peer network browsed-and-forked, NOT one subscribed feed, hence a DISTINCT kind:community, not kind:seeded (honesty line 2). The browse surface is the fork picker (selection-time, consulted at adoption), NOT a standing read-appview requirement/component (honesty line 3). Refresh / re-sync / dedup-on-edit / per-record provenance (which recipes I forked, and from whom — natural community/inlay-register attribution) are OQ7-deferred — a one-time fork is modeled.",
+      "fields": [
+        { "name": "title", "type": "text", "required": true,
+          "//title": "The recipe's name. T9: text." },
+        { "name": "ingredients", "type": "text", "required": true,
+          "//ingredients": "The ingredient list. T9: text (a single free-text block — the co-spec records ingredients as one of the recipe's details, not an independent-lifecycle sub-collection, so no object-list / reference; the user adjusts quantities by editing this text, the materialization proof)." },
+        { "name": "steps", "type": "text", "required": true,
+          "//steps": "The method / preparation steps. T9: text (one free-text block — the user 'rewrites a step' by editing this text)." },
+        { "name": "servings", "type": "number", "required": false,
+          "//servings": "How many the recipe serves. T9: number. Optional — a forked or hand-written recipe may omit it." }
+      ]
+    }
+  ],
+  "//methods": "EMPTY — by design (honesty line 1). The community is dt-recipe's ORIGIN (a write-side, materialized-into-owned source on dataTypes[].origin), NOT a server-side served:appview aggregation (a read-side LIVE merge of peers' records). Reaching for a methods[] node / served:appview to 'show the community's recipes' would re-model #15 as a live aggregation (#6 / topology:appview) — held the line: the community is the source the fork COPIES FROM, on the type's origin.source, not a live query. The fork/browse logic is implementation (meta-pattern).",
+  "components": [
+    {
+      "id": "c-community-import",
+      "name": "fork community recipes",
+      "openDescription": "browse peers' published recipes, pick the ones you like, and fork them into your cookbook",
+      "//bindings": "T15 one-per-requirement: r1 gets its own component (no do-ui input folding here). T12: realized componentType:'open', accepted as TERMINAL (the #14 c-generate / #3 c-timer pattern — DQ-15/16/17, 2026-06-01). The closed componentType set has no 'fork picker / community browse-and-adopt' realization: a form would author a single recipe field-by-field, but this affordance browses many peers' published records and adopts SELECTED ones as owned copies via the community origin — not a per-field derivation, and not a standing list of a bound data type. So 'open', recorded in openDescription (finding 11). It binds dt-recipe (the collection it forks into); it carries NO fork/browse logic — it adopts records over dt-recipe.origin's community source. The browse surface here is the FORK PICKER (selection-time), NOT a standing read-appview (honesty line 3). Open realizations do NOT set origin.",
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "bindings": {
+        "requirementIds": ["r1"],
+        "dataTypeIds": ["dt-recipe"]
+      }
+    },
+    {
+      "id": "c-recipe-form",
+      "name": "recipe form — write a recipe from scratch, or edit / delete a forked recipe",
+      "//bindings": "T15 r2 -> its own component. T12: componentType 'form' over dt-recipe (derived from title/ingredients/steps/servings). This is the MATERIALIZATION PROOF — editing a forked recipe here makes the edit stick and the copy diverge (it persists independent of the original); writing a recipe from scratch here creates an owned record with no origin mark (mixed origin, no per-record mark — DQ-30).",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r2"],
+        "dataTypeIds": ["dt-recipe"]
+      }
+    },
+    {
+      "id": "c-recipe-list",
+      "name": "cookbook — browse and cook from my recipes",
+      "//bindings": "T15 r3 -> its own component. T12: componentType 'list' over dt-recipe — a direct read of the owned collection (forked + from-scratch recipes together). No method binding (direct read, not an appview/computed query).",
+      "componentType": "list",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"],
+        "dataTypeIds": ["dt-recipe"]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "v-cookbook",
+      "name": "cookbook — fork, write, browse, and manage recipes",
+      "//componentIds": "view:single. One surface holds c-community-import (the fork affordance), c-recipe-list (browse/cook the cookbook), and c-recipe-form (write/edit). The co-spec requires no view-to-view navigation (single owned type, single view by construction), so T10 chrome nav is NOT triggered and there is no parameterizes edge. The origin kind is the only thing under test.",
+      "componentIds": ["c-community-import", "c-recipe-list", "c-recipe-form"]
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "//": "COMPLETE self-contained true-document. Completion run 2026-06-28 over the ratified, propagated DQ-42 (decisions.md 2026-06-28) — RE-SYNCING ORIGIN (recurrence + implicit dedup + three-valued per-record edit-precedence), the SECOND of the three OQ7-reopener forcing examples (#17 provenance -> #18 re-sync + review -> #19 subscriptions). #18 is #8's seeded calendar (origin:seeded) + #17's per-record provenance (origin.provenance:'per-record') + EXACTLY TWO new layers: (Layer 1, DQ-42) the seed RE-PULLS over time, dedups against already-imported records, and on a conflict with a user-edited record ASKS the user; and (Layer 2, DQ-43, ratified in co-spec review) the 'ask the user' branch models a persisted PROPOSED-UPDATE record + a per-field RECONCILE-FORM resolver. The enriched re-run (2026-06-28) built the full Green prefix INCLUDING the authored-ahead Layer-2 constructs and blocked ONCE at T17 on Layer-1 DQ-42 (the re-sync core had no slots: origin.refresh recurrence, origin.onConflict precedence, and the importedFrom dedup ROLE were undeclarable). DQ-42 (ruling 2026-06-28) resolved it: origin.refresh:'recurring' (the recurrence marker; default/absent 'once'); dedup IMPLICIT on the reserved importedFrom field (DQ-41) when refresh:'recurring' + provenance:'per-record' (NO separate syncKey slot); origin.onConflict:'keep-user-edit'|'prefer-source'|'ask-user' ENFORCED PER-RECORD, which auto-adds a reserved userEdited (yes-no) field (the id/importedFrom reserved-field pattern). FOUR honesty lines held: (1) declare the SHAPE not the sync cadence/fetch/diff — c-event-sync is an open trigger that INVOKES the recurring origin, no pollEvery/cron/fetch field; (2) re-sync dedup != #2's multi-writer-merge — dt-event stays single-writer, the 'other writer' is the source OVER TIME (temporal), not a concurrent cross-user peer; (3) model the conflict RECORD + SCREEN + CHOICE, never the field-diff computation — dt-pending-update.incoming (record-snapshot) stores the RESULT of a diff, the which-fields-differ comparison is implementation; (4) the resolver is a REAL per-field affordance via the reconcile-form (componentConfig.mode:'reconcile'), not a silent auto-merge. This closes the refresh/re-sync sliver of OQ7; only subscriptions/notifications (#19, prospective DQ-44) remain. Opens TWO coverage axes: origin-resync:recurring (Layer 1) and conflict-review (Layer 2).",
+  "appspec": "0",
+  "app": {
+    "name": "Re-syncing Events Calendar with Conflict Review",
+    "description": "A re-syncing events calendar that asks before overwriting your edits. Your events are seeded from an external source (a conference feed, a venue schedule) into your own owned, editable calendar, alongside events you add by hand. The seed keeps refreshing — it re-pulls over time, adds newly-published events, and never duplicates ones already imported. When a re-pull finds that the source changed an event you had edited by hand, the app does not silently keep your version or silently overwrite it — it sets the change aside as a 'proposed update' and shows you a screen, field by field: 'you have this; the source now says that — keep yours or take theirs?' You resolve each proposed update; your choices are applied to the event and the proposal is cleared. Events you haven't touched take source updates automatically (no prompt); hand-added events are never touched by the source. The calendar stays owned and editable across refreshes, and you stay in control of every conflict."
+  },
+  "archetype": "do-led",
+  "//archetype": "T0/T1: the primary value is OWNING and MAINTAINING a calendar (add / edit / curate events; resolve conflicts); the recurring seed + review are ingestion/curation affordances over the owned data — PDS data is the spine, the #8 / #15 / #1 do-led shape. arch:do-led.",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "a calendar that re-syncs events from a source — adding new ones, never duplicating — and when the source changes an event I've edited, it asks me field by field whether to keep mine or take theirs; otherwise it updates untouched events automatically; plus I add my own events."
+    }
+  ],
+  "//answers": "T2: one verbatim intent sentence re-supplied from the agreed co-spec. T0 framing pass (no mutation): PDS data is the SPINE — own/edit a calendar of Events; the recurring seed is one ingestion path into it, the conflict review is a curation affordance over it. The two new factors vs. #8+#17: (1) the seed RE-PULLS and dedups (Layer 1); (2) a user-edited event changed at the source becomes a reviewable proposed-update (Layer 2). Good fit; advisory only.",
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the recurring-sync half) -> card:answer-fanout. T3: substrate=data (it materializes/updates Event records in the PDS), actor=user (the user invokes/keeps the sync) -> do-data. The recurring seed re-pulls events from the source into the owned collection, deduping against already-imported records; backed by the origin:seeded type (dt-event) with origin.refresh:'recurring' + origin.provenance:'per-record', NOT a method. The source is the ORIGIN the seed copies from (dt-event.origin.source), not a live query — no methods[] node (honesty line 1). THIS is where re-sync recurrence + dedup live.",
+      "description": "keep my calendar in sync with the source",
+      "dataTypeIds": ["dt-event"]
+    },
+    {
+      "id": "r2",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the owned-editable half). T3: data=yes, actor=user -> do-data. Add / edit / delete my own events; my edits aren't silently overwritten (edit-survival — the #15 ownership line under refresh). CRUD over the owned dt-event collection. Editing a seeded event here sets the reserved userEdited mark (runtime, implementation), which is what makes that record subject to origin.onConflict on the next re-pull rather than a silent update.",
+      "description": "add, edit, delete my own events; my edits aren't silently overwritten",
+      "dataTypeIds": ["dt-event"]
+    },
+    {
+      "id": "r3",
+      "type": "read",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the browse half). T3: data=yes, actor=app (display) -> read. Browse / display my calendar (seeded + hand-added events together). A direct read of the owned dt-event collection — no method.",
+      "description": "browse my calendar",
+      "dataTypeIds": ["dt-event"]
+    },
+    {
+      "id": "r4",
+      "type": "read",
+      "answerIds": ["a1"],
+      "//desc": "Layer 2 (DQ-43). Derived by T18, user-confirmed (finding 18 ruling, 2026-07-30) — nothing upstream authors it; the ask-user choice at T17 declares the intent, so answerIds point at a1 (the answers behind the re-syncing dt-event). The inbox read: see the source changes waiting on events I've edited — the persisted proposed-update records (dt-pending-update). A direct read of the owned proposed-update collection; the inbox drills down into the resolver (parameterizes -> v-resolve).",
+      "description": "see the source changes waiting on events I've edited",
+      "dataTypeIds": ["dt-pending-update"]
+    },
+    {
+      "id": "r5",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "Layer 2 (DQ-43). Derived by T18, user-confirmed (finding 18 ruling, 2026-07-30) — nothing upstream authors it; the ask-user choice at T17 declares the intent, so answerIds point at a1 (the answers behind the re-syncing dt-event). The resolver do-data: resolve a proposed update — per field, keep mine or take theirs. Realized as the reconcile-form resolver (c-conflict-resolver). The per-field choice is declared on the graph (componentConfig.mode:'reconcile'), not a silent auto-merge (honesty line 4); the apply-on-submit + the field-diff are implementation (honesty line 3).",
+      "description": "resolve a proposed update: per field, keep mine or take theirs",
+      "dataTypeIds": ["dt-pending-update"]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-event",
+      "name": "Event",
+      "cardinality": "collection",
+      "//cardinality": "T7 'a thing you keep several of?' yes -> collection (a calendar of many events).",
+      "source": "new",
+      "origin": {
+        "kind": "seeded",
+        "source": { "name": "external event source" },
+        "provenance": "per-record",
+        "refresh": "recurring",
+        "onConflict": "ask-user"
+      },
+      "//origin": "T17 origin, completed across #8 + #17 + #18: (A8 = seeded, the #8 base) dt-event's records are SEEDED from one external source into this owned, editable collection. source.name is a faithful generic label re-supplied from the co-spec (a conference feed / venue schedule — the co-spec names no concrete service, so ref is absent, the #8 shape). (#17 / DQ-41) provenance:'per-record' AUTO-ADDS the reserved importedFrom provenance-kind field (below) the user does NOT author at T9 — the type-level origin names only the source CLASS, importedFrom names the INSTANCE (which upstream event). NEW for #18 (DQ-42): refresh:'recurring' marks that the seed RE-PULLS over time (default/absent 'once' — #8/#14/#15/#16/#17 unaffected); each pull adds newly-published events and reconciles against already-imported ones. DEDUP is IMPLICIT (DQ-42 ruling — no syncKey slot): refresh:'recurring' + provenance:'per-record' => a re-pull dedups on the reserved importedFrom field (match -> update/skip, no match -> insert). onConflict:'ask-user' is the three-valued edit-precedence policy (keep-user-edit | prefer-source | ask-user), ENFORCED PER-RECORD: it applies ONLY to records the user has EDITED (the reserved userEdited mark, below); untouched records take source updates SILENTLY. 'ask-user' is the BRIDGE into Layer 2 — it fires T18, setting the source change aside as a persisted proposed-update (dt-pending-update) the user reviews per field. HONESTY: the CADENCE (interval/schedule/fetch), the dedup MATCH logic, and the which-fields-differ DIFF are all implementation (meta-pattern); origin declares only THAT it recurs, dedups, and on a per-record conflict asks the user. General to all non-manual kinds; #18 exercises seeded.",
+      "fields": [
+        { "name": "title", "type": "text", "required": true,
+          "//title": "The event's name. T9: text." },
+        { "name": "date", "type": "date", "required": true,
+          "//date": "When the event is. T9: date (co-spec-grounded; datetime stays OQ-flow-2-deferred)." },
+        { "name": "location", "type": "text", "required": false,
+          "//location": "Where the event is. T9: text. Optional — a seeded or hand-added event may omit it." },
+        { "name": "importedFrom", "type": "provenance", "required": false,
+          "//importedFrom": "RESERVED per-record provenance / attribution field (DQ-41) — AUTO-ADDED by origin.provenance:'per-record', NOT user-authored at T9 (the system-id 'id' parallel). The provenance kind is a framework-owned composite { sourceUri: <at-uri> (the upstream event's AT-URI), author: <did> (the upstream source's DID) } — a DEDICATED composite (the external-id / DQ-25 precedent), because no existing kind carries the pair. required:false -> MIXED ORIGIN: present on a seeded event (captured at import), absent on a hand-added event (via c-event-form). A STORED SNAPSHOT, not a live link (#15 ownership). FOR #18 (DQ-42): this reserved field is the IMPLICIT re-sync DEDUP KEY — a re-pull matches incoming upstream records against already-imported ones on importedFrom (no separate syncKey slot). Maps to lexicon object {sourceUri, author} (both string)." },
+        { "name": "userEdited", "type": "yes-no", "required": false,
+          "//userEdited": "RESERVED edit-state field (DQ-42, 2026-06-28) — AUTO-ADDED on any data type whose origin has onConflict set (per-record edit-precedence; and only there). NOT a new field TYPE — a reserved yes-no (a boolean does not force a dedicated kind, unlike id/provenance). Framework-owned, NOT T9-selectable (the id/importedFrom reserved pattern), required:false (MIXED ORIGIN — a hand-added event carries none). Marks whether the user has EDITED this seeded record since import: false => a recurring re-pull updates it SILENTLY; true => the origin's onConflict policy applies (here ask-user => a reviewable proposed-update). The runtime SETS it on a user edit (implementation, like importedFrom captured at import); the spec declares only THAT per-record edit-state is tracked (honesty line 3 — the which-fields-differ diff stays implementation). Maps to lexicon boolean." }
+      ]
+    },
+    {
+      "id": "dt-pending-update",
+      "name": "ProposedUpdate",
+      "cardinality": "collection",
+      "//cardinality": "T7 'a thing you keep several of?' yes -> collection. A single refresh can surface MANY conflicts at once, resolved one at a time, so proposed changes ACCUMULATE and persist between the refresh that found them and the moment each is dealt with.",
+      "source": "new",
+      "fields": [
+        { "name": "event", "type": "reference", "refTarget": "dt-event", "required": true,
+          "//event": "FUNCTIONAL reference (DQ-22) to the user-edited event this proposal is a change to. The resolver reaches the EDIT TARGET (the current values) THROUGH this reference. T9: reference, refTarget dt-event. Distinct from importedFrom's ATTRIBUTIONAL provenance — this is the pointer the proposal IS ABOUT, resolved to show + apply to the target." },
+        { "name": "incoming", "type": "record-snapshot", "snapshotOf": "dt-event", "required": true,
+          "//incoming": "RECORD-SNAPSHOT field (DQ-43, ratified in co-spec review 2026-06-28) — an EMBEDDED DERIVED PARTIAL of dt-event: a subset of its EDITABLE fields (title/date/location — NOT the reserved importedFrom/userEdited), each made OPTIONAL, same field types, holding the source's incoming DIFFERING values. DERIVED from snapshotOf (tracks dt-event's evolution; a hand-mirrored copy was rejected — it would drift). Stores the RESULT of a diff (which fields, what values), NOT the diff algorithm (implementation, honesty line 3). The reconcile-form resolver reads it as the 'source value' candidate per field, vs. the target's current value. T9 does NOT author it — it is derived. Maps to lexicon object of dt-event's editable fields, all optional." }
+      ]
+    }
+  ],
+  "//methods": "EMPTY — by design (the #15/#17 line carried forward). The source is dt-event's ORIGIN (a write-side, materialized-into-owned source on dataTypes[].origin), NOT a server-side served:appview aggregation or served:computed derivation. The re-sync re-pull, the dedup match, and the field-diff are all implementation (meta-pattern), not declared method endpoints. dt-pending-update is plain owned state, not a query output. Reaching for a methods[] node / read-appview to 'fetch the source' would drift the framing — held the line: the content is the owned copy, the source is named only by origin + importedFrom.",
+  "components": [
+    {
+      "id": "c-event-sync",
+      "name": "sync events from the source",
+      "openDescription": "pull in newly-published events and reconcile against what's already imported",
+      "//bindings": "T15 r1 -> its own component. T12: realized componentType:'open', accepted as TERMINAL (the #14 c-generate / #15 c-community-import / #3 c-timer trigger pattern — DQ-15/16/17). The closed componentType set has no 're-pull / refresh trigger' realization. It binds dt-event (the collection it syncs into); it carries NO sync logic — it INVOKES the recurring origin (dt-event.origin.refresh:'recurring'). HONESTY line 1: no pollEvery/cron/fetch-config field — the cadence is implementation, c-event-sync is just the trigger affordance. Open realizations do NOT set origin.",
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "bindings": {
+        "requirementIds": ["r1"],
+        "dataTypeIds": ["dt-event"]
+      }
+    },
+    {
+      "id": "c-event-form",
+      "name": "event form — add an event, or edit / delete an event (seeded events are editable here too)",
+      "//bindings": "T15 r2 -> its own component. T12: componentType 'form' over dt-event (derived from the user-authored fields title/date/location — NOT the reserved importedFrom/userEdited, which are auto-added and not user-authored). Editing a seeded event here makes the edit stick AND marks the record userEdited (runtime) — which is what subjects it to origin.onConflict on the next re-pull rather than a silent update (honesty line 3 / edit-survival). Adding an event from scratch creates an owned record with no importedFrom (mixed origin, required:false).",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r2"],
+        "dataTypeIds": ["dt-event"]
+      }
+    },
+    {
+      "id": "c-event-list",
+      "name": "calendar — browse my events (seeded + hand-added together)",
+      "//bindings": "T15 r3 -> its own component. T12: componentType 'list' over dt-event — a direct read of the owned collection. No method binding (direct read, not an appview/computed query).",
+      "componentType": "list",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"],
+        "dataTypeIds": ["dt-event"]
+      }
+    },
+    {
+      "id": "c-pending-list",
+      "name": "proposed updates — the inbox of source changes waiting on events you've edited",
+      "//bindings": "Layer 2 (DQ-43). T15 r4 -> its own component. T12: componentType 'list' over dt-pending-update — a direct read of the owned proposed-update collection (the inbox). DRILL-DOWN: parameterizes -> v-resolve (view-target species, DQ-6/DQ-24) — selecting a proposed update opens the resolver view parameterized by it (view:multi-nav, already covered). No method binding.",
+      "componentType": "list",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r4"],
+        "dataTypeIds": ["dt-pending-update"]
+      },
+      "parameterizes": "v-resolve"
+    },
+    {
+      "id": "c-conflict-resolver",
+      "name": "review a proposed update — for each changed field, keep your value or take the source's",
+      "//bindings": "Layer 2 (DQ-43). T15 r5 -> its own component. T12 RECONCILE realization: componentType 'form' + componentConfig:{mode:'reconcile', snapshotField:'incoming'}. The form binds the PROPOSED-UPDATE record ONLY (dt-pending-update), reaches the EDIT TARGET (the current event values) THROUGH that record's reference (the 'event' field), and renders EACH field as a TWO-CANDIDATE choice — the target's current value vs. the record-snapshot's incoming value (the 'source value') — which the user picks per field. The per-field choice is DECLARED on the graph (honesty line 4 — not a silent auto-merge, not hidden in an open component). A form that edits the record its bound type REFERENCES (not its bound type directly) — the one new capability; extend-form (not a new 'review' componentType) is the lighter hook (DQ-7 promote-on-evidence). Submit applies the chosen values to the event + clears the proposal, and the which-fields-differ diff, are IMPLEMENTATION (honesty line 3, meta-pattern).",
+      "componentType": "form",
+      "componentConfig": { "mode": "reconcile", "snapshotField": "incoming" },
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r5"],
+        "dataTypeIds": ["dt-pending-update"]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "v-calendar",
+      "name": "calendar — sync, add, browse events, and see the proposed-update inbox",
+      "//componentIds": "The main surface holds c-event-sync (the recurring-sync trigger), c-event-form (add/edit), c-event-list (browse), and c-pending-list (the inbox of proposed updates). The inbox drills down to v-resolve (parameterizes view-target on c-pending-list).",
+      "componentIds": ["c-event-sync", "c-event-form", "c-event-list", "c-pending-list"]
+    },
+    {
+      "id": "v-resolve",
+      "name": "resolve a proposed update — per-field keep-mine / take-theirs review",
+      "//componentIds": "The resolver view, reached from c-pending-list by the DRILL-DOWN (parameterizes view-target = view:multi-nav, already covered). Holds c-conflict-resolver (the reconcile-form), parameterized by the selected proposed-update. Two views connected by a drill-down; no chrome nav added (T10 not fired — the only edge is the data-determined drill-down).",
+      "componentIds": ["c-conflict-resolver"]
+    }
+  ]
+}

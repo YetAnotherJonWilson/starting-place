@@ -1,0 +1,80 @@
+/*
+ * T12's Inlay choice: the Inlay list's toggle and names, and the slots card's chips
+ * (scenario B of mockups/ui-09-question-cards.html: .chip, .chip.pick, .hd).
+ */
+@layer components {
+  .card-toggle {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin-block-end: var(--space-2);
+    font-size: var(--font-size-note);
+    color: var(--color-text-2);
+    cursor: pointer;
+  }
+
+  .card-inlay .card-results {
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    border: none;
+  }
+
+  /* The headers name a published type, whose letters matter. */
+  .card-inlay .card-header {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  .card-result-name {
+    font-size: var(--font-size-note);
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .card-chips {
+    margin-block-end: var(--space-2);
+  }
+
+  .card-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-block-end: var(--space-1);
+  }
+
+  .card-chip-row:empty {
+    display: none;
+  }
+
+  .card-chip {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    padding: var(--space-chip-y) var(--space-control-x);
+    font-size: var(--font-size-note);
+    color: var(--color-text-2);
+    background: none;
+    border: var(--line-thin) solid var(--color-accent-line);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+  }
+
+  .card-chip.is-offered {
+    border-color: var(--color-border-2);
+  }
+
+  .card-chip.is-offered:hover:not(:disabled),
+  .card-chip:focus-visible {
+    border-color: var(--color-accent);
+    background: var(--color-accent-glow);
+  }
+
+  .card-chip:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .card-chip-mark {
+    color: var(--color-text-3);
+  }
+}

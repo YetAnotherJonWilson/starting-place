@@ -1,0 +1,50 @@
+/*
+ * A pre-filled list to keep or adjust (T10's proposed menu): one row per item, its name, its
+ * label in a line of text, and its two move buttons. Built from the card's own controls
+ * (.card-line, .card-added) in mockups/ui-09-question-cards.html; no mockup draws it.
+ */
+@layer components {
+  .card-items-list {
+    margin: 0 0 var(--space-options-after);
+    padding: 0;
+    list-style: none;
+  }
+
+  .card-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-row-gap);
+    margin-block-end: var(--space-added-after);
+    padding: var(--space-added-y) var(--space-added-x);
+    font-size: var(--font-size-added);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-control);
+  }
+
+  .card-item-name {
+    flex: 1;
+    min-inline-size: 0;
+    color: var(--color-text-3);
+    overflow-wrap: anywhere;
+  }
+
+  .card-item-label {
+    flex: 2;
+    min-inline-size: 0;
+  }
+
+  .card-item-move {
+    flex: none;
+    padding: 0 var(--space-1);
+    color: var(--color-text-2);
+    background: transparent;
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+
+  .card-item-move:disabled {
+    opacity: var(--opacity-button-disabled);
+    cursor: default;
+  }
+}

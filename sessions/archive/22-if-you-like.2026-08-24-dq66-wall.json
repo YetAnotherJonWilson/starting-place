@@ -1,0 +1,3443 @@
+{
+  "status": "wall",
+  "snapshot": {
+    "doc": {
+      "appspec": "0",
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Browse, filter, and search the shared catalog — movies, songs, albums, musicians, books, and authors — built by everyone."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "r-browse-movies",
+          "type": "read",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "browse, filter, and search the shared movie catalog (aggregated across everyone)",
+          "dataTypeIds": [
+            "dt-movie"
+          ],
+          "methodIds": [
+            "m-get-movies"
+          ]
+        },
+        {
+          "id": "r-browse-songs",
+          "type": "read",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "browse, filter, and search the shared song catalog (aggregated across everyone)",
+          "dataTypeIds": [
+            "dt-song"
+          ],
+          "methodIds": [
+            "m-get-songs"
+          ]
+        },
+        {
+          "id": "r-browse-albums",
+          "type": "read",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "browse, filter, and search the shared album catalog (aggregated across everyone)",
+          "dataTypeIds": [
+            "dt-album"
+          ],
+          "methodIds": [
+            "m-get-albums"
+          ]
+        },
+        {
+          "id": "r-browse-musicians",
+          "type": "read",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "browse, filter, and search the shared musician catalog (aggregated across everyone)",
+          "dataTypeIds": [
+            "dt-musician"
+          ],
+          "methodIds": [
+            "m-get-musicians"
+          ]
+        },
+        {
+          "id": "r-browse-books",
+          "type": "read",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "browse, filter, and search the shared book catalog (aggregated across everyone)",
+          "dataTypeIds": [
+            "dt-book"
+          ],
+          "methodIds": [
+            "m-get-books"
+          ]
+        },
+        {
+          "id": "r-browse-authors",
+          "type": "read",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "browse, filter, and search the shared author catalog (aggregated across everyone)",
+          "dataTypeIds": [
+            "dt-author"
+          ],
+          "methodIds": [
+            "m-get-authors"
+          ]
+        }
+      ],
+      "components": [
+        {
+          "id": "c-movie-catalog",
+          "name": "movie catalog — browsable, filterable, searchable list of every Movie across repos",
+          "bindings": {
+            "requirementIds": [
+              "r-browse-movies"
+            ],
+            "dataTypeIds": [
+              "dt-movie"
+            ],
+            "methodIds": [
+              "m-get-movies"
+            ]
+          },
+          "componentType": "list",
+          "origin": "first-party",
+          "parameterizes": "v-movie-detail"
+        },
+        {
+          "id": "c-song-catalog",
+          "name": "song catalog — browsable, filterable, searchable list of every Song across repos",
+          "bindings": {
+            "requirementIds": [
+              "r-browse-songs"
+            ],
+            "dataTypeIds": [
+              "dt-song"
+            ],
+            "methodIds": [
+              "m-get-songs"
+            ]
+          },
+          "componentType": "list",
+          "origin": "first-party",
+          "parameterizes": "v-song-detail"
+        },
+        {
+          "id": "c-album-catalog",
+          "name": "album catalog — browsable, filterable, searchable list of every Album across repos",
+          "bindings": {
+            "requirementIds": [
+              "r-browse-albums"
+            ],
+            "dataTypeIds": [
+              "dt-album"
+            ],
+            "methodIds": [
+              "m-get-albums"
+            ]
+          },
+          "componentType": "list",
+          "origin": "first-party",
+          "parameterizes": "v-album-detail"
+        },
+        {
+          "id": "c-musician-catalog",
+          "name": "musician catalog — browsable, filterable, searchable list of every Musician across repos",
+          "bindings": {
+            "requirementIds": [
+              "r-browse-musicians"
+            ],
+            "dataTypeIds": [
+              "dt-musician"
+            ],
+            "methodIds": [
+              "m-get-musicians"
+            ]
+          },
+          "componentType": "list",
+          "origin": "first-party",
+          "parameterizes": "v-musician-detail"
+        },
+        {
+          "id": "c-book-catalog",
+          "name": "book catalog — browsable, filterable, searchable list of every Book across repos",
+          "bindings": {
+            "requirementIds": [
+              "r-browse-books"
+            ],
+            "dataTypeIds": [
+              "dt-book"
+            ],
+            "methodIds": [
+              "m-get-books"
+            ]
+          },
+          "componentType": "list",
+          "origin": "first-party",
+          "parameterizes": "v-book-detail"
+        },
+        {
+          "id": "c-author-catalog",
+          "name": "author catalog — browsable, filterable, searchable list of every Author across repos",
+          "bindings": {
+            "requirementIds": [
+              "r-browse-authors"
+            ],
+            "dataTypeIds": [
+              "dt-author"
+            ],
+            "methodIds": [
+              "m-get-authors"
+            ]
+          },
+          "componentType": "list",
+          "origin": "first-party",
+          "parameterizes": "v-author-detail"
+        }
+      ],
+      "views": [
+        {
+          "id": "v-movie-detail",
+          "name": "movie detail — the movie's info and its recommendations from people I follow",
+          "componentIds": []
+        },
+        {
+          "id": "v-song-detail",
+          "name": "song detail — the song's info and its recommendations from people I follow",
+          "componentIds": []
+        },
+        {
+          "id": "v-album-detail",
+          "name": "album detail — the album's info and its recommendations from people I follow",
+          "componentIds": []
+        },
+        {
+          "id": "v-musician-detail",
+          "name": "musician detail — the musician's info and its recommendations from people I follow",
+          "componentIds": []
+        },
+        {
+          "id": "v-book-detail",
+          "name": "book detail — the book's info and its recommendations from people I follow",
+          "componentIds": []
+        },
+        {
+          "id": "v-author-detail",
+          "name": "author detail — the author's info and its recommendations from people I follow",
+          "componentIds": []
+        }
+      ],
+      "archetype": "mixed",
+      "app": {
+        "name": "If You Like…",
+        "description": "A social recommendation catalog: a shared, community-built catalog of movies, songs, albums, musicians, books, and authors, where users publish recommendations of the form \"if you like X, you might also like Y.\" Browse, filter, and search the catalog; open a thing to see recommendations from people you follow — follows added in-app or imported (once, selectively) from Bluesky — or add your own; create a thing if it is missing and it becomes visible to everyone."
+      },
+      "dataTypes": [
+        {
+          "id": "dt-movie",
+          "name": "Movie",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "year",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "director",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "tmdbId",
+              "type": "external-id",
+              "required": false,
+              "authorities": [
+                "tmdb"
+              ]
+            }
+          ],
+          "topology": "single-writer"
+        },
+        {
+          "id": "dt-song",
+          "name": "Song",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "artistName",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "musicbrainzId",
+              "type": "external-id",
+              "required": false,
+              "authorities": [
+                "musicbrainz"
+              ]
+            }
+          ],
+          "topology": "single-writer"
+        },
+        {
+          "id": "dt-album",
+          "name": "Album",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "artistName",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "year",
+              "type": "number",
+              "required": false
+            },
+            {
+              "name": "musicbrainzId",
+              "type": "external-id",
+              "required": false,
+              "authorities": [
+                "musicbrainz"
+              ]
+            }
+          ],
+          "topology": "single-writer"
+        },
+        {
+          "id": "dt-musician",
+          "name": "Musician",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "musicbrainzId",
+              "type": "external-id",
+              "required": false,
+              "authorities": [
+                "musicbrainz"
+              ]
+            }
+          ],
+          "topology": "single-writer"
+        },
+        {
+          "id": "dt-book",
+          "name": "Book",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "authorName",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "isbn",
+              "type": "external-id",
+              "required": false,
+              "authorities": [
+                "isbn"
+              ]
+            },
+            {
+              "name": "openLibraryWorkId",
+              "type": "external-id",
+              "required": false,
+              "authorities": [
+                "openlibrary"
+              ]
+            }
+          ],
+          "topology": "single-writer"
+        },
+        {
+          "id": "dt-author",
+          "name": "Author",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "wikidataId",
+              "type": "external-id",
+              "required": false,
+              "authorities": [
+                "wikidata"
+              ]
+            }
+          ],
+          "topology": "single-writer"
+        }
+      ],
+      "methods": [
+        {
+          "id": "m-get-movies",
+          "name": "getMovies",
+          "description": "Aggregate every user's Movie records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search.",
+          "served": "appview",
+          "kind": "query",
+          "returns": {
+            "dataTypeId": "dt-movie",
+            "list": true
+          }
+        },
+        {
+          "id": "m-get-songs",
+          "name": "getSongs",
+          "description": "Aggregate every user's Song records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search.",
+          "served": "appview",
+          "kind": "query",
+          "returns": {
+            "dataTypeId": "dt-song",
+            "list": true
+          }
+        },
+        {
+          "id": "m-get-albums",
+          "name": "getAlbums",
+          "description": "Aggregate every user's Album records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search.",
+          "served": "appview",
+          "kind": "query",
+          "returns": {
+            "dataTypeId": "dt-album",
+            "list": true
+          }
+        },
+        {
+          "id": "m-get-musicians",
+          "name": "getMusicians",
+          "description": "Aggregate every user's Musician records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search.",
+          "served": "appview",
+          "kind": "query",
+          "returns": {
+            "dataTypeId": "dt-musician",
+            "list": true
+          }
+        },
+        {
+          "id": "m-get-books",
+          "name": "getBooks",
+          "description": "Aggregate every user's Book records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search.",
+          "served": "appview",
+          "kind": "query",
+          "returns": {
+            "dataTypeId": "dt-book",
+            "list": true
+          }
+        },
+        {
+          "id": "m-get-authors",
+          "name": "getAuthors",
+          "description": "Aggregate every user's Author records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search.",
+          "served": "appview",
+          "kind": "query",
+          "returns": {
+            "dataTypeId": "dt-author",
+            "list": true
+          }
+        }
+      ]
+    },
+    "session": {
+      "pendingClassifications": [],
+      "answerZero": [],
+      "skippedData": [],
+      "asked": [
+        "T0:",
+        "T1:",
+        "T2:",
+        "T3:a1",
+        "T3.5:a1",
+        "T5:r-browse-movies",
+        "T5:r-browse-songs",
+        "T5:r-browse-albums",
+        "T5:r-browse-musicians",
+        "T5:r-browse-books",
+        "T5:r-browse-authors",
+        "T6:r-browse-movies",
+        "T7:r-browse-movies",
+        "T8:r-browse-movies",
+        "T9:dt-movie",
+        "T13:dt-movie",
+        "T17:dt-movie",
+        "T9-external-id:dt-movie.tmdbId",
+        "T6:r-browse-songs",
+        "T7:r-browse-songs",
+        "T8:r-browse-songs",
+        "T9:dt-song",
+        "T13:dt-song",
+        "T17:dt-song",
+        "T9-external-id:dt-song.musicbrainzId",
+        "T6:r-browse-albums",
+        "T7:r-browse-albums",
+        "T8:r-browse-albums",
+        "T9:dt-album",
+        "T13:dt-album",
+        "T17:dt-album",
+        "T9-external-id:dt-album.musicbrainzId",
+        "T6:r-browse-musicians",
+        "T7:r-browse-musicians",
+        "T8:r-browse-musicians",
+        "T9:dt-musician",
+        "T13:dt-musician",
+        "T17:dt-musician",
+        "T9-external-id:dt-musician.musicbrainzId",
+        "T6:r-browse-books",
+        "T7:r-browse-books",
+        "T8:r-browse-books",
+        "T9:dt-book",
+        "T13:dt-book",
+        "T17:dt-book",
+        "T9-external-id:dt-book.isbn",
+        "T9-external-id:dt-book.openLibraryWorkId",
+        "T6:r-browse-authors",
+        "T7:r-browse-authors",
+        "T8:r-browse-authors",
+        "T9:dt-author",
+        "T13:dt-author",
+        "T17:dt-author",
+        "T9-external-id:dt-author.wikidataId",
+        "T16:r-browse-movies",
+        "T16:r-browse-songs",
+        "T16:r-browse-albums",
+        "T16:r-browse-musicians",
+        "T16:r-browse-books",
+        "T16:r-browse-authors",
+        "T15:r-browse-movies",
+        "T15:r-browse-songs",
+        "T15:r-browse-albums",
+        "T15:r-browse-musicians",
+        "T15:r-browse-books",
+        "T15:r-browse-authors",
+        "T12:c-movie-catalog",
+        "T12:c-song-catalog",
+        "T12:c-album-catalog",
+        "T12:c-musician-catalog",
+        "T12:c-book-catalog",
+        "T12:c-author-catalog",
+        "T11:c-movie-catalog",
+        "T11:c-song-catalog",
+        "T11:c-album-catalog",
+        "T11:c-musician-catalog",
+        "T11:c-book-catalog",
+        "T11:c-author-catalog"
+      ],
+      "generationRequested": false
+    },
+    "worklist": {
+      "items": [
+        {
+          "templateId": "T20",
+          "target": "c-movie-catalog",
+          "note": "unassigned",
+          "seq": 98
+        },
+        {
+          "templateId": "T20",
+          "target": "c-song-catalog",
+          "note": "unassigned",
+          "seq": 100
+        },
+        {
+          "templateId": "T20",
+          "target": "c-album-catalog",
+          "note": "unassigned",
+          "seq": 102
+        },
+        {
+          "templateId": "T20",
+          "target": "c-musician-catalog",
+          "note": "unassigned",
+          "seq": 104
+        },
+        {
+          "templateId": "T20",
+          "target": "c-book-catalog",
+          "note": "unassigned",
+          "seq": 106
+        },
+        {
+          "templateId": "T20",
+          "target": "c-author-catalog",
+          "note": "unassigned",
+          "seq": 108
+        }
+      ],
+      "seqCounter": 111,
+      "chain": "a1"
+    },
+    "current": {
+      "templateId": "T10",
+      "answerId": "a1",
+      "seq": 110
+    }
+  },
+  "transcript": [
+    {
+      "step": 1,
+      "kind": "question",
+      "question": {
+        "templateId": "T0",
+        "title": "Fit framing & scope-setting",
+        "prompt": "This builder helps you design the part of your app that works with data in AT Protocol repos — what data it needs, and how people view and act on it. The closer that is to the heart of your app, the more this builder does for you. Is working with PDS data the core of your app, or a smaller side feature?",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "core",
+          "one of several parts",
+          "a small feature"
+        ]
+      },
+      "answer": {
+        "fit": "core"
+      }
+    },
+    {
+      "step": 2,
+      "kind": "question",
+      "question": {
+        "templateId": "T1",
+        "title": "Onboarding: pick an archetype",
+        "prompt": "What kind of app is this — one where users mainly do something, one where users mainly learn or look something up, or one where both matter? And what should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "do-led",
+          "know-led",
+          "mixed"
+        ]
+      },
+      "answer": {
+        "archetype": "mixed",
+        "name": "If You Like…",
+        "description": "A social recommendation catalog: a shared, community-built catalog of movies, songs, albums, musicians, books, and authors, where users publish recommendations of the form \"if you like X, you might also like Y.\" Browse, filter, and search the catalog; open a thing to see recommendations from people you follow — follows added in-app or imported (once, selectively) from Bluesky — or add your own; create a thing if it is missing and it becomes visible to everyone."
+      }
+    },
+    {
+      "step": 3,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "id": "a1",
+        "text": "Browse, filter, and search the shared catalog — movies, songs, albums, musicians, books, and authors — built by everyone."
+      }
+    },
+    {
+      "step": 4,
+      "kind": "question",
+      "question": {
+        "templateId": "T3",
+        "target": "a1",
+        "answerId": "a1",
+        "title": "Classify the answer, by structural questions",
+        "prompt": "Q1 — Does this involve data — something stored in the user's PDS that can be created, read, updated, or deleted? Q2 — Is this something you do in the app, or something the app does on its own (display, present)?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "substrate: data / non-data",
+          "actor: user / app",
+          "(neither — record it and move on)",
+          "(both — this reads data and has me act on it)"
+        ]
+      },
+      "answer": {
+        "substrate": "data",
+        "actor": "app"
+      }
+    },
+    {
+      "step": 5,
+      "kind": "question",
+      "question": {
+        "templateId": "T3.5",
+        "target": "a1",
+        "answerId": "a1",
+        "title": "Set requirement granularity",
+        "prompt": "Want to keep this as one thing your app does, or break it into the specific pieces? You can always split it later.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep-as-one",
+          "break-down"
+        ]
+      },
+      "answer": {
+        "mode": "break-down",
+        "requirements": [
+          {
+            "id": "r-browse-movies",
+            "type": "read",
+            "description": "browse, filter, and search the shared movie catalog (aggregated across everyone)"
+          },
+          {
+            "id": "r-browse-songs",
+            "type": "read",
+            "description": "browse, filter, and search the shared song catalog (aggregated across everyone)"
+          },
+          {
+            "id": "r-browse-albums",
+            "type": "read",
+            "description": "browse, filter, and search the shared album catalog (aggregated across everyone)"
+          },
+          {
+            "id": "r-browse-musicians",
+            "type": "read",
+            "description": "browse, filter, and search the shared musician catalog (aggregated across everyone)"
+          },
+          {
+            "id": "r-browse-books",
+            "type": "read",
+            "description": "browse, filter, and search the shared book catalog (aggregated across everyone)"
+          },
+          {
+            "id": "r-browse-authors",
+            "type": "read",
+            "description": "browse, filter, and search the shared author catalog (aggregated across everyone)"
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r-browse-movies",
+        "answerId": "a1",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "browse, filter, and search the shared movie catalog (aggregated across everyone)"
+      }
+    },
+    {
+      "step": 7,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r-browse-songs",
+        "answerId": "a1",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "browse, filter, and search the shared song catalog (aggregated across everyone)"
+      }
+    },
+    {
+      "step": 8,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r-browse-albums",
+        "answerId": "a1",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "browse, filter, and search the shared album catalog (aggregated across everyone)"
+      }
+    },
+    {
+      "step": 9,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r-browse-musicians",
+        "answerId": "a1",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "browse, filter, and search the shared musician catalog (aggregated across everyone)"
+      }
+    },
+    {
+      "step": 10,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r-browse-books",
+        "answerId": "a1",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "browse, filter, and search the shared book catalog (aggregated across everyone)"
+      }
+    },
+    {
+      "step": 11,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r-browse-authors",
+        "answerId": "a1",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "browse, filter, and search the shared author catalog (aggregated across everyone)"
+      }
+    },
+    {
+      "step": 12,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-movies",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 13,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r-browse-movies",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 14,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r-browse-movies",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-movie",
+        "name": "Movie"
+      }
+    },
+    {
+      "step": 15,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-movie",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog"
+        ]
+      },
+      "answer": {
+        "fieldName": "title",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 16,
+      "kind": "question",
+      "question": {
+        "templateId": "T13",
+        "target": "dt-movie",
+        "answerId": "a1",
+        "title": "Set the data type's topology",
+        "prompt": "Who writes this data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "single-writer (just me / just this user, in my own repo)",
+          "multi-writer-merge (a known set of people, each in their own repo — merged client-side)",
+          "read-appview (read from someone else's appview)"
+        ]
+      },
+      "answer": {
+        "topology": "single-writer"
+      }
+    },
+    {
+      "step": 17,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-movie",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 18,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-movie",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog"
+        ]
+      },
+      "answer": {
+        "fieldName": "year",
+        "required": false,
+        "fieldType": "number"
+      }
+    },
+    {
+      "step": 19,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-movie",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog"
+        ]
+      },
+      "answer": {
+        "fieldName": "director",
+        "required": false,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 20,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-movie",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog"
+        ]
+      },
+      "answer": {
+        "fieldName": "tmdbId",
+        "required": false,
+        "fieldType": "external-id"
+      }
+    },
+    {
+      "step": 21,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-external-id",
+        "target": "dt-movie.tmdbId",
+        "answerId": "a1",
+        "title": "Author a canonical external-catalog reference (external-id)",
+        "prompt": "Which external catalogs can identify this? Name each authority (e.g. tmdb, isbn, musicbrainz).",
+        "responseMode": "free-text"
+      },
+      "answer": {
+        "authorities": [
+          "tmdb"
+        ]
+      }
+    },
+    {
+      "step": 22,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-movie",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 23,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-songs",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Movie",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 24,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r-browse-songs",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 25,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r-browse-songs",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-song",
+        "name": "Song"
+      }
+    },
+    {
+      "step": 26,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-song",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie"
+        ]
+      },
+      "answer": {
+        "fieldName": "title",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 27,
+      "kind": "question",
+      "question": {
+        "templateId": "T13",
+        "target": "dt-song",
+        "answerId": "a1",
+        "title": "Set the data type's topology",
+        "prompt": "Who writes this data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "single-writer (just me / just this user, in my own repo)",
+          "multi-writer-merge (a known set of people, each in their own repo — merged client-side)",
+          "read-appview (read from someone else's appview)"
+        ]
+      },
+      "answer": {
+        "topology": "single-writer"
+      }
+    },
+    {
+      "step": 28,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-song",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 29,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-song",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie"
+        ]
+      },
+      "answer": {
+        "fieldName": "artistName",
+        "required": false,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 30,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-song",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie"
+        ]
+      },
+      "answer": {
+        "fieldName": "musicbrainzId",
+        "required": false,
+        "fieldType": "external-id"
+      }
+    },
+    {
+      "step": 31,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-external-id",
+        "target": "dt-song.musicbrainzId",
+        "answerId": "a1",
+        "title": "Author a canonical external-catalog reference (external-id)",
+        "prompt": "Which external catalogs can identify this? Name each authority (e.g. tmdb, isbn, musicbrainz).",
+        "responseMode": "free-text"
+      },
+      "answer": {
+        "authorities": [
+          "musicbrainz"
+        ]
+      }
+    },
+    {
+      "step": 32,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-song",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 33,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-albums",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Movie",
+          "Song",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 34,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r-browse-albums",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 35,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r-browse-albums",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-album",
+        "name": "Album"
+      }
+    },
+    {
+      "step": 36,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-album",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song"
+        ]
+      },
+      "answer": {
+        "fieldName": "title",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 37,
+      "kind": "question",
+      "question": {
+        "templateId": "T13",
+        "target": "dt-album",
+        "answerId": "a1",
+        "title": "Set the data type's topology",
+        "prompt": "Who writes this data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "single-writer (just me / just this user, in my own repo)",
+          "multi-writer-merge (a known set of people, each in their own repo — merged client-side)",
+          "read-appview (read from someone else's appview)"
+        ]
+      },
+      "answer": {
+        "topology": "single-writer"
+      }
+    },
+    {
+      "step": 38,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-album",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 39,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-album",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song"
+        ]
+      },
+      "answer": {
+        "fieldName": "artistName",
+        "required": false,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 40,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-album",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song"
+        ]
+      },
+      "answer": {
+        "fieldName": "year",
+        "required": false,
+        "fieldType": "number"
+      }
+    },
+    {
+      "step": 41,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-album",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song"
+        ]
+      },
+      "answer": {
+        "fieldName": "musicbrainzId",
+        "required": false,
+        "fieldType": "external-id"
+      }
+    },
+    {
+      "step": 42,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-external-id",
+        "target": "dt-album.musicbrainzId",
+        "answerId": "a1",
+        "title": "Author a canonical external-catalog reference (external-id)",
+        "prompt": "Which external catalogs can identify this? Name each authority (e.g. tmdb, isbn, musicbrainz).",
+        "responseMode": "free-text"
+      },
+      "answer": {
+        "authorities": [
+          "musicbrainz"
+        ]
+      }
+    },
+    {
+      "step": 43,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-album",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 44,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-musicians",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Movie",
+          "Song",
+          "Album",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 45,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r-browse-musicians",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 46,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r-browse-musicians",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-musician",
+        "name": "Musician"
+      }
+    },
+    {
+      "step": 47,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-musician",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album"
+        ]
+      },
+      "answer": {
+        "fieldName": "name",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 48,
+      "kind": "question",
+      "question": {
+        "templateId": "T13",
+        "target": "dt-musician",
+        "answerId": "a1",
+        "title": "Set the data type's topology",
+        "prompt": "Who writes this data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "single-writer (just me / just this user, in my own repo)",
+          "multi-writer-merge (a known set of people, each in their own repo — merged client-side)",
+          "read-appview (read from someone else's appview)"
+        ]
+      },
+      "answer": {
+        "topology": "single-writer"
+      }
+    },
+    {
+      "step": 49,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-musician",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 50,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-musician",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album"
+        ]
+      },
+      "answer": {
+        "fieldName": "musicbrainzId",
+        "required": false,
+        "fieldType": "external-id"
+      }
+    },
+    {
+      "step": 51,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-external-id",
+        "target": "dt-musician.musicbrainzId",
+        "answerId": "a1",
+        "title": "Author a canonical external-catalog reference (external-id)",
+        "prompt": "Which external catalogs can identify this? Name each authority (e.g. tmdb, isbn, musicbrainz).",
+        "responseMode": "free-text"
+      },
+      "answer": {
+        "authorities": [
+          "musicbrainz"
+        ]
+      }
+    },
+    {
+      "step": 52,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-musician",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 53,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-books",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Movie",
+          "Song",
+          "Album",
+          "Musician",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 54,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r-browse-books",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 55,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r-browse-books",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-book",
+        "name": "Book"
+      }
+    },
+    {
+      "step": 56,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-book",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album",
+          "reference to Musician"
+        ]
+      },
+      "answer": {
+        "fieldName": "title",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 57,
+      "kind": "question",
+      "question": {
+        "templateId": "T13",
+        "target": "dt-book",
+        "answerId": "a1",
+        "title": "Set the data type's topology",
+        "prompt": "Who writes this data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "single-writer (just me / just this user, in my own repo)",
+          "multi-writer-merge (a known set of people, each in their own repo — merged client-side)",
+          "read-appview (read from someone else's appview)"
+        ]
+      },
+      "answer": {
+        "topology": "single-writer"
+      }
+    },
+    {
+      "step": 58,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-book",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 59,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-book",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album",
+          "reference to Musician"
+        ]
+      },
+      "answer": {
+        "fieldName": "authorName",
+        "required": false,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 60,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-book",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album",
+          "reference to Musician"
+        ]
+      },
+      "answer": {
+        "fieldName": "isbn",
+        "required": false,
+        "fieldType": "external-id"
+      }
+    },
+    {
+      "step": 61,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-external-id",
+        "target": "dt-book.isbn",
+        "answerId": "a1",
+        "title": "Author a canonical external-catalog reference (external-id)",
+        "prompt": "Which external catalogs can identify this? Name each authority (e.g. tmdb, isbn, musicbrainz).",
+        "responseMode": "free-text"
+      },
+      "answer": {
+        "authorities": [
+          "isbn"
+        ]
+      }
+    },
+    {
+      "step": 62,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-book",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album",
+          "reference to Musician"
+        ]
+      },
+      "answer": {
+        "fieldName": "openLibraryWorkId",
+        "required": false,
+        "fieldType": "external-id"
+      }
+    },
+    {
+      "step": 63,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-external-id",
+        "target": "dt-book.openLibraryWorkId",
+        "answerId": "a1",
+        "title": "Author a canonical external-catalog reference (external-id)",
+        "prompt": "Which external catalogs can identify this? Name each authority (e.g. tmdb, isbn, musicbrainz).",
+        "responseMode": "free-text"
+      },
+      "answer": {
+        "authorities": [
+          "openlibrary"
+        ]
+      }
+    },
+    {
+      "step": 64,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-book",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album",
+          "reference to Musician"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 65,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-authors",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Movie",
+          "Song",
+          "Album",
+          "Musician",
+          "Book",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 66,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r-browse-authors",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 67,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r-browse-authors",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-author",
+        "name": "Author"
+      }
+    },
+    {
+      "step": 68,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-author",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album",
+          "reference to Musician",
+          "reference to Book"
+        ]
+      },
+      "answer": {
+        "fieldName": "name",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 69,
+      "kind": "question",
+      "question": {
+        "templateId": "T13",
+        "target": "dt-author",
+        "answerId": "a1",
+        "title": "Set the data type's topology",
+        "prompt": "Who writes this data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "single-writer (just me / just this user, in my own repo)",
+          "multi-writer-merge (a known set of people, each in their own repo — merged client-side)",
+          "read-appview (read from someone else's appview)"
+        ]
+      },
+      "answer": {
+        "topology": "single-writer"
+      }
+    },
+    {
+      "step": 70,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-author",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 71,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-author",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album",
+          "reference to Musician",
+          "reference to Book"
+        ]
+      },
+      "answer": {
+        "fieldName": "wikidataId",
+        "required": false,
+        "fieldType": "external-id"
+      }
+    },
+    {
+      "step": 72,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-external-id",
+        "target": "dt-author.wikidataId",
+        "answerId": "a1",
+        "title": "Author a canonical external-catalog reference (external-id)",
+        "prompt": "Which external catalogs can identify this? Name each authority (e.g. tmdb, isbn, musicbrainz).",
+        "responseMode": "free-text"
+      },
+      "answer": {
+        "authorities": [
+          "wikidata"
+        ]
+      }
+    },
+    {
+      "step": 73,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-author",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Movie",
+          "reference to Song",
+          "reference to Album",
+          "reference to Musician",
+          "reference to Book"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 74,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-movies",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Movie",
+          "Song",
+          "Album",
+          "Musician",
+          "Book",
+          "Author",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readServing": "aggregated"
+      }
+    },
+    {
+      "step": 75,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-songs",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Movie",
+          "Song",
+          "Album",
+          "Musician",
+          "Book",
+          "Author",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readServing": "aggregated"
+      }
+    },
+    {
+      "step": 76,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-albums",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Movie",
+          "Song",
+          "Album",
+          "Musician",
+          "Book",
+          "Author",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readServing": "aggregated"
+      }
+    },
+    {
+      "step": 77,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-musicians",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Movie",
+          "Song",
+          "Album",
+          "Musician",
+          "Book",
+          "Author",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readServing": "aggregated"
+      }
+    },
+    {
+      "step": 78,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-books",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Movie",
+          "Song",
+          "Album",
+          "Musician",
+          "Book",
+          "Author",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readServing": "aggregated"
+      }
+    },
+    {
+      "step": 79,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r-browse-authors",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: is it read straight from the records, gathered across everyone, or worked out by the app?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Movie",
+          "Song",
+          "Album",
+          "Musician",
+          "Book",
+          "Author",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readServing": "aggregated"
+      }
+    },
+    {
+      "step": 80,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "r-browse-movies",
+        "answerId": "a1",
+        "title": "Author an appview/computed query method and bind it to its read",
+        "prompt": "Is this an existing query of this app, or a new one? If new: name it, its kind, how it is served (an aggregation across everyone, or a derivation), what it returns, and its caller parameter if any. Default engine: the app's own — or pick a published engine by DID.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "new",
+          "query",
+          "procedure",
+          "served: appview / computed / unset"
+        ]
+      },
+      "answer": {
+        "methodId": "m-get-movies",
+        "name": "getMovies",
+        "kind": "query",
+        "served": "appview",
+        "returns": {
+          "dataTypeId": "dt-movie",
+          "list": true
+        },
+        "description": "Aggregate every user's Movie records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search."
+      }
+    },
+    {
+      "step": 81,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "r-browse-songs",
+        "answerId": "a1",
+        "title": "Author an appview/computed query method and bind it to its read",
+        "prompt": "Is this an existing query of this app, or a new one? If new: name it, its kind, how it is served (an aggregation across everyone, or a derivation), what it returns, and its caller parameter if any. Default engine: the app's own — or pick a published engine by DID.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "getMovies",
+          "new",
+          "query",
+          "procedure",
+          "served: appview / computed / unset"
+        ]
+      },
+      "answer": {
+        "methodId": "m-get-songs",
+        "name": "getSongs",
+        "kind": "query",
+        "served": "appview",
+        "returns": {
+          "dataTypeId": "dt-song",
+          "list": true
+        },
+        "description": "Aggregate every user's Song records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search."
+      }
+    },
+    {
+      "step": 82,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "r-browse-albums",
+        "answerId": "a1",
+        "title": "Author an appview/computed query method and bind it to its read",
+        "prompt": "Is this an existing query of this app, or a new one? If new: name it, its kind, how it is served (an aggregation across everyone, or a derivation), what it returns, and its caller parameter if any. Default engine: the app's own — or pick a published engine by DID.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "getMovies",
+          "getSongs",
+          "new",
+          "query",
+          "procedure",
+          "served: appview / computed / unset"
+        ]
+      },
+      "answer": {
+        "methodId": "m-get-albums",
+        "name": "getAlbums",
+        "kind": "query",
+        "served": "appview",
+        "returns": {
+          "dataTypeId": "dt-album",
+          "list": true
+        },
+        "description": "Aggregate every user's Album records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search."
+      }
+    },
+    {
+      "step": 83,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "r-browse-musicians",
+        "answerId": "a1",
+        "title": "Author an appview/computed query method and bind it to its read",
+        "prompt": "Is this an existing query of this app, or a new one? If new: name it, its kind, how it is served (an aggregation across everyone, or a derivation), what it returns, and its caller parameter if any. Default engine: the app's own — or pick a published engine by DID.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "getMovies",
+          "getSongs",
+          "getAlbums",
+          "new",
+          "query",
+          "procedure",
+          "served: appview / computed / unset"
+        ]
+      },
+      "answer": {
+        "methodId": "m-get-musicians",
+        "name": "getMusicians",
+        "kind": "query",
+        "served": "appview",
+        "returns": {
+          "dataTypeId": "dt-musician",
+          "list": true
+        },
+        "description": "Aggregate every user's Musician records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search."
+      }
+    },
+    {
+      "step": 84,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "r-browse-books",
+        "answerId": "a1",
+        "title": "Author an appview/computed query method and bind it to its read",
+        "prompt": "Is this an existing query of this app, or a new one? If new: name it, its kind, how it is served (an aggregation across everyone, or a derivation), what it returns, and its caller parameter if any. Default engine: the app's own — or pick a published engine by DID.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "getMovies",
+          "getSongs",
+          "getAlbums",
+          "getMusicians",
+          "new",
+          "query",
+          "procedure",
+          "served: appview / computed / unset"
+        ]
+      },
+      "answer": {
+        "methodId": "m-get-books",
+        "name": "getBooks",
+        "kind": "query",
+        "served": "appview",
+        "returns": {
+          "dataTypeId": "dt-book",
+          "list": true
+        },
+        "description": "Aggregate every user's Book records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search."
+      }
+    },
+    {
+      "step": 85,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "r-browse-authors",
+        "answerId": "a1",
+        "title": "Author an appview/computed query method and bind it to its read",
+        "prompt": "Is this an existing query of this app, or a new one? If new: name it, its kind, how it is served (an aggregation across everyone, or a derivation), what it returns, and its caller parameter if any. Default engine: the app's own — or pick a published engine by DID.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "getMovies",
+          "getSongs",
+          "getAlbums",
+          "getMusicians",
+          "getBooks",
+          "new",
+          "query",
+          "procedure",
+          "served: appview / computed / unset"
+        ]
+      },
+      "answer": {
+        "methodId": "m-get-authors",
+        "name": "getAuthors",
+        "kind": "query",
+        "served": "appview",
+        "returns": {
+          "dataTypeId": "dt-author",
+          "list": true
+        },
+        "description": "Aggregate every user's Author records into one browsable catalog list, across repos. Also the source for the in-catalog filter/search."
+      }
+    },
+    {
+      "step": 86,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 87,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r-browse-movies",
+        "answerId": "a1",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-movie-catalog",
+            "name": "movie catalog — browsable, filterable, searchable list of every Movie across repos",
+            "requirementIds": [
+              "r-browse-movies"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 88,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r-browse-songs",
+        "answerId": "a1",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-song-catalog",
+            "name": "song catalog — browsable, filterable, searchable list of every Song across repos",
+            "requirementIds": [
+              "r-browse-songs"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 89,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r-browse-albums",
+        "answerId": "a1",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-album-catalog",
+            "name": "album catalog — browsable, filterable, searchable list of every Album across repos",
+            "requirementIds": [
+              "r-browse-albums"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 90,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r-browse-musicians",
+        "answerId": "a1",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-musician-catalog",
+            "name": "musician catalog — browsable, filterable, searchable list of every Musician across repos",
+            "requirementIds": [
+              "r-browse-musicians"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 91,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r-browse-books",
+        "answerId": "a1",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-book-catalog",
+            "name": "book catalog — browsable, filterable, searchable list of every Book across repos",
+            "requirementIds": [
+              "r-browse-books"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 92,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r-browse-authors",
+        "answerId": "a1",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-author-catalog",
+            "name": "author catalog — browsable, filterable, searchable list of every Author across repos",
+            "requirementIds": [
+              "r-browse-authors"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 93,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-movie-catalog",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "step": 94,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-song-catalog",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "step": 95,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-album-catalog",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "step": 96,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-musician-catalog",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "step": 97,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-book-catalog",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "step": 98,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-author-catalog",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "step": 99,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-movie-catalog",
+        "note": "drill-down",
+        "answerId": "a1",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": true,
+        "detailViewId": "v-movie-detail",
+        "detailViewName": "movie detail — the movie's info and its recommendations from people I follow"
+      }
+    },
+    {
+      "step": 100,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-song-catalog",
+        "note": "drill-down",
+        "answerId": "a1",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": true,
+        "detailViewId": "v-song-detail",
+        "detailViewName": "song detail — the song's info and its recommendations from people I follow"
+      }
+    },
+    {
+      "step": 101,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-album-catalog",
+        "note": "drill-down",
+        "answerId": "a1",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": true,
+        "detailViewId": "v-album-detail",
+        "detailViewName": "album detail — the album's info and its recommendations from people I follow"
+      }
+    },
+    {
+      "step": 102,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-musician-catalog",
+        "note": "drill-down",
+        "answerId": "a1",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": true,
+        "detailViewId": "v-musician-detail",
+        "detailViewName": "musician detail — the musician's info and its recommendations from people I follow"
+      }
+    },
+    {
+      "step": 103,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-book-catalog",
+        "note": "drill-down",
+        "answerId": "a1",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": true,
+        "detailViewId": "v-book-detail",
+        "detailViewName": "book detail — the book's info and its recommendations from people I follow"
+      }
+    },
+    {
+      "step": 104,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-author-catalog",
+        "note": "drill-down",
+        "answerId": "a1",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": true,
+        "detailViewId": "v-author-detail",
+        "detailViewName": "author detail — the author's info and its recommendations from people I follow"
+      }
+    },
+    {
+      "step": 105,
+      "kind": "wall",
+      "wall": {
+        "kind": "no-legal-answer",
+        "question": {
+          "templateId": "T10",
+          "answerId": "a1",
+          "title": "Navigation sub-flow: chrome navigation over the views",
+          "prompt": "Here's a menu linking all your views — keep it, change it, or remove it? (Kinds: a menu, forward/back paging, or direct view-to-view links.)",
+          "responseMode": [
+            "closed-choice",
+            "select-from-prior-text"
+          ],
+          "choices": [
+            "menu (max 1)",
+            "forward-back (max 1)",
+            "direct (multiple)"
+          ]
+        },
+        "need": "Chrome menu over the six per-kind catalog views (plus the later follows view) is the app's access structure, but T10 fired when its view-count trigger tripped on the six drill-down-minted DETAIL views — before the defer-placement T20 pass (pending behind it) could mint any catalog view — and T10's asked-ledger never re-offers. No presented option expresses the intent: keep-default/customize can only reference the six detail views (navigating between parameterized detail views is meaningless), decline permanently forfeits chrome nav leaving the six catalogs unreachable, and answering with not-yet-minted view ids (v-movies etc.) has no sanctioning idiom — the DQ-52/DQ-60 late-reference doors exist precisely because forward references otherwise are not honest driving, and no revisit-nav event exists. First exercise of drill-down-minted views combined with chrome nav; no fixture covers it."
+      }
+    }
+  ],
+  "wall": {
+    "kind": "no-legal-answer",
+    "question": {
+      "templateId": "T10",
+      "answerId": "a1",
+      "title": "Navigation sub-flow: chrome navigation over the views",
+      "prompt": "Here's a menu linking all your views — keep it, change it, or remove it? (Kinds: a menu, forward/back paging, or direct view-to-view links.)",
+      "responseMode": [
+        "closed-choice",
+        "select-from-prior-text"
+      ],
+      "choices": [
+        "menu (max 1)",
+        "forward-back (max 1)",
+        "direct (multiple)"
+      ]
+    },
+    "need": "Chrome menu over the six per-kind catalog views (plus the later follows view) is the app's access structure, but T10 fired when its view-count trigger tripped on the six drill-down-minted DETAIL views — before the defer-placement T20 pass (pending behind it) could mint any catalog view — and T10's asked-ledger never re-offers. No presented option expresses the intent: keep-default/customize can only reference the six detail views (navigating between parameterized detail views is meaningless), decline permanently forfeits chrome nav leaving the six catalogs unreachable, and answering with not-yet-minted view ids (v-movies etc.) has no sanctioning idiom — the DQ-52/DQ-60 late-reference doors exist precisely because forward references otherwise are not honest driving, and no revisit-nav event exists. First exercise of drill-down-minted views combined with chrome nav; no fixture covers it."
+  }
+}

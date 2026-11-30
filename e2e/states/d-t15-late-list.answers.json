@@ -1,0 +1,138 @@
+{
+  "questions": [
+    {
+      "answer": {
+        "fit": "core"
+      }
+    },
+    {
+      "answer": {
+        "archetype": "do-led",
+        "name": "Grocery list"
+      }
+    },
+    {
+      "answer": {
+        "id": "a1",
+        "text": "Type to search"
+      }
+    },
+    {
+      "answer": {
+        "substrate": "non-data",
+        "actor": "user"
+      }
+    },
+    {
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {}
+        ]
+      }
+    },
+    {
+      "answer": {
+        "description": "type a search"
+      }
+    },
+    {
+      "answer": {
+        "done": true
+      }
+    },
+    [],
+    [
+      {
+        "realization": {
+          "realization": "open"
+        }
+      },
+      {
+        "description": "a search box"
+      },
+      {
+        "accept": true
+      }
+    ],
+    [
+      {
+        "viewName": "Home"
+      }
+    ],
+    {
+      "event": {
+        "event": "new-line-of-thought"
+      }
+    },
+    {
+      "answer": {
+        "id": "a2",
+        "text": "See my grocery list"
+      }
+    },
+    {
+      "answer": {
+        "substrate": "data",
+        "actor": "app"
+      }
+    },
+    {
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {}
+        ]
+      }
+    },
+    {
+      "answer": {
+        "description": "my grocery list"
+      }
+    },
+    {
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "answer": {
+        "id": "dt-item",
+        "name": "Grocery item"
+      }
+    },
+    {
+      "answer": {
+        "fieldName": "name",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "answer": {
+        "choice": "nothing-else",
+        "readFrom": "self"
+      }
+    },
+    {
+      "answer": {
+        "done": true
+      }
+    }
+  ]
+}

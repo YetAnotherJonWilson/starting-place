@@ -1,0 +1,102 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Show my profile"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "read",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "my profile",
+        "dataTypeIds": [
+          "dt1"
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "c1",
+        "name": "My profile",
+        "bindings": {
+          "requirementIds": [
+            "r1"
+          ],
+          "dataTypeIds": [
+            "dt1"
+          ]
+        }
+      }
+    ],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Profile page"
+    },
+    "dataTypes": [
+      {
+        "id": "dt1",
+        "name": "profile",
+        "source": "existing-lexicon",
+        "lexicon": {
+          "nsid": "app.bsky.actor.profile"
+        },
+        "fields": []
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "publishedTypes": [
+      [
+        "dt1",
+        {
+          "cardinality": "singleton",
+          "fields": [
+            {
+              "name": "displayName",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "description",
+              "type": "text",
+              "required": false
+            }
+          ]
+        }
+      ]
+    ],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T5:r1",
+      "T6:r1",
+      "T15:r1"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T12",
+        "target": "c1",
+        "answerId": "a1",
+        "seq": 10
+      }
+    ],
+    "seqCounter": 11,
+    "chain": "a1"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "insertAfter": {
+    "23": [
+      { "kind": "question", "question": { "templateId": "T9", "target": "dt-request" },
+        "answer": { "fieldName": "mergedFrom", "required": false, "fieldType": "list-of-reference", "refTarget": "dt-request" } }
+    ]
+  },
+  "whenOnFloor": { "T14": { "collaborate": false } },
+  "stopBefore": 130
+}

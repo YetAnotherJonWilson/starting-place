@@ -1,0 +1,15 @@
+@layer base {
+  body {
+    font-family: var(--font-ui);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+  }
+
+  /* Whatever has focus shows the accent outline, 2px with a 2px gap (§ 4 item 4 point 1). */
+  :focus-visible {
+    outline: var(--line-thick) solid var(--color-accent);
+    outline-offset: var(--line-thick);
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "//": "COMPLETE self-contained true-document. Completion run 2026-06-27 over the ratified, propagated DQ-41 (decisions.md 2026-06-27) — PER-RECORD PROVENANCE / FORK ATTRIBUTION, the first of the three OQ7-reopener forcing examples (#17 provenance -> #18 re-sync -> #19 subscriptions). #17 is #15's community cookbook (origin:community) + EXACTLY ONE new factor: each forked recipe carries, and the app DISPLAYS, the INDIVIDUAL upstream record it was forked from (its provenance / attribution — 'forked from @alice's Lemon Risotto'), as opposed to the TYPE-LEVEL origin #15 already models. The first run (2026-06-27) laid the #15 Green prefix and blocked at T9 (confirmed at T17) on a single Red (DQ-41): a forked record must carry its individual source (upstream AT-URI + author DID) and there was NO slot for it — the type-level origin names the source CLASS (kind:community), not the INSTANCE. DQ-41 (Option A) resolved it: a non-manual origin may mark provenance:'per-record', which — like mergeIdentity:'system-id' auto-adding the reserved {name:'id', type:'id'} field (#2 subtractive identity) — AUTO-ADDS a reserved per-record source field the user does NOT author at T9. The reserved field carries the upstream AT-URI + author DID as a framework-owned composite (the external-id / DQ-25 dedicated-composite precedent), because no existing kind carries the pair (reference.refTarget is an in-app dataType id, the author DID has no kind of its own). THREE honesty lines held, now SATISFIED not deferred: (1) the provenance is the per-record source the type-level origin could NOT hold (instance vs. class) — dt-recipe.origin.provenance is the per-record slot, distinct from dt-recipe.origin.kind:'community' (the source class); (2) importedFrom is a STORED SNAPSHOT captured at fork time, NOT a live read of the source — the copy stays owned/editable (#15 ownership line), and the provenance may DANGLE if the upstream is later edited/deleted while the fork stands (NO methods[] / no read-appview re-fetch); (3) provenance is ATTRIBUTIONAL (where my copy came from; may dangle, app still works), distinct from DQ-22's FUNCTIONAL reference (the Place pointer a review IS ABOUT, resolved to show target data). The reserved field is required:false — MIXED ORIGIN: a forked recipe carries importedFrom, a from-scratch recipe (via c-recipe-form) carries none (the #8/DQ-30 mixed-origin shape; DQ-30's 'no per-record mark for the origin KIND' still holds — ATTRIBUTION is the different thing that needs the mark). Deliberately single-writer, single owned type, view:single, no nav, no method — so per-record provenance is the ONLY thing under test. Opens the new coverage axis per-record provenance / fork attribution (first exercise); supplies the per-record identity #18's re-sync dedup key reuses (so #18 is now unblocked).",
+  "appspec": "0",
+  "app": {
+    "name": "Community Cookbook with Attribution",
+    "description": "A personal recipe app — a community cookbook that credits its sources. You browse the open network of community-published recipes, fork the ones you like into your own owned cookbook, edit them freely, and write your own from scratch (mixed origin). The one new thing over a plain community cookbook: a forked recipe carries a visible credit to where it came from — 'forked from @alice's Lemon Risotto' — and the cookbook shows that credit on each forked recipe. A from-scratch recipe shows no credit (it has no source). The credit is a stored snapshot captured at fork time — the upstream recipe's AT-URI and its author's DID — not a live window onto the original: edit your fork freely and it stands; if the author later changes or deletes theirs, your fork and its credit stamp stand."
+  },
+  "archetype": "do-led",
+  "//archetype": "T1: the primary value is building and owning a cookbook (fork / write / edit / curate recipes); cooking-from is the secondary read. The browse-and-fork is the ingestion affordance, not a standing read — the #15 / #8 / #1 do-led shape. arch:do-led.",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "A community cookbook where I fork recipes other people published — keeping a credit to the original author — edit them, write my own, and browse my cookbook with each forked recipe showing who it came from."
+    }
+  ],
+  "//answers": "T2: one verbatim intent sentence re-supplied from the co-spec (the agreed intent). T0 framing pass (no mutation): PDS data is the SPINE — own/edit/cook a Recipe collection; the community fork is one ingestion path into it. The one new factor vs. #15: each forked recipe carries + the app DISPLAYS its INDIVIDUAL upstream source. Good fit; advisory only.",
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the community-ingestion half) -> card:answer-fanout. T3: substrate=data (it creates Recipe records in the PDS by forking), actor=user (the user browses peers and chooses which to fork) -> do-data. The fork affordance MATERIALIZES selected peer records as owned editable copies into the owned collection, capturing the INDIVIDUAL upstream source (AT-URI + author DID) onto each copy in the reserved importedFrom field; backed by the origin:community type (dt-recipe) with origin.provenance:'per-record', NOT a method. The community is the SOURCE the fork copies from (dt-recipe.origin.source), not a live query — no methods[] node (honesty line 1 / #15). The browse is the fork picker, consulted at adoption time, NOT a standing read-appview (honesty line 3 / #15). THIS is where per-record provenance is WRITTEN (DQ-41).",
+      "description": "fork community recipes into my cookbook, crediting the source",
+      "dataTypeIds": ["dt-recipe"]
+    },
+    {
+      "id": "r2",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the owned-editable half). T3: data=yes, actor=user -> do-data. Write / edit / delete my own recipes — the MATERIALIZATION / mixed-origin PROOF: a forked recipe is editable (the edit sticks and the copy diverges, persisting independent of the original) and KEEPS its importedFrom credit; a from-scratch recipe carries no importedFrom (mixed origin, required:false — the #8/DQ-30 shape). CRUD over the owned dt-recipe collection.",
+      "description": "write, edit, and delete my own recipes",
+      "dataTypeIds": ["dt-recipe"]
+    },
+    {
+      "id": "r3",
+      "type": "read",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the cook-from / display half). T3: data=yes, actor=app (display) -> read. Browse / display my cookbook, SEEING who each forked recipe came from. A direct read of the owned dt-recipe collection (forked + from-scratch recipes together) — no method. The DISPLAY of attribution is what makes per-record provenance load-bearing: you cannot render 'forked from @alice' from a credit not in the spec (DQ-41). Reads the reserved importedFrom field to render the attribution; from-scratch recipes (no importedFrom) show no credit.",
+      "description": "browse my cookbook, seeing who each forked recipe came from",
+      "dataTypeIds": ["dt-recipe"]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-recipe",
+      "name": "Recipe",
+      "cardinality": "collection",
+      "//cardinality": "T7 'a thing you keep several of?' yes -> collection (a cookbook of many recipes).",
+      "source": "new",
+      "origin": {
+        "kind": "community",
+        "source": { "name": "community recipes" },
+        "provenance": "per-record"
+      },
+      "//origin": "DQ-38b / T17 origin (A8 = community, the #15 base): dt-recipe's records are FORKED FROM THE OPEN PEER NETWORK into this owned, editable collection. source.name is the human label re-supplied from the co-spec; source.ref is ABSENT — the co-spec names no concrete recipe-lexicon NSID (the kind value carries the distinctness, as #8/#14/#15 left ref absent). NEW vs. #15 — DQ-41 / T17 provenance follow-up: origin.provenance = 'per-record'. The TYPE-LEVEL origin (kind:'community', source:{name}) names only the source CLASS — which feed/NSID the collection draws from — NOT WHICH individual upstream record each copy came from. Setting provenance:'per-record' AUTO-ADDS a reserved provenance-kind field (importedFrom, below) the user does NOT author at T9 — the write-side identity analog of mergeIdentity:'system-id' auto-adding the reserved {name:'id', type:'id'} field (#2). The runtime reads importedFrom to render attribution (now) and as the #18 re-sync dedup key (later, DQ-42). General to all non-manual kinds (#17 exercises community); a manual type — no origin — cannot carry it (the facet lives ON origin). HONESTY: a STORED SNAPSHOT captured at fork time, NOT a live read of the source — the copy stays owned/editable (#15) and provenance may DANGLE if the upstream is edited/deleted while the fork stands (no methods[], no read-appview re-fetch). ATTRIBUTIONAL, distinct from DQ-22's FUNCTIONAL reference. Re-sync / refresh / dedup-on-edit stays OQ7-deferred to #18 (a one-time fork is modeled here).",
+      "fields": [
+        { "name": "title", "type": "text", "required": true,
+          "//title": "The recipe's name. T9: text." },
+        { "name": "ingredients", "type": "text", "required": true,
+          "//ingredients": "The ingredient list. T9: text (one free-text block — ingredients are a recipe detail, not an independent-lifecycle sub-collection; the user adjusts quantities by editing this text, the materialization proof)." },
+        { "name": "steps", "type": "text", "required": true,
+          "//steps": "The method / preparation steps. T9: text (one free-text block — the user 'rewrites a step' by editing this text)." },
+        { "name": "servings", "type": "number", "required": false,
+          "//servings": "How many the recipe serves. T9: number. Optional — a forked or hand-written recipe may omit it." },
+        { "name": "importedFrom", "type": "provenance", "required": false,
+          "//importedFrom": "RESERVED per-record provenance / attribution field (DQ-41) — AUTO-ADDED by origin.provenance:'per-record', NOT user-authored at T9 (the system-id 'id' parallel). The provenance kind is a framework-owned composite { sourceUri: <at-uri> (the upstream recipe's AT-URI), author: <did> (the upstream author's DID) } — a DEDICATED composite (the external-id / DQ-25 precedent), because no existing kind carries the pair: reference.refTarget is an in-app dataType id (not a peer's same-lexicon record), and the author DID has no kind of its own. required:false -> MIXED ORIGIN: present on a forked recipe (captured at fork time by c-community-import), absent on a from-scratch recipe (via c-recipe-form). A STORED SNAPSHOT, not a live link — may dangle if the source changes while the owned copy stands (#15 ownership). c-recipe-list reads it to render the attribution ('forked from @author'); #18's re-sync (DQ-42) reuses it as the dedup key. Maps to lexicon object {sourceUri, author} (both string)." }
+      ]
+    }
+  ],
+  "//methods": "EMPTY — by design (honesty line 2, the #15 line carried forward). The community is dt-recipe's ORIGIN (a write-side, materialized-into-owned source on dataTypes[].origin), NOT a server-side served:appview aggregation, and per-record provenance is a STORED SNAPSHOT on the owned copy, NOT a live read-appview re-fetch of the source recipe. Reaching for a methods[] node / read-appview to 'show the original' would drift the framing (re-model #17 as a live aggregation) — held the line: the content shown is the owned copy, only the attribution (importedFrom) names the origin. The fork/browse/capture logic is implementation (meta-pattern).",
+  "components": [
+    {
+      "id": "c-community-import",
+      "name": "fork community recipes",
+      "openDescription": "browse peers' published recipes, pick the ones you like, and fork them into your cookbook (capturing the source credit)",
+      "//bindings": "T15 one-per-requirement: r1 gets its own component (no do-ui input folding here). T12: realized componentType:'open', accepted as TERMINAL (the #15 c-community-import / #14 c-generate / #3 c-timer fork-picker pattern — DQ-15/16/17). The closed componentType set has no 'fork picker / community browse-and-adopt' realization. It binds dt-recipe (the collection it forks into); it carries NO fork/browse logic — it adopts records over dt-recipe.origin's community source. NEW vs. #15: at fork time it CAPTURES the individual upstream source (AT-URI + author DID) into the reserved importedFrom field (origin.provenance:'per-record') — a stored snapshot, not a live link (honesty line 2). The browse surface here is the FORK PICKER (selection-time), NOT a standing read-appview (honesty line 3). Open realizations do NOT set origin.",
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "bindings": {
+        "requirementIds": ["r1"],
+        "dataTypeIds": ["dt-recipe"]
+      }
+    },
+    {
+      "id": "c-recipe-form",
+      "name": "recipe form — write a recipe from scratch, or edit / delete a forked recipe",
+      "//bindings": "T15 r2 -> its own component. T12: componentType 'form' over dt-recipe (derived from the user-authored fields title/ingredients/steps/servings — NOT importedFrom, which is reserved/auto-added and not user-authored). This is the MATERIALIZATION / mixed-origin PROOF — editing a forked recipe here makes the edit stick and the copy diverge (it KEEPS its importedFrom credit); writing a recipe from scratch here creates an owned record with NO importedFrom (mixed origin, required:false — DQ-30).",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r2"],
+        "dataTypeIds": ["dt-recipe"]
+      }
+    },
+    {
+      "id": "c-recipe-list",
+      "name": "cookbook — browse and cook from my recipes, each forked recipe showing who it came from",
+      "//bindings": "T15 r3 -> its own component. T12: componentType 'list' over dt-recipe — a direct read of the owned collection (forked + from-scratch recipes together). No method binding (direct read, not an appview/computed query). NEW vs. #15: it reads the reserved importedFrom field to render the per-recipe ATTRIBUTION ('forked from @author'); a from-scratch recipe (no importedFrom) shows no credit. This component's need to render the credit is what made per-record provenance load-bearing (DQ-41) — you cannot render a credit not in the spec. The credit may DANGLE (the source was edited/deleted) and the list still works (honesty line 3, attributional not functional).",
+      "componentType": "list",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"],
+        "dataTypeIds": ["dt-recipe"]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "v-cookbook",
+      "name": "cookbook — fork, write, browse, and manage recipes (with source credits)",
+      "//componentIds": "view:single. One surface holds c-community-import (the fork affordance, capturing importedFrom), c-recipe-list (browse/cook the cookbook, displaying importedFrom attribution), and c-recipe-form (write/edit). The co-spec requires no view-to-view navigation (single owned type, single view by construction), so T10 chrome nav is NOT triggered and there is no parameterizes edge. Per-record provenance is the only thing under test.",
+      "componentIds": ["c-community-import", "c-recipe-list", "c-recipe-form"]
+    }
+  ]
+}

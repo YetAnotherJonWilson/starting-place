@@ -1,0 +1,32 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [],
+    "requirements": [],
+    "components": [],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Reading log"
+    }
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T2",
+        "seq": 2
+      }
+    ],
+    "seqCounter": 3
+  }
+}

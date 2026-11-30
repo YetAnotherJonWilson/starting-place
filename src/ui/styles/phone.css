@@ -1,0 +1,392 @@
+/*
+ * The phone layout, below the one line at 1024px (§ 1 item 12, § 7 item 19). Drawn as phone
+ * 2 of mockups/ui-10-narrow.html and below 1024px in mockups/ui-24-builder-responsive.html
+ * (.hdr, .acc, .acc-h, .acc-b, .containers, .varrows, .tiles, .gen, .dlg), with a slot's
+ * buttons on a tap from ui-26 phone B and the move by taps from ui-29 frame A. The accordion's
+ * heads and the card's place are set by src/ui/phone.ts. Its own layer, last, so each rule
+ * here wins over the large screen's without raising its weight.
+ */
+@layer phone {
+  /* A slot's × and small "+ row" show when the slot is tapped (ui-26 phone B), at any width;
+     on a touch screen they are out of a finger's way until then. */
+  @media (hover: none) {
+    .view .slot > :is(.slot-x, .rowh.small) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  .view .slot[data-tapped] {
+    border-color: var(--color-accent);
+  }
+
+  .view .slot[data-tapped] > :is(.slot-x, .rowh.small),
+  .view .slot > :is(.slot-x, .rowh.small):focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (width < 1024px) {
+    :root {
+      --phone-gutter: var(--space-3);
+      --phone-head-h: var(--size-phone-head);
+    }
+
+    /* ---- The header: one line, held at the top (ui-10 .hdr) ---- */
+    /* The ☰ menu keeps the top right corner; the name and the workflow take the rest, the
+       workflow on a second line when both do not fit. */
+    .page-header {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--z-menu);
+      gap: var(--space-1) var(--space-2);
+      padding: var(--space-2) calc(var(--phone-gutter) + var(--size-phone-menu) + var(--space-2)) var(--space-2) var(--phone-gutter);
+    }
+
+    .header-name {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-workflow {
+      gap: var(--space-1);
+      white-space: nowrap;
+    }
+
+    .header-spacer {
+      display: none;
+    }
+
+    .header-menu {
+      position: absolute;
+      inset-block-start: var(--space-2);
+      inset-inline-end: var(--phone-gutter);
+    }
+
+    .button.header-burger {
+      min-inline-size: var(--size-phone-menu);
+    }
+
+    .header-menu-list {
+      max-inline-size: calc(100vw - 2 * var(--phone-gutter));
+    }
+
+    /* ---- Banners and the file notices under the header: the mark beside the sentence,
+       the button under it ---- */
+    .banner {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--space-2);
+      padding-inline: var(--phone-gutter);
+    }
+
+    .banner[hidden] {
+      display: none;
+    }
+
+    .banner > :not(.banner-mark) {
+      grid-column: 2;
+    }
+
+    .banner > .button {
+      justify-self: start;
+    }
+
+    .file-notice {
+      padding-inline: var(--phone-gutter);
+    }
+
+    /* ---- An item's hover text: in a strip pinned above Generate, the screen's width, so a
+       tile at the right edge does not push the page sideways ---- */
+    .mark-tip {
+      position: fixed;
+      inset-inline: var(--phone-gutter);
+      inset-block: auto calc(var(--phone-generate-h, var(--size-phone-generate)) + var(--space-2));
+      inline-size: auto;
+      min-inline-size: 0;
+    }
+
+    /* ---- The data type's form: under its type, the panel's width; its fields are not
+       boxed, the page scrolls instead ---- */
+    .type-form-rows {
+      max-block-size: none;
+      overflow: visible;
+    }
+
+    /* ---- The workspace: three panels stacked, edge to edge ---- */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+      min-block-size: 0;
+      padding: 0 0 calc(var(--phone-generate-h, var(--size-phone-generate)) + var(--space-4));
+    }
+
+    .left-box {
+      display: contents;
+    }
+
+    .left-box .divider {
+      display: none;
+    }
+
+    .left-box .region,
+    .diagram {
+      flex: none;
+      border: none;
+      border-radius: 0;
+      background: var(--color-surface);
+    }
+
+    .left-box .region {
+      overflow: visible;
+    }
+
+    /* A panel's head: the whole stripe is its button (ui-10 .acc-h). */
+    .workspace[data-phone] .section-head:has(> h2 > .phone-toggle) {
+      padding: 0;
+      border-radius: 0;
+      scroll-margin-block-start: var(--phone-head-h);
+    }
+
+    .workspace[data-phone] .region {
+      scroll-margin-block-start: var(--phone-head-h);
+    }
+
+    .section-head > h2:has(> .phone-toggle) {
+      flex: 1;
+    }
+
+    .phone-head {
+      flex: 1 0 100%;
+      order: 0;
+    }
+
+    .phone-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      inline-size: 100%;
+      min-block-size: var(--size-phone-toggle);
+      padding: var(--space-2) var(--phone-gutter);
+      font: inherit;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      text-align: start;
+      color: var(--color-text-2);
+      background: var(--color-surface-2);
+      border: none;
+      border-block-end: var(--line-thin) solid var(--color-border);
+      cursor: pointer;
+    }
+
+    .phone-toggle-count {
+      margin-inline-end: auto;
+      font-size: var(--font-size-xs);
+      font-weight: 400;
+      color: var(--color-text-3);
+    }
+
+    .phone-toggle-caret {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-3);
+      transition: transform var(--motion-fast);
+    }
+
+    .phone-toggle[aria-expanded='true'] {
+      color: var(--color-accent);
+      border-block-end-color: var(--color-accent);
+    }
+
+    .phone-toggle[aria-expanded='true'] .phone-toggle-caret {
+      color: var(--color-accent);
+      transform: rotate(90deg);
+    }
+
+    .phone-toggle:focus-visible {
+      outline-offset: calc(-1 * var(--line-thick) * 2);
+    }
+
+    /* The closed panels show their heads alone. */
+    .workspace[data-panel]:not([data-panel='answers']) #answers > :not(.section-head),
+    .workspace[data-panel]:not([data-panel='requirements']) #requirements > :not(.section-head),
+    .workspace[data-panel]:not([data-panel='diagram']) #diagram > :not(.phone-head) {
+      display: none;
+    }
+
+    .section-body {
+      overflow: visible;
+      padding: var(--space-2) var(--phone-gutter);
+    }
+
+    /* While a card is open, the heads stay as they are; only the regions inside mute. */
+    .workspace[data-card] .left-box .region,
+    .workspace[data-card] .diagram {
+      opacity: 1;
+    }
+
+    .workspace[data-card] .left-box .region:not(.is-active) > .section-body,
+    .workspace[data-card] .diagram:not(:has(.region.is-active)) > :not(.phone-head, .phone-card-room) {
+      opacity: var(--opacity-muted);
+    }
+
+    /* The room the card takes at the top of its panel (phone.ts sets its height). */
+    .phone-card-room {
+      flex: none;
+      inline-size: 100%;
+      block-size: 0;
+      margin-block-end: var(--space-2);
+    }
+
+    .phone-card-room:not([style*='block-size']) {
+      display: none;
+    }
+
+    .phone-card-room.is-top {
+      margin-block-start: var(--space-2);
+    }
+
+    /* ---- The card, at the top of its panel ---- */
+    .card {
+      max-inline-size: none;
+      scroll-margin-block: calc(var(--phone-head-h) + var(--space-2)) calc(var(--phone-generate-h, var(--size-phone-generate)) + var(--space-2));
+    }
+
+    .card[data-place='centered'] {
+      transform: none;
+    }
+
+    .card-buttons {
+      flex-wrap: wrap;
+    }
+
+    /* ---- The diagram, stacked top to bottom (ui-10 phone 2) ---- */
+    .diagram {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+    }
+
+    .diagram > .region,
+    .diagram > .lane {
+      flex: 1 0 100%;
+      margin: var(--space-2) var(--phone-gutter) 0;
+      inline-size: auto;
+      max-inline-size: calc(100% - 2 * var(--phone-gutter));
+    }
+
+    /* The data containers side by side; each type's box fills its share. */
+    .map-data {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+
+    .map-data .map-box {
+      flex: 1 1 calc(50% - var(--space-2));
+      min-inline-size: 0;
+      inline-size: auto;
+    }
+
+    .map-data > .add-form {
+      flex: 1 0 100%;
+    }
+
+    /* Room between the data and the components for the arrows, which run up and down. */
+    .map-arrows-lane {
+      flex: 1 0 100%;
+      block-size: var(--size-phone-arrows);
+      min-inline-size: 0;
+    }
+
+    /* The component tiles in rows (ui-10 .tiles), three to a row. */
+    .map-components {
+      background: transparent;
+      border: none;
+    }
+
+    .map-components .section-body {
+      padding: var(--space-2) 0;
+    }
+
+    .map-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .map-tiles > .map-tile {
+      flex: 1 1 calc(33.3% - var(--space-2));
+      min-inline-size: var(--size-phone-tile-min);
+      margin: 0;
+    }
+
+    /* The view: tabs and the toggle above it, every layout drawn the panel's width. */
+    .lane.views {
+      margin-block-end: var(--space-2);
+      --view-share-desktop: 100%;
+      --view-share-tablet: 100%;
+      --view-share-mobile: 100%;
+      --size-view-mobile-min: 0px;
+    }
+
+    /* The forms in the data's part sit over the arrows that cross them. */
+    .map-data > .add-form {
+      position: relative;
+      z-index: 4;
+      background: var(--color-surface);
+    }
+
+    /* No thin trace lines on a phone (§ 1 item 12). */
+    .trace-layer,
+    .map-traces {
+      display: none;
+    }
+
+    /* ---- Generate, pinned below the panels (ui-10 .gen) ---- */
+    .generate-corner {
+      inset-inline: 0;
+      inset-block-end: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-1) var(--space-3);
+      padding: var(--space-2) var(--phone-gutter);
+      background: var(--color-surface-2);
+      border-block-start: var(--line-thin) solid var(--color-border);
+    }
+
+    .generate-corner > .movebar {
+      grid-column: 1 / -1;
+      max-inline-size: none;
+    }
+
+    .generate-corner > :is(.generate-count, .generate-line) {
+      grid-column: 1;
+      margin: 0;
+    }
+
+    .generate-corner > .button {
+      grid-column: 2;
+      grid-row: span 2;
+      justify-self: end;
+    }
+
+    .generate-corner[inert] {
+      opacity: 1;
+    }
+
+    .generate-corner[inert] > .button {
+      opacity: var(--opacity-muted);
+    }
+  }
+}

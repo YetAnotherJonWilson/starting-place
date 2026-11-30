@@ -1,0 +1,105 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Add items to my grocery list"
+      },
+      {
+        "id": "a2",
+        "text": "See my list and tick things off"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "add an item to my list",
+        "dataTypeIds": [
+          "dt-item"
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "read",
+        "answerIds": [
+          "a2"
+        ],
+        "description": "my grocery list",
+        "dataTypeIds": [
+          "dt-item"
+        ]
+      }
+    ],
+    "components": [],
+    "views": [],
+    "archetype": "do-led",
+    "app": {
+      "name": "Grocery list"
+    },
+    "dataTypes": [
+      {
+        "id": "dt-item",
+        "name": "Grocery item",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "done",
+            "type": "yes-no",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T4:r1",
+      "T6:r1",
+      "T7:r1",
+      "T8:r1",
+      "T9:dt-item",
+      "T17:dt-item",
+      "T3:a2",
+      "T3.5:a2",
+      "T5:r2",
+      "T6:r2"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [
+      {
+        "templateId": "T15",
+        "target": "r1",
+        "answerId": "a1",
+        "seq": 8
+      },
+      {
+        "templateId": "T15",
+        "target": "r2",
+        "answerId": "a2",
+        "seq": 21
+      }
+    ],
+    "seqCounter": 23
+  }
+}

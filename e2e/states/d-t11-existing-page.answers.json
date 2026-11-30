@@ -1,0 +1,164 @@
+{
+  "questions": [
+    {
+      "answer": {
+        "fit": "core"
+      }
+    },
+    {
+      "answer": {
+        "archetype": "do-led",
+        "name": "Grocery list"
+      }
+    },
+    {
+      "answer": {
+        "id": "a1",
+        "text": "See my grocery list"
+      }
+    },
+    {
+      "answer": {
+        "substrate": "data",
+        "actor": "app"
+      }
+    },
+    {
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {}
+        ]
+      }
+    },
+    {
+      "answer": {
+        "description": "my grocery list"
+      }
+    },
+    {
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "answer": {
+        "id": "dt-item",
+        "name": "Grocery item"
+      }
+    },
+    {
+      "answer": {
+        "fieldName": "name",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "answer": {
+        "fieldName": "done",
+        "required": true,
+        "fieldType": "yes-no"
+      }
+    },
+    {
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "answer": {
+        "choice": "nothing-else",
+        "readFrom": "self"
+      }
+    },
+    {
+      "answer": {
+        "id": "a2",
+        "text": "See what I bought last week"
+      }
+    },
+    {
+      "answer": {
+        "substrate": "data",
+        "actor": "app"
+      }
+    },
+    {
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {}
+        ]
+      }
+    },
+    {
+      "answer": {
+        "description": "what I bought last week"
+      }
+    },
+    {
+      "answer": {
+        "choice": "existing",
+        "dataTypeId": "dt-item"
+      }
+    },
+    {
+      "answer": {
+        "choice": "nothing-else",
+        "readFrom": "self"
+      }
+    },
+    {
+      "answer": {
+        "done": true
+      }
+    },
+    [
+      {
+        "share": "each"
+      }
+    ],
+    [
+      {
+        "realization": {
+          "realization": "componentType",
+          "componentType": "list"
+        }
+      },
+      {
+        "fit": "fits"
+      }
+    ],
+    [
+      {
+        "open": true
+      },
+      {
+        "detailViewName": "Grocery item details"
+      }
+    ],
+    [],
+    [
+      {
+        "realization": {
+          "realization": "componentType",
+          "componentType": "list"
+        }
+      },
+      {
+        "fit": "fits"
+      }
+    ]
+  ]
+}

@@ -1,0 +1,859 @@
+{
+  "status": "emitted",
+  "snapshot": {
+    "doc": {
+      "appspec": "0",
+      "answers": [
+        {
+          "id": "a1",
+          "text": "I write posts — records in the existing app.bsky.feed.post lexicon, into my own repo."
+        },
+        {
+          "id": "a2",
+          "text": "The app reads the network timeline — posts from across the network, answered by Bluesky's AppView."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "r1",
+          "type": "do-data",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "write a post",
+          "dataTypeIds": [
+            "dt-post"
+          ]
+        },
+        {
+          "id": "r2",
+          "type": "read",
+          "answerIds": [
+            "a2"
+          ],
+          "description": "see the network timeline",
+          "dataTypeIds": [
+            "dt-post"
+          ],
+          "readIds": [
+            "read-timeline"
+          ]
+        }
+      ],
+      "components": [
+        {
+          "id": "c-compose",
+          "name": "compose post",
+          "bindings": {
+            "requirementIds": [
+              "r1"
+            ],
+            "dataTypeIds": [
+              "dt-post"
+            ]
+          },
+          "componentType": "form",
+          "origin": "first-party"
+        },
+        {
+          "id": "c-timeline",
+          "name": "timeline",
+          "bindings": {
+            "requirementIds": [
+              "r2"
+            ],
+            "dataTypeIds": [
+              "dt-post"
+            ],
+            "readIds": [
+              "read-timeline"
+            ]
+          },
+          "componentType": "list",
+          "origin": "first-party"
+        }
+      ],
+      "views": [
+        {
+          "id": "v-home",
+          "name": "home — compose a post atop the network timeline",
+          "componentIds": [
+            "c-compose",
+            "c-timeline"
+          ]
+        }
+      ],
+      "archetype": "mixed",
+      "app": {
+        "name": "Bluesky Composer",
+        "description": "Write posts (records in the existing app.bsky.feed.post lexicon, into your own repo) and read the network timeline (from Bluesky's AppView)."
+      },
+      "dataTypes": [
+        {
+          "id": "dt-post",
+          "name": "post",
+          "source": "existing-lexicon",
+          "lexicon": {
+            "nsid": "app.bsky.feed.post"
+          },
+          "fields": [
+            {
+              "name": "text",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "createdAt",
+              "type": "date",
+              "required": true
+            }
+          ],
+          "cardinality": "collection"
+        }
+      ],
+      "reads": [
+        {
+          "id": "read-timeline",
+          "returns": {
+            "dataTypeId": "dt-post",
+            "list": true
+          },
+          "from": "network",
+          "answeredBy": {
+            "contract": "external",
+            "servedBy": "did:web:api.bsky.app",
+            "method": "app.bsky.feed.getTimeline"
+          }
+        }
+      ]
+    },
+    "session": {
+      "pendingClassifications": [],
+      "answerZero": [],
+      "skippedData": [],
+      "asked": [
+        "T0:",
+        "T1:",
+        "T2:",
+        "T3:a1",
+        "T3.5:a1",
+        "T4:r1",
+        "T6:r1",
+        "T3:a2",
+        "T3.5:a2",
+        "T5:r2",
+        "T6:r2",
+        "T16:r2",
+        "T15:r2",
+        "T12:c-compose",
+        "T12:c-timeline",
+        "T11:c-timeline",
+        "T20:c-compose",
+        "T20:c-timeline"
+      ],
+      "generationRequested": true,
+      "navViewSet": []
+    },
+    "worklist": {
+      "items": [],
+      "seqCounter": 23
+    }
+  },
+  "transcript": [
+    {
+      "step": 1,
+      "kind": "question",
+      "question": {
+        "templateId": "T0",
+        "title": "Fit framing & scope-setting",
+        "prompt": "This builder helps you design the part of your app that works with data in AT Protocol repos — what data it needs, and how people view and act on it. The closer that is to the heart of your app, the more this builder does for you. Is working with PDS data the core of your app, or a smaller side feature?",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "core",
+          "one of several parts",
+          "a small feature"
+        ]
+      },
+      "answer": {
+        "fit": "core"
+      }
+    },
+    {
+      "step": 2,
+      "kind": "question",
+      "question": {
+        "templateId": "T1",
+        "title": "Onboarding: pick an archetype",
+        "prompt": "What kind of app is this — one where users mainly do something, one where users mainly learn or look something up, or one where both matter? And what should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "do-led",
+          "know-led",
+          "mixed"
+        ]
+      },
+      "answer": {
+        "archetype": "mixed",
+        "name": "Bluesky Composer",
+        "description": "Write posts (records in the existing app.bsky.feed.post lexicon, into your own repo) and read the network timeline (from Bluesky's AppView)."
+      }
+    },
+    {
+      "step": 3,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "id": "a1",
+        "text": "I write posts — records in the existing app.bsky.feed.post lexicon, into my own repo."
+      }
+    },
+    {
+      "step": 4,
+      "kind": "question",
+      "question": {
+        "templateId": "T3",
+        "target": "a1",
+        "answerId": "a1",
+        "title": "Classify the answer, by structural questions",
+        "prompt": "Q1 — Does this involve data — something stored in the user's PDS that can be created, read, updated, or deleted? Q2 — Is this something you do in the app, or something the app does on its own (display, present)?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "substrate: data / non-data",
+          "actor: user / app",
+          "(neither — record it and move on)",
+          "(both — this reads data and has me act on it)"
+        ]
+      },
+      "answer": {
+        "substrate": "data",
+        "actor": "user"
+      }
+    },
+    {
+      "step": 5,
+      "kind": "question",
+      "question": {
+        "templateId": "T3.5",
+        "target": "a1",
+        "answerId": "a1",
+        "title": "Set requirement granularity",
+        "prompt": "Want to keep this as one thing your app does, or break it into the specific pieces? You can always split it later.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep-as-one",
+          "break-down"
+        ]
+      },
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {
+            "id": "r1",
+            "description": "write a post"
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "kind": "question",
+      "question": {
+        "templateId": "T4",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Define a user-action requirement (verb/object)",
+        "prompt": "What's the verb — what action is the user performing? And what's the object — what thing is the action on?",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text"
+        ]
+      },
+      "answer": {
+        "description": "write a post"
+      }
+    },
+    {
+      "step": 7,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "already-on-network",
+        "typeId": "dt-post",
+        "name": "post",
+        "nsid": "app.bsky.feed.post"
+      }
+    },
+    {
+      "step": 8,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "post",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else"
+      }
+    },
+    {
+      "step": 9,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "id": "a2",
+        "text": "The app reads the network timeline — posts from across the network, answered by Bluesky's AppView."
+      }
+    },
+    {
+      "step": 10,
+      "kind": "question",
+      "question": {
+        "templateId": "T3",
+        "target": "a2",
+        "answerId": "a2",
+        "title": "Classify the answer, by structural questions",
+        "prompt": "Q1 — Does this involve data — something stored in the user's PDS that can be created, read, updated, or deleted? Q2 — Is this something you do in the app, or something the app does on its own (display, present)?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "substrate: data / non-data",
+          "actor: user / app",
+          "(neither — record it and move on)",
+          "(both — this reads data and has me act on it)"
+        ]
+      },
+      "answer": {
+        "substrate": "data",
+        "actor": "app"
+      }
+    },
+    {
+      "step": 11,
+      "kind": "question",
+      "question": {
+        "templateId": "T3.5",
+        "target": "a2",
+        "answerId": "a2",
+        "title": "Set requirement granularity",
+        "prompt": "Want to keep this as one thing your app does, or break it into the specific pieces? You can always split it later.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep-as-one",
+          "break-down"
+        ]
+      },
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {
+            "id": "r2",
+            "description": "see the network timeline"
+          }
+        ]
+      }
+    },
+    {
+      "step": 12,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r2",
+        "answerId": "a2",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "see the network timeline"
+      }
+    },
+    {
+      "step": 13,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r2",
+        "answerId": "a2",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "post",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "existing",
+        "dataTypeId": "dt-post"
+      }
+    },
+    {
+      "step": 14,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r2",
+        "answerId": "a2",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "post",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readFrom": "network"
+      }
+    },
+    {
+      "step": 15,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "r2",
+        "answerId": "a2",
+        "title": "Declare a network/derived read and bind it",
+        "prompt": "Is this an existing declared read of this app, or a new one? If new: what it returns, its caller parameter if any, and WHO ANSWERS it — a contract this spec declares (your own deployment by default, or a published service picked by DID), or someone else's existing API (name the service DID and its method; the app only generates the call). A derived read instead names the corpora it works over — each with whose repos it comes from. A declared network read may carry a scope: gather from everyone, or only records whose author (or a field) matches one of YOUR OWN collections. If it takes a caller parameter: does the corpus also follow the selected record's own links to other records of its kind — so that whatever counts for it also counts for those (and, through chains, theirs), only where the linked record points back, with one record per person?",
+        "guidance": "The line that matters: a contract declared here is a promise this app's deployment (or a chosen service) answers — the runnable default applies; an external contract is someone else's API — nothing is authored, the spec just records who and what to call. A scope (only from people in my Follow list, …) is a declaration, not a filter you build: name the caller-owned collection and either a field of it or the collection alone ('the records themselves'). The parameter (a movie, a place) is still the one caller parameter; the scope is about the caller's own records. Leave it out to gather from everyone. A follow from the selected record (supporters of this request, plus of every request it absorbed) is a declaration too, about the parameter rather than the caller: pick the link on the parameter's own kind that is followed, whether chains are followed through, the different link a reached record must point back with for the link to count (both sides recorded), and what to count once by (one per person); the result is computed from live records each time it is asked for. Only a contract this spec declares can carry it.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "new",
+          "answered by: a contract this spec declares (own deployment, or a service by DID) / someone else's API (external)",
+          "derived (worked out from other data — name the corpora and where each comes from)"
+        ]
+      },
+      "answer": {
+        "readId": "read-timeline",
+        "returns": {
+          "dataTypeId": "dt-post",
+          "list": true
+        },
+        "answeredBy": {
+          "contract": "external",
+          "servedBy": "did:web:api.bsky.app",
+          "method": "app.bsky.feed.getTimeline"
+        }
+      }
+    },
+    {
+      "step": 16,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 17,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r2",
+        "answerId": "a2",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "guidance": "If this input exists only to drive this one display, they usually work best as a single piece. If it might drive other things, stands on its own, or you'd reuse it elsewhere, keep them separate — separate pieces can use the framework's ready-made displays and can be rewired later. Folding this into the existing piece makes one combined piece the framework has no ready-made display for — you'd describe it yourself; keeping it separate and wiring it keeps both halves ready-made and records the connection.",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-compose",
+            "name": "compose post",
+            "requirementIds": [
+              "r1"
+            ]
+          },
+          {
+            "componentId": "c-timeline",
+            "name": "timeline",
+            "requirementIds": [
+              "r2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 18,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-compose",
+        "answerId": "a2",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "form",
+        "lexiconFieldPicks": [
+          {
+            "dataTypeId": "dt-post",
+            "fields": [
+              {
+                "name": "text",
+                "type": "text",
+                "required": true
+              },
+              {
+                "name": "createdAt",
+                "type": "date",
+                "required": true
+              }
+            ],
+            "cardinality": "collection"
+          }
+        ]
+      }
+    },
+    {
+      "step": 19,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-timeline",
+        "answerId": "a2",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "step": 20,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-timeline",
+        "note": "drill-down",
+        "answerId": "a2",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": false
+      }
+    },
+    {
+      "step": 21,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-compose",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": []
+      }
+    },
+    {
+      "step": 22,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-timeline",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": [
+          {
+            "id": "v-home",
+            "name": "home — compose a post atop the network timeline",
+            "componentIds": [
+              "c-compose",
+              "c-timeline"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 23,
+      "kind": "event",
+      "event": {
+        "event": "request-generation"
+      }
+    }
+  ],
+  "appspec": {
+    "appspec": "0",
+    "app": {
+      "name": "Bluesky Composer",
+      "description": "Write posts (records in the existing app.bsky.feed.post lexicon, into your own repo) and read the network timeline (from Bluesky's AppView)."
+    },
+    "archetype": "mixed",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "I write posts — records in the existing app.bsky.feed.post lexicon, into my own repo."
+      },
+      {
+        "id": "a2",
+        "text": "The app reads the network timeline — posts from across the network, answered by Bluesky's AppView."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "write a post",
+        "dataTypeIds": [
+          "dt-post"
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "read",
+        "answerIds": [
+          "a2"
+        ],
+        "description": "see the network timeline",
+        "dataTypeIds": [
+          "dt-post"
+        ],
+        "readIds": [
+          "read-timeline"
+        ]
+      }
+    ],
+    "dataTypes": [
+      {
+        "id": "dt-post",
+        "name": "post",
+        "source": "existing-lexicon",
+        "lexicon": {
+          "nsid": "app.bsky.feed.post"
+        },
+        "fields": [
+          {
+            "name": "text",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "createdAt",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "cardinality": "collection"
+      }
+    ],
+    "reads": [
+      {
+        "id": "read-timeline",
+        "returns": {
+          "dataTypeId": "dt-post",
+          "list": true
+        },
+        "from": "network",
+        "answeredBy": {
+          "contract": "external",
+          "servedBy": "did:web:api.bsky.app",
+          "method": "app.bsky.feed.getTimeline"
+        }
+      }
+    ],
+    "components": [
+      {
+        "id": "c-compose",
+        "name": "compose post",
+        "bindings": {
+          "requirementIds": [
+            "r1"
+          ],
+          "dataTypeIds": [
+            "dt-post"
+          ]
+        },
+        "componentType": "form",
+        "origin": "first-party"
+      },
+      {
+        "id": "c-timeline",
+        "name": "timeline",
+        "bindings": {
+          "requirementIds": [
+            "r2"
+          ],
+          "dataTypeIds": [
+            "dt-post"
+          ],
+          "readIds": [
+            "read-timeline"
+          ]
+        },
+        "componentType": "list",
+        "origin": "first-party"
+      }
+    ],
+    "views": [
+      {
+        "id": "v-home",
+        "name": "home — compose a post atop the network timeline",
+        "componentIds": [
+          "c-compose",
+          "c-timeline"
+        ]
+      }
+    ]
+  }
+}

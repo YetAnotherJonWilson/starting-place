@@ -1,0 +1,422 @@
+/*
+ * The theme: the one file that sets every token. Every other stylesheet in this folder
+ * refers only to these names and holds no raw color, size or timing value.
+ * Values are those of the token block in appspec-design's mockups/ui-04-layout-d.html; the
+ * workspace and card tokens below that block take the raw values of that mockup's CSS and of
+ * mockups/ui-09-question-cards.html.
+ */
+:root {
+  --color-bg: #08080f;
+  --color-surface: #14141f;
+  --color-surface-2: #1a1a28;
+  --color-elevated: #22222e;
+  --color-text: #e8e8f0;
+  --color-text-2: #b0b0c0;
+  --color-text-3: #9090aa;
+  --color-accent: #00e5ff;
+  --color-accent-glow: rgba(0, 229, 255, 0.15);
+  --color-accent-line: rgba(0, 229, 255, 0.3);
+  --color-warn: #ffb547;
+  --color-warn-glow: rgba(255, 181, 71, 0.15);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-2: rgba(255, 255, 255, 0.4);
+  --color-arrow: #8a8aa6;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* One knob for every text size, each rounded to a whole pixel (ruled by the user 2026-11-29: 1.2). */
+  --text-scale: 1.2;
+  --font-size-base: round(calc(0.9rem * var(--text-scale)), 1px);
+  --font-size-sm: round(calc(0.78rem * var(--text-scale)), 1px);
+  --font-size-xs: round(calc(0.68rem * var(--text-scale)), 1px);
+  --font-size-2xs: round(calc(0.6rem * var(--text-scale)), 1px);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 99px;
+
+  --line-thin: 1px;
+  --line-thick: 2px;
+  --arrow-width: 6px;
+  --trace-width: 1.5px;
+
+  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.6);
+
+  --motion-fast: 150ms;
+  --motion-slide: 320ms;
+
+  --width-left: 300px;
+  --width-left-desktop: 250px;
+  --width-left-tablet: 330px;
+  --width-left-mobile: 360px;
+  --trace-gutter: 16px;
+  --width-container: 180px;
+  --width-arrows: 84px;
+  --width-components: 186px;
+  --width-components-tablet: 206px;
+  --width-components-mobile: 236px;
+
+  --view-tablet: 480px;
+  --view-mobile: 340px;
+  --view-tablet-h: 600px;
+  --view-mobile-h: 640px;
+
+  /* The workspace and its text cards (ui-04: .main, .sec-h, .card). */
+  --line-height-body: 1.5;
+  --space-section-y: 0.45rem;
+  --space-text-card-y: 0.45rem;
+  --space-text-card-x: 0.6rem;
+  --space-text-card-after: 0.35rem;
+  --space-box-head-y: 0.35rem;
+  --line-height-fields: 1.4;
+  --opacity-muted: 0.4;
+  --slide-distance: 24px;
+
+  /* The dialog card (ui-09: .dlg and what it holds). */
+  --card-w: 340px;
+  --card-w-wide: 600px;
+  --card-tile-min: 9.5rem;
+  --card-tile-gap: 0.05rem;
+  --line-height-tile: 1.35;
+
+  /* The component tiles' little pictures and the arrows' labels (ui-04 .tile, .pic, svg .pill). */
+  --pic-tile-pad: 3px;
+  --pic-pad: 6px;
+  --pic-min-h: 30px;
+  --pic-gap: 4px;
+  --pic-row-after: 5px;
+  --pic-bar: 4px;
+  --pic-bar-name: 5px;
+  --pic-bar-head: 7px;
+  --pic-radius: 2px;
+  --pic-radius-tick: 1px;
+  --pic-input-h: 11px;
+  --pic-button-w: 30px;
+  --pic-button-h: 10px;
+  --pic-tick: 8px;
+  --pic-avatar: 14px;
+  --pic-name-max: 120px;
+  --pic-open-h: 18px;
+  --font-size-pill: round(calc(9px * var(--text-scale)), 1px);
+  --opacity-arrow: 0.7;
+  --font-mono: ui-monospace, Menlo, monospace;
+  --size-results-max: 220px;
+  --size-handle-list-max: 18rem;
+  --size-handle-avatar: 36px;
+  --card-top: 70px;
+  --card-offset: 14px;
+  --font-size-card: round(calc(0.82rem * var(--text-scale)), 1px);
+  --font-size-note: round(calc(0.72rem * var(--text-scale)), 1px);
+  --space-card-y: 0.9rem;
+  --space-control-y: 0.35rem;
+  --space-control-x: 0.55rem;
+  --space-chip-y: 0.1rem;
+  --space-field-x: 0.5rem;
+  --space-button-x: 0.8rem;
+  --space-options-gap: 0.3rem;
+  --space-row-gap: 0.4rem;
+  --space-row-before: 0.6rem;
+  --space-options-after: 0.6rem;
+  --space-note-after: 0.7rem;
+  --space-label-before: 0.4rem;
+  --space-label-after: 0.15rem;
+  --space-header-before: 0.5rem;
+  --space-header-after: 0.2rem;
+  --space-step-after: 0.25rem;
+  --space-textarea-y: 0.4rem;
+  --line-height-textarea: 1.45;
+  --size-textarea-min: 3.6em;
+  --letter-spacing-header: 0.04em;
+  --radius-control: 5px;
+  --ring-card: 0 0 0 4px var(--color-accent-glow);
+  --arrow-size: 12px;
+  --arrow-top: 22px;
+  --arrow-inset: -7px;
+  /* A card's quoted answer, its greyed rows and its list of added items (ui-09: .quote, .opt
+     greyed in scenario K, .added, .inline). */
+  --space-quote-after: 0.4rem;
+  --opacity-disabled: 0.45;
+  --opacity-button-disabled: 0.35;
+  --font-size-added: round(calc(0.76rem * var(--text-scale)), 1px);
+  --space-added-y: 0.3rem;
+  --space-added-x: 0.5rem;
+  --space-added-after: 0.3rem;
+  /* The map's Views lane (ui-04: .viewbar, .tab, .devtoggle, .void, .pic) and the finished
+     card's links (ui-28: .row.links). */
+  --space-view-gap: 6px;
+  --space-tab-y: 0.2rem;
+  --space-tab-x: 0.7rem;
+  --space-toggle-x: 0.6rem;
+  --space-void: 0.6rem;
+  --size-view-mobile-min: 9.5rem;
+  --size-pic-min: 30px;
+  --space-pic: 6px;
+  --space-pic-line: 4px;
+  --space-pic-row: 5px;
+  --space-pic-nav: 8px;
+  --size-pic-input: 11px;
+  --size-pic-button-w: 30px;
+  --size-pic-button-h: 10px;
+  --size-pic-check: 8px;
+  --size-pic-bar: 4px;
+  --size-pic-nav-w: 32px;
+  --size-pic-nav-h: 5px;
+  --radius-pic-bar: 2px;
+  --radius-pic-check: 1px;
+  --space-links-gap: 0.8rem;
+
+  /* The header, the banner, the failure strip and Generate (mockups/ui-04-layout-d.html .hdr,
+     .gen-corner; mockups/ui-11-notices.html .banner, .fail). */
+  --color-error: #ff6b7a;
+  --color-error-glow: rgba(255, 107, 122, 0.15);
+  --line-notice: 3px;
+  --font-size-name: round(calc(0.95rem * var(--text-scale)), 1px);
+  --font-size-mode: round(calc(0.72rem * var(--text-scale)), 1px);
+  --font-size-reenter: round(calc(0.68rem * var(--text-scale)), 1px);
+  --font-size-burger: round(calc(1.1rem * var(--text-scale)), 1px);
+  --space-mode-y: 0.1rem;
+  --space-mode-x: 0.6rem;
+  --space-reenter-x: 0.5rem;
+  --space-burger-y: 0.2rem;
+  --space-burger-x: 0.55rem;
+  --space-banner-y: 0.45rem;
+  --space-fail-y: 0.5rem;
+  --space-fail-x: 0.65rem;
+  --space-fail-before: 0.4rem;
+  --space-fail-head-after: 0.15rem;
+  --space-fail-reason-before: 0.3rem;
+  --font-size-fail: round(calc(0.74rem * var(--text-scale)), 1px);
+  --width-menu: 13rem;
+  --z-menu: 9;
+  --z-generate: 4;
+
+  /* Changing and deleting on the map (ui-04: .sel, .lit, .delh, .confirm, .mark, .tip, svg
+     .trace; ui-30: .dtf, .frow, .fmore, .seg, .chip, .foot). */
+  --size-del-x: 16px;
+  --inset-del-x: -6px;
+  --size-mark: 8px;
+  --inset-mark-y: 5px;
+  --inset-mark-x: 6px;
+  --size-tip-min: 200px;
+  --space-tip-before: 4px;
+  --space-confirm-y: 0.4rem;
+  --space-confirm-x: 0.5rem;
+  --space-confirm-line: 0.15rem;
+  --space-confirm-buttons: 0.35rem;
+  --space-small-button-y: 0.15rem;
+  --space-small-button-x: 0.5rem;
+  --ring-selected: 0 0 0 2px var(--color-accent-glow);
+  --opacity-trace: 0.85;
+  --dash-trace: 2 3;
+  --z-traces: 3;
+  --z-tip: 20;
+  --z-type-form: 7;
+  --form-w: 480px;
+  --font-size-form: round(calc(0.8rem * var(--text-scale)), 1px);
+  --font-size-form-small: round(calc(0.72rem * var(--text-scale)), 1px);
+  --space-form-y: 0.8rem;
+  --space-form-sec: 0.55rem;
+  --size-form-kind: 190px;
+  --size-form-name: 8rem;
+  --size-form-label: 7.6rem;
+  --size-form-rows-max: 300px;
+  --space-form-indent: 0.9rem;
+  --line-form-more: 2px;
+  --size-chip-new: 8rem;
+
+  /* The manual workflow's layout editing and moves (ui-04: .slot, .colh, .rowh, .ghost,
+     .spanh, .band; ui-29: .held, .land, .mv, .movebar). */
+  --size-grip-w: 8px;
+  --size-grip-h: 18px;
+  --radius-handle: 3px;
+  --letter-spacing-caps: 0.04em;
+  --space-handle: 3px;
+  --size-colh: 18px;
+  --size-ghost: 96px;
+  --size-spanh-w: 32px;
+  --size-spanh-h: 10px;
+  --shadow-held: 0 0 0 1px var(--color-accent), 0 8px 18px rgba(0, 0, 0, 0.7);
+  --inset-held-label: 6px;
+  --color-on-accent: #001318;
+  --size-tap: 24px;
+  --size-slot-min: 44px;
+  --size-movebar: 420px;
+
+  /* The incomplete list and the text panel (mockups/ui-02-incomplete.html .mark, .tip,
+     .incomplete, .scrim, .modal; the panel has no drawing and takes the modal's). */
+  --size-mark-list: 14px;
+  --color-scrim: rgba(0, 0, 0, 0.65);
+  --shadow-modal: 0 24px 80px rgba(0, 0, 0, 0.7), 0 0 0 4px var(--color-accent-glow);
+  --width-modal: 720px;
+  --width-modal-max: 92vw;
+  --height-modal-max: 85vh;
+  --space-modal-y: 1.25rem;
+  --space-modal-x: 1.5rem;
+  --font-size-modal-title: round(calc(1.05rem * var(--text-scale)), 1px);
+  --font-size-list-item: round(calc(0.8rem * var(--text-scale)), 1px);
+  --space-count-y: 0.3rem;
+  --space-count-x: 0.6rem;
+  --size-text-panel-h: 55vh;
+  --width-panel-warning: 14rem;
+
+  /* The phone layout (phone.css, phone.ts): the one line for the whole wizard (§ 7 item 19),
+     which phone.ts reads; the stylesheet's media query repeats it, since a query cannot read
+     a token. */
+  --breakpoint-phone: 1024px;
+  --size-hidden: 1px;
+  --size-phone-head: 3rem;
+  --size-phone-toggle: 2.75rem;
+  --size-phone-menu: 2.25rem;
+  --size-phone-generate: 3rem;
+  --size-phone-arrows: 4rem;
+  --size-phone-tile-min: 6rem;
+
+  /* The landing's cards, the sign-in card and the not-found page (mockups/ui-17-tour-owner-header.html
+     scene 9: .veil, .sheet, .cardq, .door, .lblq, .fine, .field, .hbox, .lbl1, .back, .qrow;
+     the failure line is mockups/ui-08-landing-tour.html .err). The mockup's colors are its own
+     palette's; each is the nearest of this theme's. */
+  --color-veil: rgba(12, 12, 20, 0.8);
+  --width-sheet: 540px;
+  --space-sheet-top: 12vh;
+  --space-sheet: 1.2rem;
+  --space-sheet-gap: 0.6rem;
+  --space-sheet-heading-after: 0.3rem;
+  --shadow-sheet: 0 20px 60px rgba(0, 0, 0, 0.6);
+  --font-size-sheet-heading: round(calc(1.15rem * var(--text-scale)), 1px);
+  --font-size-sheet-label: round(calc(0.68rem * var(--text-scale)), 1px);
+  --letter-spacing-sheet-label: 0.08em;
+  --font-size-fine: round(calc(0.72rem * var(--text-scale)), 1px);
+  --font-size-fine-large: round(calc(0.85rem * var(--text-scale)), 1px);
+  --font-size-door: round(calc(0.98rem * var(--text-scale)), 1px);
+  --font-size-door-hint: round(calc(0.78rem * var(--text-scale)), 1px);
+  --font-size-sheet-box: round(calc(0.95rem * var(--text-scale)), 1px);
+  --font-size-sheet-back: round(calc(1rem * var(--text-scale)), 1px);
+  --font-size-sheet-failure: round(calc(0.74rem * var(--text-scale)), 1px);
+  --space-door-y: 0.7rem;
+  --space-door-x: 0.9rem;
+  --space-door-hint-before: 0.25rem;
+  --space-door-gap: 0.5rem;
+  --space-box-y: 0.4rem;
+  --space-box-x: 0.6rem;
+  --space-box-label-after: 0.2rem;
+  --size-sheet-text-min: 96px;
+  --size-spinner: 0.8em;
+  --motion-spin: 800ms;
+  --z-sheet: 20;
+
+  /* The dashboard's shelf, its tiles and the delete confirm (mockups/ui-13-dashboard-modes.html
+     form A: .shelf, .sh, .tiles, .tl, .tl.new, .nm, .mt, .ac, .lk, .x, .tl.cf.del, .typed;
+     the thumbnail's place is form B's .gt .th). The mockup's colors are its own
+     palette's; each is the nearest of this theme's. Its sizes are scaled with the text. */
+  --space-shelf-y: 12px;
+  --space-shelf-x: 20px;
+  --space-shelf-after: 14px;
+  --space-shelf-head-gap: 10px;
+  --space-shelf-head-after: 8px;
+  --space-tiles-gap: 10px;
+  --width-tile: calc(196px * var(--text-scale));
+  --size-tile-min-h: calc(100px * var(--text-scale));
+  --width-tile-confirm: calc(360px * var(--text-scale));
+  --space-tile-y: 8px;
+  --space-tile-x: 10px;
+  --space-tile-actions-gap: 10px;
+  --space-tile-meta-gap: 2px;
+  --line-height-tile-meta: 1.35;
+  --line-height-tile-confirm: 1.4;
+  --font-size-shelf-line: round(calc(0.72rem * var(--text-scale)), 1px);
+  --font-size-shelf-heading: round(calc(0.8rem * var(--text-scale)), 1px);
+  --font-size-tile-name: round(calc(0.8rem * var(--text-scale)), 1px);
+  --font-size-tile-meta: round(calc(0.68rem * var(--text-scale)), 1px);
+  --font-size-tile-typed: round(calc(0.7rem * var(--text-scale)), 1px);
+  --space-typed-y: 3px;
+  --space-typed-x: 7px;
+  --size-thumb-h: calc(56px * var(--text-scale));
+  --space-thumb: 4px;
+  --space-thumb-gap: 3px;
+  --font-size-thumb: round(calc(6px * var(--text-scale)), 1px);
+  --space-thumb-box-y: 1px;
+  --space-thumb-box-x: 3px;
+
+  /* The header's saving and account parts (stage 3 task N5): the saved mark and its popover
+     (mockups/ui-11-notices.html .mark, .pop), the way back (mockups/ui-04-layout-d.html .back,
+     .sep). */
+  --space-save-mark-y: 0.1rem;
+  --space-save-mark-x: 0.4rem;
+  --width-save-pop: 300px;
+  --space-save-pop-y: 0.6rem;
+  --space-save-pop-x: 0.75rem;
+  --space-save-pop-reason: 0.3rem 0 0.5rem;
+  --space-back-y: 0.2rem;
+  --space-back-end: 0.5rem;
+  --space-back-start: 0.3rem;
+  --font-size-back-arrow: round(calc(1rem * var(--text-scale)), 1px);
+  --font-size-header-sep: round(calc(1.1rem * var(--text-scale)), 1px);
+  --space-menu-note-after: 0.3rem;
+  --z-save-pop: 21;
+  --width-phone-handle: 9rem;
+
+  /* The generate dialog and the built card's address row (mockups/ui-27-generate-dialog.html
+     .gd, .f, .ex, .tk, .why, .wh, .row2, .steps, .sub, .note, .ic, .res; ui-22 scene 4's .gd;
+     the breaking-records warning, mockups/ui-02-incomplete.html .gen .warn; the address row
+     at the card's width, mockups/ui-28-finished-card.html .res, .dlg.built). */
+  --width-generate: 620px;
+  --width-card-built: 420px;
+  --space-generate-top: 18px;
+  --space-generate-x: 22px;
+  --space-generate-bottom: 16px;
+  --shadow-generate: 0 24px 80px rgba(0, 0, 0, 0.7);
+  --font-size-generate-title: round(calc(1rem * var(--text-scale)), 1px);
+  --font-size-generate: round(calc(0.76rem * var(--text-scale)), 1px);
+  --font-size-generate-step: round(calc(0.78rem * var(--text-scale)), 1px);
+  --font-size-generate-sub: round(calc(0.74rem * var(--text-scale)), 1px);
+  --font-size-generate-meta: round(calc(0.68rem * var(--text-scale)), 1px);
+  --font-size-generate-code: round(calc(0.66rem * var(--text-scale)), 1px);
+  --font-size-generate-result: round(calc(0.82rem * var(--text-scale)), 1px);
+  --font-size-generate-warn-head: round(calc(0.65rem * var(--text-scale)), 1px);
+  --font-size-generate-mark: 0.6rem;
+  --font-size-generate-mark-sub: 0.5rem;
+  --font-size-generate-mark-stop: 0.42rem;
+  --size-generate-label: 90px;
+  --size-generate-box: 13px;
+  --size-generate-mark: 14px;
+  --size-generate-mark-sub: 11px;
+  --size-generate-mark-col: 18px;
+  --line-generate-mark: 1.5px;
+  --line-height-generate-small: 1.4;
+  --space-generate-title-after: 12px;
+  --space-generate-lead: -6px 0 10px;
+  --space-generate-field-gap: 10px;
+  --space-generate-field-after: 8px;
+  --space-generate-label-top: 4px;
+  --space-generate-input: 4px 8px;
+  --space-generate-extras: 12px 0 10px;
+  --space-generate-extras-y: 10px;
+  --space-generate-tick-gap: 8px;
+  --space-generate-tick-y: 4px;
+  --space-generate-meta-before: 4px;
+  --space-generate-what-head-after: 4px;
+  --space-generate-list-indent: 18px;
+  --space-generate-item-y: 1px;
+  --space-generate-row-before: 14px;
+  --space-generate-row-gap: 8px;
+  --space-generate-step-y: 8px;
+  --space-generate-step-gap: 2px 10px;
+  --space-generate-mark-top: 3px;
+  --space-generate-sub-gap: 8px;
+  --space-generate-sub-y: 2px;
+  --space-generate-note-before: 2px;
+  --space-generate-result-before: 12px;
+  --space-generate-result-gap: 2px 12px;
+  --space-generate-result: 9px 12px;
+  --space-generate-why: 2px 8px;
+  --space-generate-warn-before: 0.7rem;
+  --space-generate-warn: 0.55rem 0.7rem;
+  --space-generate-warn-list: 1.1rem;
+  --space-generate-warn-list-before: 0.25rem;
+  --motion-generate-spin: 0.9s;
+}

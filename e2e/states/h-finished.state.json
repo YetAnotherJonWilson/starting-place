@@ -1,0 +1,132 @@
+{
+  "doc": {
+    "appspec": "0",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "Add items to my grocery list"
+      },
+      {
+        "id": "a2",
+        "text": "See what is on my list"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "add an item to my list",
+        "dataTypeIds": [
+          "dt-item"
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "read",
+        "answerIds": [
+          "a2"
+        ],
+        "description": "what is on my list",
+        "dataTypeIds": [
+          "dt-item"
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "c-add",
+        "name": "Add-item form",
+        "bindings": {
+          "requirementIds": [
+            "r1"
+          ],
+          "dataTypeIds": [
+            "dt-item"
+          ]
+        },
+        "componentType": "form",
+        "origin": "first-party"
+      },
+      {
+        "id": "c-list",
+        "name": "Item list",
+        "bindings": {
+          "requirementIds": [
+            "r2"
+          ],
+          "dataTypeIds": [
+            "dt-item"
+          ]
+        },
+        "componentType": "list",
+        "origin": "first-party"
+      }
+    ],
+    "views": [
+      {
+        "id": "v1",
+        "name": "My list",
+        "componentIds": [
+          "c-add",
+          "c-list"
+        ]
+      }
+    ],
+    "archetype": "do-led",
+    "app": {
+      "name": "Grocery list"
+    },
+    "dataTypes": [
+      {
+        "id": "dt-item",
+        "name": "Grocery item",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "name",
+            "type": "text",
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  "session": {
+    "pendingClassifications": [],
+    "answerZero": [],
+    "asked": [
+      "T0:",
+      "T1:",
+      "T2:",
+      "T3:a1",
+      "T3.5:a1",
+      "T4:r1",
+      "T6:r1",
+      "T7:r1",
+      "T8:r1",
+      "T9:dt-item",
+      "T17:dt-item",
+      "T3:a2",
+      "T3.5:a2",
+      "T5:r2",
+      "T6:r2",
+      "T15:r1",
+      "T12:c-add",
+      "T15:r2",
+      "T12:c-list",
+      "T11:c-list",
+      "T20:c-add",
+      "T20:v1.order:c-add,c-list"
+    ],
+    "generationRequested": false,
+    "navViewSet": []
+  },
+  "worklist": {
+    "items": [],
+    "seqCounter": 28
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/did/v1",
+    "https://w3id.org/security/multikey/v1",
+    "https://w3id.org/security/suites/secp256k1-2019/v1"
+  ],
+  "id": "did:plc:rm4mmytequowusm6smpw53ez",
+  "alsoKnownAs": [
+    "at://dansshadow.bsky.social"
+  ],
+  "verificationMethod": [
+    {
+      "id": "did:plc:rm4mmytequowusm6smpw53ez#atproto",
+      "type": "Multikey",
+      "controller": "did:plc:rm4mmytequowusm6smpw53ez",
+      "publicKeyMultibase": "zQ3shNkVXbjE192x1eFeTB7DQbtPb9rKyPNEYxZSb5JwNkP26"
+    }
+  ],
+  "service": [
+    {
+      "id": "#atproto_pds",
+      "type": "AtprotoPersonalDataServer",
+      "serviceEndpoint": "https://agaric.us-west.host.bsky.network"
+    }
+  ]
+}

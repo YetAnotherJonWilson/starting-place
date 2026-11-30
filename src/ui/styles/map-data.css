@@ -1,0 +1,117 @@
+/*
+ * The Data part of the map (§ 1 item 4): boxes named for whose data they hold, each data
+ * type a card with its line, its field names and its warning line. Sizes, spacing and
+ * colors from mockups/ui-04-layout-d.html (.lane.containers, .box, .bh, .bb, .card, .t,
+ * .fields, .fields .w), each value a theme token.
+ */
+@layer components {
+  .map-data {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    inline-size: var(--width-container);
+    max-inline-size: 100%;
+    margin: var(--space-3);
+    border: var(--line-thin) solid transparent;
+    border-radius: var(--radius-lg);
+  }
+
+  .map-box {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .map-box-head {
+    padding: var(--space-box-head-y) var(--space-text-card-x);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: var(--color-surface-2);
+    border-block-end: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .workspace[data-card] .map-data.is-active .map-box-head {
+    color: var(--color-accent);
+    border-block-end-color: var(--color-accent);
+  }
+
+  .map-types {
+    padding: var(--space-2);
+    min-block-size: var(--space-4);
+  }
+
+  /* A type's card holds all its lines: its name, its line, its fields, its reads and its
+     warnings sit inside one border, so they read as the type's and an arrow meets the card
+     at its middle. */
+  .map-type {
+    margin-block-end: var(--space-text-card-after);
+    padding: var(--space-text-card-y) var(--space-text-card-x);
+    font-size: var(--font-size-sm);
+    overflow-wrap: anywhere;
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .map-type-name,
+  .map-type-line {
+    display: block;
+  }
+
+  .map-type-line {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+  }
+
+  .map-type-fields,
+  .map-type-reads,
+  .map-type-warn {
+    display: block;
+    padding-block-start: var(--space-1);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-fields);
+    color: var(--color-text-3);
+  }
+
+  /* The fields start under a thin rule, apart from the type's own two lines. */
+  .map-type-line + .map-type-fields:not([hidden]),
+  .map-type-line + .map-type-fields[hidden] + .map-type-reads:not([hidden]),
+  .map-type-line + .map-type-fields[hidden] + .map-type-reads[hidden] + .map-type-warn {
+    margin-block-start: var(--space-1);
+    border-block-start: var(--line-thin) solid var(--color-border);
+  }
+
+  .map-type-reads {
+    white-space: pre-line;
+  }
+
+  .map-type-warn {
+    padding-block-start: 0;
+    white-space: pre-line;
+    color: var(--color-warn);
+  }
+
+  .map-type-fields[hidden],
+  .map-type-reads[hidden],
+  .map-type-warn[hidden] {
+    display: none;
+  }
+
+  /* A type that joins the map slides in (§ 1 item 14), as a text card does. */
+  .map-type.is-new {
+    animation: text-card-slide-in var(--motion-slide) ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-type.is-new {
+      animation-name: text-card-fade-in;
+    }
+  }
+}

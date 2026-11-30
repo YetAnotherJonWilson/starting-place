@@ -1,0 +1,142 @@
+{
+  "//": "COMPLETE self-contained true-document. First run 2026-06-26 BLOCKED on one Red at T17 (DQ-40, the #6/#8/#9 first-run posture); DQ-40 ratified + propagated 2026-06-26 (decisions.md); this COMPLETION run authored the one missing edge over the new schema slot. #16 is #14's generated-origin base + EXACTLY ONE new factor: the generation reads the user's OWN PDS data as its corpus (dt-card is generated FROM dt-note) rather than a runtime topic string. The cards are MATERIALIZED into the user's own editable collection — edit a generated card and it sticks, delete a source note and existing cards are unchanged — so this is origin:generated (write-side, owned, editable), NOT served:computed (read-side derivation, recomputed each view). THE ONE GENUINELY NEW CONSTRUCT: dt-card.origin.derivesFrom = ['dt-note'] (DQ-40) — the WRITE-SIDE ANALOG of methods[].derivesFrom (DQ-28, #9): a STATIC, type-level corpus declaration, NOT a per-call input, with NO parameterizes edge (the engine reads the corpus server-side; access is implementation). It is a STRUCTURAL EDGE between two declared nodes — delete dt-note and the generation breaks — which is why it is in the spec while the runtime PROMPT is NOT (and #16 has NO runtime prompt at all: the notes ARE the input). THREE honesty lines held: (1) generation-reads-data is STILL a materialized/owned/editable generated origin — the corpus lives on dt-card.origin.derivesFrom, NOT on a served:computed method; methods[] is empty; (2) the owned dt-note corpus is a graph NODE, categorically distinct from #14's runtime prompt (a node earns a spec slot where a runtime string did not); (3) the dependency is TYPE-LEVEL (dt-card <- dt-note) — there is NO per-record back-link from a card to the note it came from (per-record provenance = OQ7-deferred). source.ref is ABSENT ⇒ a first-party built-in generator (DQ-26's runnable default). Deliberately single-writer, TWO owned types (dt-note is incidental corpus machinery, the #1/#8 manual-owned base, not a new factor — it exists solely to BE the corpus), view:single, no nav, no method — so the corpus dependency is the ONLY thing under test. Opens + ticks the new origin-corpus / write-side derivesFrom coverage axis (A8-adjacent); begins to close the derivesFrom-on-origin OQ7 sliver the README flagged for #14.",
+  "appspec": "0",
+  "app": {
+    "name": "Notes-to-Flashcards",
+    "description": "A notes-to-flashcards study app. You keep a collection of your own study notes — short passages you write or paste in (a lecture takeaway, a definition, a paragraph from something you read). Then, instead of typing a topic, you hit 'generate flashcards from my notes': an engine reads your owned Note records and materializes a batch of Flashcard records into your repo, where they live as ordinary owned records — you can edit a card's wording, delete the weak ones, and add your own by hand, all in one collection. Then you study the deck, front to reveal back. Tweak a generated card and the edit sticks; the card persists independent of ever re-running the engine, and deleting a source note does not retroactively change cards already generated."
+  },
+  "archetype": "do-led",
+  "//archetype": "T1: the primary value is keeping notes and owning/editing/studying a generated study deck — the #14 / #8 do-led shape. Generation is one ingestion path into an owned collection; studying is the secondary read. arch:do-led.",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "An app where I save study notes, then generate flashcards from those notes, edit them and add my own, then study them."
+    }
+  ],
+  "//answers": "T2: one verbatim intent sentence re-supplied from the co-spec (the agreed intent). T0 framing pass: PDS data is the SPINE — keep / own / edit / study a Note + Flashcard collection; the generation is merely ONE ingestion path into the deck (a good fit, not a side-organ — origin does not change which side you are on). No mutation from T0.",
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the corpus-authoring half) -> card:answer-fanout. T3: substrate=data (it creates/edits/deletes Note records in the PDS), actor=user -> do-data. The user authors the study notes by hand; backed by the MANUAL owned type dt-note (no origin mark — the unmarked default, the #1/#8 base). These notes ARE the corpus the generation reads.",
+      "description": "save, edit, and delete my study notes",
+      "dataTypeIds": ["dt-note"]
+    },
+    {
+      "id": "r2",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the generation half). T3: substrate=data (it creates Flashcard records in the PDS), actor=user (the user triggers the batch) -> do-data. The generation affordance is a user-initiated write that MATERIALIZES engine-produced cards into the owned dt-card collection, READING THE OWNED dt-note CORPUS. Backed by the origin:generated type (dt-card), NOT by a method — the engine is invoked via dt-card.origin.source and reads dt-card.origin.derivesFrom (honesty line 1). This is the requirement whose data-modeling sub-flow reached the DQ-40 Red on the first run (no slot for the corpus); now resolved by origin.derivesFrom.",
+      "description": "generate flashcards from my notes",
+      "dataTypeIds": ["dt-card"]
+    },
+    {
+      "id": "r3",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the owned-editable half). T3: data=yes, actor=user -> do-data. Edit / delete / hand-add cards — the MATERIALIZATION proof: a generated card is editable (the edit sticks), and a hand-added card carries no origin mark (mixed origin needs no per-record mark, DQ-30). CRUD over the owned dt-card collection.",
+      "description": "edit, delete, and hand-add cards",
+      "dataTypeIds": ["dt-card"]
+    },
+    {
+      "id": "r4",
+      "type": "read",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (the study half). T3: data=yes, actor=app (display) -> read. Show the deck, front to back. A direct read of the owned dt-card collection — no method.",
+      "description": "study / review the deck",
+      "dataTypeIds": ["dt-card"]
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-note",
+      "name": "Note",
+      "cardinality": "collection",
+      "//cardinality": "T7 'a thing you keep several of?' yes -> collection (many study notes).",
+      "source": "new",
+      "//origin": "T17 NOT fired — manual is the unmarked default (no origin sub-object). The user AUTHORS these notes by hand (the #1/#8 manual-owned base). dt-note is incidental corpus machinery, NOT a new factor — it exists solely to BE the corpus that dt-card.origin.derivesFrom points at.",
+      "fields": [
+        { "name": "text", "type": "text", "required": true,
+          "//text": "The note's content — a short passage the user writes or pastes in (a lecture takeaway, a definition, a paragraph). T9: text. This is the substance the generation reads." },
+        { "name": "tag", "type": "text", "required": false,
+          "//tag": "An optional label to organize notes (a subject / topic name). T9: text. Optional." }
+      ]
+    },
+    {
+      "id": "dt-card",
+      "name": "Flashcard",
+      "cardinality": "collection",
+      "//cardinality": "T7 'a thing you keep several of?' yes -> collection (a deck of many cards).",
+      "source": "new",
+      "origin": {
+        "kind": "generated",
+        "source": { "name": "AI flashcard generator" },
+        "derivesFrom": ["dt-note"]
+      },
+      "//origin": "T17 (A8 data-origin axis = generated, the VALUE first ticked by #14) + DQ-40 corpus follow-up (the genuinely NEW construct #16 forces). kind:generated -> dt-card's records are GENERATED BY AN ENGINE into this owned, editable collection (the engine IS the source; source.name re-supplied from the co-spec; source.ref ABSENT ⇒ a first-party built-in generator, DQ-26's runnable default). derivesFrom:['dt-note'] (DQ-40, 2026-06-26) -> the CORPUS the generation reads: the WRITE-SIDE ANALOG of methods[].derivesFrom (DQ-28, #9). A STATIC, TYPE-LEVEL corpus declaration — owned dataType ids the ingestion reads — distinct from a per-call input (there is none) and with NO parameterizes edge (the engine reads the corpus server-side; access is implementation, meta-pattern). It is a STRUCTURAL EDGE between two declared nodes: delete dt-note and the generation breaks — which is WHY it is in the spec, while the runtime PROMPT is not (and #16 has NO runtime prompt at all — the notes ARE the input, so the only generation input is owned data; if it were not in the spec it would be nowhere). Lives ON origin, beside source (the corpus is intrinsic to THAT non-manual origin — DQ-31 placement discipline); authored general to all non-manual kinds, #16 exercises generated. HONESTY LINES: (1) generation-reads-data is STILL a materialized/owned/editable generated origin — the corpus is on dt-card.origin.derivesFrom, NOT a served:computed method; methods[] is empty; the materialization test holds (edit a generated card and it sticks; delete a source note and existing cards are unchanged — generated-once-into-owned, not recomputed-on-read). (2) the owned dt-note corpus is a graph NODE, categorically distinct from #14's runtime prompt (a node earns a slot where a runtime string did not). (3) the dependency is TYPE-LEVEL (dt-card <- dt-note) — there is NO per-record back-link from a card to its source note (per-record provenance = OQ7-deferred). Refresh / re-sync / dedup-on-edit are likewise OQ7-deferred — a one-time generate is modeled.",
+      "fields": [
+        { "name": "front", "type": "text", "required": true,
+          "//front": "The card's prompt side. T9: text." },
+        { "name": "back", "type": "text", "required": true,
+          "//back": "The card's answer side. T9: text." }
+      ]
+    }
+  ],
+  "//methods": "EMPTY — by design (honesty line 1). The generation engine is dt-card's ORIGIN (a write-side, materialized-into-owned source on dataTypes[].origin), and the corpus it reads is dt-card.origin.derivesFrom (the write-side analog of methods[].derivesFrom) — NOT a server-side served:computed method (a read-side derivation that recomputes each view). Modeling the notes->cards generation as a served:computed method would re-frame #16 as a derivation and lose the owned/editable disposition — held the line: the corpus belongs on the ORIGIN, not on a method. The generate logic itself is implementation (meta-pattern).",
+  "components": [
+    {
+      "id": "c-note-form",
+      "name": "note form — write, edit, or delete a study note",
+      "//bindings": "T15 one-per-requirement: r1 -> its own component. T12: componentType 'form' over dt-note (derived from text/tag). Manual add/edit/delete of a note — corpus authoring. A c-note-list read is an optional fold (incidental read, already covered) — not built, not required by the corpus-dependency forcing question.",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r1"],
+        "dataTypeIds": ["dt-note"]
+      }
+    },
+    {
+      "id": "c-generate",
+      "name": "generate flashcards from my notes",
+      "openDescription": "read the notes and generate a batch into the deck",
+      "//bindings": "T15 one-per-requirement: r1...r4 each their own component (no do-ui input folding here). T12: realized componentType:'open', accepted as TERMINAL (the #14 c-generate / #3 c-timer pattern — DQ-15/16/17, 2026-06-01). The closed componentType set has no 'generate trigger': a form would author a single card field-by-field, but this affordance reads the owned note corpus and produces a BATCH via the engine — not a per-field derivation. THE WRINKLE vs. #14: its input is the owned dt-note corpus (NOT a runtime topic) — there is NO topic field at all (the notes ARE the input). So 'open', recorded in openDescription (finding 11). It binds dt-card (the collection it writes into); it carries NO engine logic — it invokes dt-card.origin (the first-party generator) over the declared corpus dt-card.origin.derivesFrom=['dt-note']. Open realizations do NOT set origin.",
+      "componentType": "open",
+      "acceptedAsTerminal": true,
+      "bindings": {
+        "requirementIds": ["r2"],
+        "dataTypeIds": ["dt-card"]
+      }
+    },
+    {
+      "id": "c-card-form",
+      "name": "card form — add a card by hand, or edit / delete a generated card",
+      "//bindings": "T15 r3 -> its own component. T12: componentType 'form' over dt-card (derived from front/back). The MATERIALIZATION PROOF — editing a generated card here makes the edit stick; hand-adding a card here writes an owned record with no origin mark (mixed origin, no per-record mark — DQ-30).",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"],
+        "dataTypeIds": ["dt-card"]
+      }
+    },
+    {
+      "id": "c-card-list",
+      "name": "deck — study the cards front to back",
+      "//bindings": "T15 r4 -> its own component. T12: componentType 'list' over dt-card — a direct read of the owned collection (generated + hand-added cards together). No method binding (direct read, not an appview/computed query).",
+      "componentType": "list",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r4"],
+        "dataTypeIds": ["dt-card"]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "v-study",
+      "name": "study — keep notes, generate, study, and manage cards",
+      "//componentIds": "view:single. One surface holds c-note-form (corpus authoring), c-generate (the generation affordance over the notes), c-card-list (the study/review deck), and c-card-form (manual add/edit of cards). The co-spec requires no view-to-view navigation (single-writer, view:single by construction), so T10 chrome nav is NOT triggered and there is no parameterizes edge — the corpus dependency is the only thing under test.",
+      "componentIds": ["c-note-form", "c-generate", "c-card-list", "c-card-form"]
+    }
+  ]
+}

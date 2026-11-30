@@ -1,0 +1,186 @@
+{
+  "//": "COMPLETE self-contained true-document. First run 2026-07-03 BLOCKED on one Red at T15, confirmed at T12 (DQ-49, the #16/#17 first-run posture — the OQ8 forcing example); DQ-49 ratified + propagated 2026-07-04 (decisions.md — six rulings: bindings.slots fill surface; thin-reference via the existing inlayComponentRef; definition-owned arity + the three-rung enforcement ladder; slotted children stay first-class in components[] and leave the view's componentIds; the composite binds only its OWN requirement; a supplied slot value is a CONTRACT FILL, distinct from DQ-46's freestanding content); this COMPLETION run authored the one blocked unit over the new vocabulary. #20 is the #1/#2 owned-checklist machinery + EXACTLY ONE new factor: a community-defined TABS COMPOSITE that combines existing components and supplied values through a DECLARED SLOT CONTRACT — components and plain values as INPUTS to another component, the new edge kind. THE ONE GENUINELY NEW CONSTRUCT: c-tabs — inlayComponentRef to a community tabs definition (thin reference; the contract drove the T12 slot-filling dialog and is never inlined) + bindings.slots recording the builder's fills: two component-shaped panel slots each carrying an ORDERED LIST of component ids (each tab's natural content is TWO components — its checklist + its add-form; the arity the definition allows), and two value-shaped label slots carrying supplied plain text ('Chores'/'Groceries'). BOOKKEEPING (DQ-49 ruling 4): the four slotted children LEFT v-hub's componentIds (the composite represents them there; a view's componentIds is the page's TOP LEVEL only) while staying first-class in components[] with all their own requirement + data bindings — every trace line survives; sitting in a slot counts as PLACED at T19's gate. LINKAGE (ruling 5): c-tabs binds ONLY r7 (the tab-switching do-ui — its own integrated behavior); the children keep theirs. ALSO EXERCISES the DQ-47 generation-gate mark's first honest claim: r6 ('chores and groceries stay separate lists') is realization:'implicit' — a STRUCTURAL PROPERTY of the data model (two distinct collections, each component binding exactly one), not producible data; nothing needs writing and no component could bind it (contrast #1's r2, which DQ-47 fixed by BINDING). ALL FOUR honesty lines held: (1) composite != layout — the tabs unit earns in-spec status by integrated behavior (exactly-one-panel-visible switching driven by labeled selection), not semantics-free grouping; (2) tabs != #11's menu chrome — an in-page component inside ONE view (no viewIds, no navControlType, no second view), alongside c-heading which stays on screen regardless of the active tab; (3) slotted children stay first-class (nothing swallowed or inlined; thin reference, DQ-19/DQ-33); (4) the implicit mark is on r6 ONLY — r1-r5 bound, r7 bound by the composite. Opens + ticks the composite / slot-contract coverage axis (resolves OQ8) and ticks req:realization-implicit — clearing the matrix's last open debt.",
+  "appspec": "0",
+  "app": {
+    "name": "Home hub",
+    "description": "One home page for my chores and my grocery list, in a tabbed section."
+  },
+  "archetype": "do-led",
+  "//archetype": "T0/T1: owning and working the two lists is the value (add / check off / remove chores and groceries); the tabbed section is presentation over that owned data — PDS data is the spine, the #1/#2 do-led shape. Good fit; advisory only. arch:do-led.",
+  "answers": [
+    {
+      "id": "a1",
+      "text": "one home page where I manage my chores and my grocery list side by side — a tabbed section with one tab for each, a page title above it, and the two lists kept separate."
+    }
+  ],
+  "//answers": "T2: one verbatim intent sentence re-supplied from the agreed co-spec. The one new factor vs. #1/#2: the tabbed section is a SELECTED COMPOSITE (a community-published tabs definition, the Inlay register), used by selection and supply — the wizard selects and binds; authoring the composite stays with Inlay tools (the OQ8 boundary).",
+  "requirements": [
+    {
+      "id": "r1",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3.5 break-down of a1 (card:answer-fanout). T3: substrate=data (Chore records in the PDS), actor=user -> do-data.",
+      "description": "add, check off, and remove chores",
+      "dataTypeIds": ["dt-chore"]
+    },
+    {
+      "id": "r2",
+      "type": "read",
+      "answerIds": ["a1"],
+      "//desc": "T3: data=yes, actor=app (display) -> read. A direct read of the owned dt-chore collection.",
+      "description": "see my chores list",
+      "dataTypeIds": ["dt-chore"]
+    },
+    {
+      "id": "r3",
+      "type": "do-data",
+      "answerIds": ["a1"],
+      "//desc": "T3: data=yes, actor=user -> do-data. The grocery twin of r1.",
+      "description": "add, check off, and remove groceries",
+      "dataTypeIds": ["dt-grocery"]
+    },
+    {
+      "id": "r4",
+      "type": "read",
+      "answerIds": ["a1"],
+      "//desc": "T3: data=yes, actor=app -> read. The grocery twin of r2.",
+      "description": "see my groceries list",
+      "dataTypeIds": ["dt-grocery"]
+    },
+    {
+      "id": "r5",
+      "type": "show",
+      "answerIds": ["a1"],
+      "//desc": "T3: non-data substrate, app actor -> show. The page title above the tabbed section — its own small show content component (DQ-46; no decorative content on any data component).",
+      "description": "a page title above the tabbed section"
+    },
+    {
+      "id": "r6",
+      "type": "read",
+      "answerIds": ["a1"],
+      "realization": "implicit",
+      "//desc": "T3: data substrate (it is about the stored collections), app actor (keeping them separate is nothing the user performs) -> read; T6 answered 'skip for now' (no single type to attach). T19 GATE: realization:'implicit' — the DQ-47 mark's FIRST HONEST CLAIM (the matrix's last open debt, cleared). The separation is a STRUCTURAL PROPERTY of the data model — two distinct collections (dt-chore / dt-grocery), each component binding exactly one — not producible data; nothing needs writing and no component could bind it. CONTRAST #1's r2 (fixed by BINDING, not this mark): there, named List records had to exist, so something had to write them. The mark is on r6 ONLY (honesty line 4).",
+      "description": "chores and groceries stay separate lists"
+    },
+    {
+      "id": "r7",
+      "type": "do-ui",
+      "answerIds": ["a1"],
+      "//desc": "T3: non-data substrate (the active tab is UI state — exactly-one-panel-visible), actor=user -> do-ui. THE COMPOSITE'S OWN REQUIREMENT: switching is the tabs unit's integrated behavior (honesty line 1 — composite != layout), and per DQ-49 ruling 5 the composite binds it ALONE (c-tabs.bindings.requirementIds = [r7]); the slotted children keep their own requirements. NOT #11's menu chrome (honesty line 2): an in-page control inside one view, not navigation between views.",
+      "description": "switch between the two sections with labeled tabs"
+    }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-chore",
+      "name": "Chore",
+      "cardinality": "collection",
+      "//cardinality": "T7 'a thing you keep several of?' yes -> collection.",
+      "source": "new",
+      "fields": [
+        { "name": "name", "type": "text", "required": true,
+          "//name": "The chore's label. T9: text." },
+        { "name": "status", "type": "enum", "values": ["open", "done", "removed"], "required": true,
+          "//status": "T9 enum sub-flow: the chore lifecycle (the #1/#2 item shape); the co-spec's 'tombstone' notation is authored as the third 'removed' value (the #2 naming). NO tombstoneValue — T9-enum step 2 fires only on multi-writer-merge types; the checklist's remove affordance works over the plain value." }
+      ]
+    },
+    {
+      "id": "dt-grocery",
+      "name": "Grocery",
+      "cardinality": "collection",
+      "//cardinality": "T7 yes -> collection.",
+      "source": "new",
+      "fields": [
+        { "name": "name", "type": "text", "required": true,
+          "//name": "The grocery item's label. T9: text." },
+        { "name": "status", "type": "enum", "values": ["needed", "bought", "removed"], "required": true,
+          "//status": "T9 enum sub-flow: the grocery lifecycle. No tombstoneValue (single-writer)." }
+      ]
+    }
+  ],
+  "//methods": "EMPTY — by design (absent = empty, the 2026-07-03 emission convention). Both types are direct reads/writes of owned single-writer collections; no aggregation (served:'appview'), no derivation (served:'computed'), no external source. The composite's tab-switching is client-side UI state, not a method.",
+  "components": [
+    {
+      "id": "c-heading",
+      "name": "page title — the heading above the tabbed section",
+      "//bindings": "T15 r5 -> its own component. T12: contentNodes realization (DQ-46 — a label/heading is its OWN small show content component; no decorative content rides any data component). Stays at the view's top level, on screen regardless of the active tab (honesty line 2 — the composite is in-page, not the page).",
+      "contentNodes": [
+        { "type": "heading", "text": "Home hub" }
+      ],
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r5"]
+      }
+    },
+    {
+      "id": "c-chores",
+      "name": "chores checklist — see, check off, and remove chores",
+      "//bindings": "T15: the checklist binds its section's pair r1+r2 (card:req-fanin, the #2 c3 pattern). T12: componentType 'checklist' over dt-chore; componentConfig maps name->label, status->checkbox (done / open). A slotted child (c-tabs.bindings.slots.tab1Panel) — first-class here with all its own bindings (DQ-49 ruling 4), represented in v-hub by the composite.",
+      "componentType": "checklist",
+      "componentConfig": { "labelField": "name", "checkedField": "status", "checkedValue": "done", "uncheckedValue": "open" },
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r1", "r2"],
+        "dataTypeIds": ["dt-chore"]
+      }
+    },
+    {
+      "id": "c-add-chore",
+      "name": "add a chore",
+      "//bindings": "T15 r1 (the add half) -> the add-form, the #2 checklist+form split. T12: componentType 'form' over dt-chore. A slotted child (tab1Panel, second in the ordered list).",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r1"],
+        "dataTypeIds": ["dt-chore"]
+      }
+    },
+    {
+      "id": "c-groceries",
+      "name": "groceries checklist — see, check off, and remove groceries",
+      "//bindings": "T15: binds r3+r4 (card:req-fanin), the grocery twin of c-chores. T12: componentType 'checklist' over dt-grocery. A slotted child (tab2Panel).",
+      "componentType": "checklist",
+      "componentConfig": { "labelField": "name", "checkedField": "status", "checkedValue": "bought", "uncheckedValue": "needed" },
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3", "r4"],
+        "dataTypeIds": ["dt-grocery"]
+      }
+    },
+    {
+      "id": "c-add-grocery",
+      "name": "add a grocery item",
+      "//bindings": "T15 r3 (the add half) -> the add-form. T12: componentType 'form' over dt-grocery. A slotted child (tab2Panel, second in the ordered list).",
+      "componentType": "form",
+      "origin": "first-party",
+      "bindings": {
+        "requirementIds": ["r3"],
+        "dataTypeIds": ["dt-grocery"]
+      }
+    },
+    {
+      "id": "c-tabs",
+      "name": "tabbed section — two labeled tabs (Chores / Groceries), exactly one panel visible at a time",
+      "//bindings": "THE COMPOSITE (DQ-49, 2026-07-04 — resolves OQ8; the one formerly-blocked unit). T15: formed binding ONLY its own requirement r7 (ruling 5 — the tab-switching do-ui is the composite's integrated behavior; 'what does it contain?' is answered by slots, not requirementIds; every requirement keeps exactly one realizing component). T12: realized by inlayComponentRef to a community tabs definition (thin reference, DQ-19/DQ-33 CONFIRMED — the definition was consulted live at authoring, its slot contract drove the slot-filling dialog, and it is never inlined; derived origin:'inlay'). The contract declares two PANEL slots (component-shaped, each allowing an ordered list) + two LABEL slots (value-shaped). FILLS (bindings.slots): tab1Panel/tab2Panel are component-shaped — ordered lists of ids from components[] (each tab's natural content is TWO components, its checklist + its add-form; the same flat ordering views use, no new layout language, no do-nothing wrapper — DQ-46's extrusion held); tab1Label/tab2Label are value-shaped — supplied plain text, CONTRACT FILLS the definition demands, meaningless standing alone (genuinely distinct from DQ-46's freestanding content — c-heading's 'Home hub' stands on the page in its own right; 'Chores' does not; ruling 6). ENFORCEMENT: the panel slots declare no fill constraint (a tab panel takes anything — that is its purpose); the four fills are closed-componentType components, rung (a) of the ladder — checked directly in-document. Value fills are always rung (a). BOOKKEEPING (ruling 4): the four slotted children left v-hub's componentIds (the composite represents them; componentIds = the page's top level) and stay first-class in components[]; sitting in a slot counts as PLACED at T19's gate. dataTypeIds empty — the composite binds no data of its own (r7 is non-data UI state); the data bindings live on the slotted children, where they always did.",
+      "inlayComponentRef": "at://did:plc:templatehub/community.appspec.inlay/tabs",
+      "origin": "inlay",
+      "bindings": {
+        "requirementIds": ["r7"],
+        "slots": {
+          "tab1Label": { "value": "Chores" },
+          "tab1Panel": { "componentIds": ["c-chores", "c-add-chore"] },
+          "tab2Label": { "value": "Groceries" },
+          "tab2Panel": { "componentIds": ["c-groceries", "c-add-grocery"] }
+        }
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "v-hub",
+      "name": "home hub — the page title above the tabbed Chores / Groceries section",
+      "//componentIds": "T20 (view:single — the one-view default) with the DQ-49 top-level note applied: componentIds is the page's TOP LEVEL only — c-heading (always on screen) + c-tabs (the composite, representing its four slotted children). The four children LEFT this list at T12's slot-filling (ruling 4 — double-listing rejected: the generator could not tell whether to also render them standalone). No second view, no nav (T10 not fired), no parameterizes. T19 gate: every requirement bound (r1-r5, r7) or honestly implicit (r6); every component placed — two here, four in c-tabs' slots (slot placement counts).",
+      "componentIds": ["c-heading", "c-tabs"]
+    }
+  ]
+}

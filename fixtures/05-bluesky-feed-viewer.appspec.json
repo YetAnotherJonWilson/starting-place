@@ -1,0 +1,55 @@
+{
+  "//": "COMPLETE self-contained true-document. Re-authored 2026-06-07 (decisions.md 2026-06-07) to ONE integrated component: the handle input and the feed it drives are a single component (consumer-cardinality criterion — the picker has one consumer and no purpose of its own, so it is the parameter-entry affordance of the feed read). This supersedes the original 2026-06-04 two-component authoring (c-handle-picker + c-feed). dt-post.fields[] is the declared projection (DQ-19, only the fields the feed component binds); ATProto lexicons have no content version (verified at atproto.com/specs/lexicon) and the language version (1) is uninformative, so the binding is NSID-only and the NSID's compatible-only-evolution rule is the drift contract — the doc stays self-contained with no live NSID resolution downstream. The parameterizes edge (the two-component wiring) is therefore NOT exercised here — it awaits #6. See 05-bluesky-feed-viewer.md 'Completion run'.",
+  "appspec": "0",
+  "app": {
+    "name": "Bluesky Feed Viewer",
+    "description": "Shows posts from a chosen Bluesky handle/feed, read from the public Bluesky appview. Owns no data."
+  },
+  "archetype": "know-led",
+  "answers": [
+    { "id": "a1", "text": "The user picks a handle." },
+    { "id": "a2", "text": "The app reads that account's posts from the public Bluesky appview and displays them." }
+  ],
+  "requirements": [
+    { "id": "r1", "type": "do-ui", "answerIds": ["a1"], "description": "pick a handle/feed to view" },
+    { "id": "r2", "type": "read",  "answerIds": ["a2"], "description": "see the posts from the chosen account", "dataTypeIds": ["dt-post"], "readIds": ["read-posts"] }
+  ],
+  "dataTypes": [
+    {
+      "id": "dt-post",
+      "name": "post",
+      "cardinality": "collection",
+      "source": "existing-lexicon",
+      "lexicon": { "nsid": "app.bsky.feed.post" },
+      "//lexicon": "NSID-only (verified against atproto.com/specs/lexicon): a lexicon has NO per-schema content version — its only version is `lexicon: 1`, the Lexicon LANGUAGE version (fixed at 1, identical across all lexicons), which is uninformative and so not carried. The NSID IS the shape contract: evolution within an NSID must stay backwards-compatible (new fields optional; non-optional fields never removed; types never change; fields never renamed), and a breaking change requires a NEW NSID (V2/V3 convention). So the projected required fields text/createdAt cannot break under this NSID. A content CID (integrity) is the future additive pin once the lexicon-resolution RFC ships (#3074); ATProto has not yet finalized version pinning, so none is invented here.",
+      "//fields": "Declared projection (DQ-19): only the fields the feed component binds, snapshotted from the consulted lexicon as v0 closed-set types. Author identity is appview-ambient (not a post-record field); embed (a lexicon union) is not projected — projecting it would force a deferred field-type extension.",
+      "fields": [
+        { "name": "text", "type": "text", "required": true },
+        { "name": "createdAt", "type": "date", "required": true }
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "id": "read-posts",
+      "//": "Reads-refactor translation of topology:read-appview (2026-09-01, mechanical): the external-read fact was always per-READ — the timeline comes from the whole network, answered by someone else's API (the public Bluesky appview), nothing authored. The old shape never recorded WHICH service or method serves it, so answeredBy carries the bare external contract; the slots for the service DID and method name now exist but translation cannot invent their values (a surfaced gap, like #2's roster).",
+      "returns": { "dataTypeId": "dt-post", "list": true },
+      "from": "network",
+      "answeredBy": { "contract": "external" }
+    }
+  ],
+  "components": [
+    {
+      "id": "c-feed-viewer",
+      "name": "feed viewer",
+      "openDescription": "a handle/feed input atop the list of that account's posts",
+      "//realization": "One integrated component (consumer-cardinality criterion, 2026-06-07). The handle input's value parameterizes the post read internally — no parameterizes edge, since input and read are the same component. An input-atop-a-list is a compound the closed componentType set has no primitive for, so the realization is open-terminal (cost: c-feed's derived list render is given up for integration).",
+      "bindings": { "requirementIds": ["r1", "r2"], "dataTypeIds": ["dt-post"], "readIds": ["read-posts"] },
+      "componentType": "open",
+      "acceptedAsTerminal": true
+    }
+  ],
+  "views": [
+    { "id": "v-feed", "name": "feed viewer", "componentIds": ["c-feed-viewer"] }
+  ]
+}

@@ -1,0 +1,615 @@
+/*
+ * Changing and deleting items on the map (§ 1 items 14, 17 and 18): the selected item and the
+ * items lit with it, the thin trace lines, the ×, the inline confirm, the marks and their
+ * hover text, the inline forms, and the data type's form. Sizes, spacing and colors from
+ * mockups/ui-04-layout-d.html (.sel, .lit, .delh, .confirm, .mark, .tip, svg .trace) and
+ * mockups/ui-30-data-type-form.html (.dtf and what it holds), each value a theme token.
+ */
+@layer components {
+  /* Each item is a keyboard stop. */
+  .text-card,
+  .map-type,
+  .map-tile {
+    position: relative;
+  }
+
+  .text-card:focus-visible,
+  .map-type:focus-visible,
+  .map-tile:focus-visible {
+    outline: var(--line-thick) solid var(--color-accent);
+    outline-offset: var(--line-thin);
+  }
+
+  .workspace:not([data-card]) :is(.text-card, .map-type, .map-tile) {
+    cursor: pointer;
+  }
+
+  /* The hidden sentences items are described by: one box, a point wide, so its long lines
+     never widen the page. */
+  .item-said-store {
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--line-thin);
+    block-size: var(--line-thin);
+  }
+
+  /* The selected item, and the items traced from it (ui-04's .sel and .lit). */
+  .workspace:not([data-card]) .is-selected {
+    border-color: var(--color-accent);
+    box-shadow: var(--ring-selected);
+  }
+
+  .workspace:not([data-card]) .is-lit {
+    border-color: var(--color-accent-line);
+  }
+
+  /* The thin trace lines, over the workspace, under a card (ui-04's svg .trace). */
+  .map-traces {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: var(--z-traces);
+  }
+
+  .workspace:is([data-card], [data-form]) .map-traces {
+    display: none;
+  }
+
+  .map-trace {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: var(--trace-width);
+    opacity: var(--opacity-trace);
+  }
+
+  .map-trace.is-dotted {
+    stroke-dasharray: var(--dash-trace);
+  }
+
+  /* The × (ui-04's .delh): on hover or focus, always on a screen without hover; never while a card is open. */
+  .del-x {
+    position: absolute;
+    inset-block-start: var(--inset-del-x);
+    inset-inline-end: var(--inset-del-x);
+    z-index: 2;
+    inline-size: var(--size-del-x);
+    block-size: var(--size-del-x);
+    padding: 0;
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    color: var(--color-text-2);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: 50%;
+    cursor: pointer;
+    visibility: hidden;
+  }
+
+  .del-x:hover,
+  .del-x:focus-visible {
+    color: var(--color-warn);
+    border-color: var(--color-warn);
+  }
+
+  :is(.text-card, .map-type, .map-tile):is(:hover, :focus-within) > .del-x,
+  .viewbar:is(:hover, :focus-within) > .del-x.is-view {
+    visibility: visible;
+  }
+
+  @media (hover: none) {
+    .del-x {
+      visibility: visible;
+    }
+  }
+
+  .workspace:is([data-card], [data-form]) :is(.text-card, .map-type, .map-tile, .viewbar) > .del-x {
+    visibility: hidden;
+  }
+
+  .viewbar {
+    position: relative;
+  }
+
+  /* The view's × sits at the shown tab's corner, placed from its tab. */
+  .del-x.is-view {
+    inset-inline-end: auto;
+    transform: translate(-60%, -40%);
+  }
+
+  /* The inline confirm (ui-04's .confirm), in flow under the item. */
+  .del-confirm {
+    margin-block-start: var(--space-2);
+    padding: var(--space-confirm-y) var(--space-confirm-x);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-textarea);
+    color: var(--color-text);
+    background: var(--color-elevated);
+    border: var(--line-thin) solid var(--color-warn);
+    border-radius: var(--radius-sm);
+    cursor: default;
+  }
+
+  .del-confirm-line {
+    margin-block: var(--space-confirm-line) var(--space-confirm-buttons);
+    color: var(--color-text-3);
+  }
+
+  .del-confirm-buttons,
+  .item-actions,
+  .inline-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  :is(.del-confirm, .item-actions, .inline-form) .button {
+    padding: var(--space-small-button-y) var(--space-small-button-x);
+    font-size: var(--font-size-xs);
+  }
+
+  .button.warn {
+    color: var(--color-warn);
+    border-color: var(--color-warn);
+  }
+
+  /* A deletion's mark (ui-04's .mark and .inc) and its hover text (.tip), shown on hover and focus. */
+  .is-dangling {
+    border-color: var(--color-warn);
+  }
+
+  .mark-dot {
+    position: absolute;
+    inset-block-start: var(--inset-mark-y);
+    inset-inline-end: var(--inset-mark-x);
+    inline-size: var(--size-mark);
+    block-size: var(--size-mark);
+    background: var(--color-warn);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .mark-tip {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: calc(100% + var(--space-tip-before));
+    z-index: var(--z-tip);
+    display: none;
+    inline-size: 100%;
+    min-inline-size: min(var(--size-tip-min), 90vw);
+    padding: var(--space-text-card-y) var(--space-text-card-x);
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    line-height: var(--line-height-textarea);
+    text-align: start;
+    white-space: normal;
+    color: var(--color-text);
+    background: var(--color-elevated);
+    border: var(--line-thin) solid var(--color-warn);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .workspace:not([data-card]) :is(.text-card, .map-type, .map-tile):is(:hover, :focus) > .mark-tip {
+    display: block;
+  }
+
+  .mark-tip b {
+    display: block;
+    font-size: var(--font-size-2xs);
+    letter-spacing: var(--letter-spacing-header);
+    text-transform: uppercase;
+    color: var(--color-warn);
+  }
+
+  .mark-tip-sentence,
+  .mark-tip-fix {
+    display: block;
+  }
+
+  .mark-tip-fix {
+    margin-block-start: var(--space-step-after);
+    color: var(--color-text-3);
+  }
+
+  /* The selected item's buttons, and its inline form. */
+  .item-actions {
+    margin-block: var(--space-2) 0;
+  }
+
+  #views > .item-actions,
+  #views > .inline-form,
+  #views > .del-confirm {
+    margin: 0 var(--space-2) var(--space-2);
+  }
+
+  .is-editing > :is(.text-card-text, .text-card-line) {
+    display: none;
+  }
+
+  .inline-form {
+    display: grid;
+    gap: var(--space-1);
+    margin-block-start: var(--space-1);
+    cursor: default;
+  }
+
+  .inline-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+  }
+
+  .inline-box,
+  .inline-select {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--space-1) var(--space-2);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .inline-fail {
+    font-size: var(--font-size-xs);
+    color: var(--color-warn);
+  }
+
+  /* While the data type's form is open, everything but the type's card is dimmed (ui-30). */
+  .workspace[data-form] :is(.left-box, #components, #views, #generate, .map-arrows, .map-box:not(:has(.is-editing)), .map-type:not(.is-editing)) {
+    opacity: var(--opacity-muted);
+  }
+
+  .map-type.is-editing {
+    border-color: var(--color-accent);
+    box-shadow: var(--ring-selected);
+  }
+
+  /* The data type's form: the dialog card's frame, wider (ui-30's .dtf). */
+  .type-form {
+    position: absolute;
+    z-index: var(--z-type-form);
+    inline-size: var(--form-w);
+    max-inline-size: calc(100% - 2 * var(--space-2));
+    padding: var(--space-form-y) var(--space-4);
+    font-size: var(--font-size-form);
+    background: var(--color-elevated);
+    border: var(--line-thin) solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card), var(--ring-card);
+  }
+
+  .type-form[hidden] {
+    display: none;
+  }
+
+  .type-form:focus {
+    outline: none;
+  }
+
+  .type-form[data-side='right'] .card-arrow {
+    inset-inline-start: var(--arrow-inset);
+    transform: rotate(-45deg);
+  }
+
+  .type-form[data-side='none'] .card-arrow {
+    display: none;
+  }
+
+  .type-form-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-end: var(--space-2);
+  }
+
+  .type-form-cap {
+    flex: 1;
+    font-size: var(--font-size-xs);
+    letter-spacing: var(--letter-spacing-header);
+    text-transform: uppercase;
+    color: var(--color-text-3);
+  }
+
+  .type-form .del-x {
+    position: static;
+    flex: none;
+    visibility: visible;
+  }
+
+  .type-form-row > .del-x {
+    visibility: hidden;
+  }
+
+  .type-form-row:is(:hover, :focus-within) > .del-x {
+    visibility: visible;
+  }
+
+  @media (hover: none) {
+    .type-form-row > .del-x {
+      visibility: visible;
+    }
+  }
+
+  .type-form-sec {
+    padding-block: var(--space-form-sec);
+    border-block-start: var(--line-thin) solid var(--color-border);
+  }
+
+  .type-form-sec.is-first {
+    padding-block-start: 0;
+    border-block-start: none;
+  }
+
+  .type-form-lab {
+    margin-block-end: var(--space-1);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+  }
+
+  .type-form input[type='text'],
+  .type-form select {
+    min-inline-size: 0;
+    padding: var(--space-1) var(--space-2);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .type-form input.is-bad {
+    border-color: var(--color-warn);
+  }
+
+  .type-form-name {
+    inline-size: 100%;
+    font-weight: 600;
+  }
+
+  .type-form-err,
+  .type-form-fail {
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-form-small);
+    color: var(--color-warn);
+  }
+
+  .type-form-row > .type-form-fname {
+    flex: 1 1 var(--size-form-name);
+  }
+
+  .type-form-row > .type-form-kind {
+    flex: 0 1 var(--size-form-kind);
+  }
+
+  .type-form-row > :is(.type-form-err, .type-form-more) {
+    flex: 1 0 100%;
+  }
+
+  .type-form-row > .type-form-err {
+    margin: 0;
+  }
+
+  .type-form-err[hidden] {
+    display: none;
+  }
+
+  .type-form-pub,
+  .type-form-hint {
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-form-small);
+    color: var(--color-text-2);
+  }
+
+  .type-form-hint.is-under {
+    padding-inline-start: calc(var(--size-form-label) + var(--space-2));
+    color: var(--color-text-3);
+  }
+
+  .type-form-pub code {
+    font-family: var(--font-mono);
+    color: var(--color-text);
+  }
+
+  .type-form-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .type-form-k {
+    flex: none;
+    inline-size: var(--size-form-label);
+    color: var(--color-text-2);
+  }
+
+  .type-form-v {
+    flex: 1;
+    color: var(--color-text-2);
+  }
+
+  /* Two options side by side, one chosen (ui-30's .seg). */
+  .type-form-seg {
+    display: inline-flex;
+    overflow: hidden;
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .type-form-seg.is-unset {
+    border-color: var(--color-warn);
+  }
+
+  .type-form-seg button {
+    padding: var(--space-1) var(--space-2);
+    font: inherit;
+    font-size: var(--font-size-form-small);
+    color: var(--color-text-2);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .type-form-seg button + button {
+    border-inline-start: var(--line-thin) solid var(--color-border-2);
+  }
+
+  .type-form-seg button.is-on {
+    font-weight: 600;
+    color: var(--color-bg);
+    background: var(--color-accent);
+  }
+
+  .type-form-unset {
+    font-size: var(--font-size-form-small);
+    color: var(--color-warn);
+  }
+
+  .type-form-rows {
+    max-block-size: var(--size-form-rows-max);
+    overflow-y: auto;
+  }
+
+  .type-form-more .type-form-rows {
+    max-block-size: none;
+  }
+
+  /* A field's row: its name, kind, tick and ×, wrapping onto two lines on a narrow screen. */
+  .type-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    align-items: center;
+    padding-block: var(--space-1);
+  }
+
+  .type-form-row.is-fixed > * {
+    flex: 1 1 0;
+  }
+
+  .type-form-row.is-fixed {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-2);
+  }
+
+  .type-form-fixed {
+    list-style: none;
+    padding: 0;
+  }
+
+  .type-form-fn {
+    padding-inline-start: var(--space-2);
+    color: var(--color-text);
+  }
+
+  .type-form-fk,
+  .type-form-fr {
+    font-size: var(--font-size-form-small);
+    color: var(--color-text-3);
+  }
+
+  .type-form-req {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-form-small);
+    white-space: nowrap;
+    color: var(--color-text-2);
+  }
+
+  .type-form-req input {
+    accent-color: var(--color-accent);
+  }
+
+  /* A kind's second line (ui-30's .fmore). */
+  .type-form-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: var(--space-1);
+    padding: var(--space-1) 0 var(--space-1) var(--space-form-indent);
+    font-size: var(--font-size-form-small);
+    color: var(--color-text-2);
+    border-inline-start: var(--line-form-more) solid var(--color-border-2);
+  }
+
+  .type-form-more.is-details {
+    display: block;
+  }
+
+  .type-form-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-inline-start: var(--space-2);
+    color: var(--color-text);
+    border: var(--line-thin) solid var(--color-accent-line);
+    border-radius: var(--radius-pill);
+  }
+
+  .type-form-chip button {
+    padding: 0 var(--space-1);
+    font: inherit;
+    color: var(--color-text-3);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .type-form-chip button:hover {
+    color: var(--color-warn);
+  }
+
+  .type-form input.type-form-chip-new {
+    inline-size: var(--size-chip-new);
+    font-size: var(--font-size-form-small);
+  }
+
+  .type-form-none {
+    font-style: italic;
+    color: var(--color-text-3);
+  }
+
+  .type-form-add {
+    margin-block-start: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    font: inherit;
+    font-size: var(--font-size-form-small);
+    color: var(--color-text-2);
+    background: none;
+    border: var(--line-thin) dashed var(--color-border-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .type-form-add:hover {
+    color: var(--color-text);
+    border-color: var(--color-accent-line);
+  }
+
+  .type-form-foot {
+    display: flex;
+    gap: var(--space-2);
+    padding-block-start: var(--space-form-sec);
+    border-block-start: var(--line-thin) solid var(--color-border);
+  }
+
+  .type-form-foot.is-confirm {
+    display: block;
+  }
+
+  .type-form-foot .del-confirm {
+    margin: 0;
+  }
+
+  .type-form-gap {
+    flex: 1;
+  }
+}

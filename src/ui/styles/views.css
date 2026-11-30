@@ -1,0 +1,244 @@
+/*
+ * The map's Views lane (§ 1 item 4): tabs, the device toggle, and one view drawn as a
+ * picture of itself, each component a full-width row. Sizes and looks from
+ * mockups/ui-04-layout-d.html (.lane.views, .viewbar, .tab, .devtoggle, .viewport, .view,
+ * .vh, .rows, .row, .pic, .void). The preview widths follow the three screen sizes of
+ * notes/experiment-log.md entry 1, drawn in proportion: a desktop screen fills the lane, a
+ * tablet (768px) three quarters of it, a phone (390px) about two fifths.
+ */
+@layer layout {
+  .diagram {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-1);
+  }
+}
+
+@layer components {
+  .lane.views {
+    --view-share-desktop: 100%;
+    --view-share-tablet: 75%;
+    --view-share-mobile: 38%;
+    flex: 1;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    border: var(--line-thin) solid transparent;
+    border-radius: var(--radius-lg);
+    padding: var(--space-1);
+  }
+
+  /* Between the phone line and a wide screen, the Views lane beside the data and the
+     components is too narrow for its tabs and device toggle, so it takes its own row below
+     them (§ 7 item 19's rail is not built). */
+  @media (1024px <= width < 1280px) {
+    .lane.views {
+      flex-basis: 100%;
+    }
+  }
+
+  .lane.views .section-head {
+    margin-block-end: var(--space-2);
+  }
+
+  .viewbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-view-gap);
+    margin-block-end: var(--space-2);
+  }
+
+  .viewbar[hidden],
+  .viewport[hidden] {
+    display: none;
+  }
+
+  .viewbar .sp {
+    flex: 1;
+  }
+
+  .view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-view-gap);
+  }
+
+  .tab {
+    font-size: var(--font-size-xs);
+    padding: var(--space-tab-y) var(--space-tab-x);
+    color: var(--color-text-2);
+    background: transparent;
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .tab.on {
+    color: var(--color-text);
+    font-weight: 600;
+    background: var(--color-surface-2);
+    border-color: var(--color-border-2);
+  }
+
+  .devtoggle {
+    display: flex;
+    overflow: hidden;
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .devtoggle button {
+    padding: var(--space-tab-y) var(--space-toggle-x);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-2);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  .devtoggle button.on {
+    font-weight: 600;
+    color: var(--color-accent);
+    background: var(--color-accent-glow);
+  }
+
+  .devtoggle button:hover:not(.on) {
+    background: var(--color-surface-2);
+  }
+
+  .viewport {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  .view {
+    display: flex;
+    flex-direction: column;
+    inline-size: var(--view-share-desktop);
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-md);
+    transition: inline-size var(--motion-slide);
+  }
+
+  .view[data-device='tablet'] {
+    inline-size: var(--view-share-tablet);
+  }
+
+  .view[data-device='mobile'] {
+    inline-size: max(var(--view-share-mobile), var(--size-view-mobile-min));
+  }
+
+  .view .vh {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1);
+    margin-block-end: var(--space-2);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-3);
+  }
+
+  .view .vh .dev {
+    font-style: italic;
+  }
+
+  .view .void {
+    padding: var(--space-void);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-2);
+    border: var(--line-thin) dashed var(--color-warn);
+    border-radius: var(--radius-md);
+  }
+
+  .view .rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-view-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .view .row {
+    min-inline-size: 0;
+  }
+
+  .pic {
+    min-block-size: var(--size-pic-min);
+    padding: var(--space-pic);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .pic .ttl {
+    margin-block-end: var(--space-pic-line);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pic .in {
+    block-size: var(--size-pic-input);
+    margin-block-end: var(--space-pic-line);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border);
+    border-radius: var(--radius-pic-bar);
+  }
+
+  .pic .bt {
+    inline-size: var(--size-pic-button-w);
+    block-size: var(--size-pic-button-h);
+    margin-inline-start: auto;
+    background: var(--color-border-2);
+    border-radius: var(--radius-pic-bar);
+  }
+
+  .pic .li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-view-gap);
+    margin-block-end: var(--space-pic-row);
+  }
+
+  .pic .li i {
+    flex: none;
+    inline-size: var(--size-pic-check);
+    block-size: var(--size-pic-check);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-pic-check);
+  }
+
+  .pic .li b {
+    block-size: var(--size-pic-bar);
+    background: var(--color-border-2);
+    border-radius: var(--radius-pic-bar);
+  }
+
+  .pic .nv {
+    display: flex;
+    gap: var(--space-pic-nav);
+  }
+
+  .pic .nv b {
+    inline-size: var(--size-pic-nav-w);
+    block-size: var(--size-pic-nav-h);
+    background: var(--color-border-2);
+    border-radius: var(--radius-pic-bar);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .view {
+      transition: none;
+    }
+  }
+}

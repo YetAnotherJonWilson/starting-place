@@ -1,0 +1,4048 @@
+{
+  "status": "emitted",
+  "snapshot": {
+    "doc": {
+      "appspec": "0",
+      "answers": [
+        {
+          "id": "a1",
+          "text": "People share mental-health resources and ideas, each in a division for one kind of concern, and mark the ones that helped them."
+        },
+        {
+          "id": "a2",
+          "text": "I can see what I have posted."
+        },
+        {
+          "id": "a3",
+          "text": "The app remembers which division I want to see first."
+        },
+        {
+          "id": "a4",
+          "text": "The division page also carries a division picker, so I can switch division on the page."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "r1",
+          "type": "read",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "Browse a division: its resources and ideas, newest first, each with its \"this helped me\" count and the names of who marked it.",
+          "dataTypeIds": [
+            "dt-resource",
+            "dt-idea",
+            "dt-helped"
+          ],
+          "readIds": [
+            "m-get-division-feed"
+          ]
+        },
+        {
+          "id": "r2",
+          "type": "do-data",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "Post a resource in a division: a title, a type (book, article, practice, person, service, app, other), an optional link, and an optional line on why it helped.",
+          "dataTypeIds": [
+            "dt-resource"
+          ]
+        },
+        {
+          "id": "r3",
+          "type": "do-data",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "Post an idea in a division: a thought, a thing that helped, or a question for others, as text.",
+          "dataTypeIds": [
+            "dt-idea"
+          ]
+        },
+        {
+          "id": "r4",
+          "type": "do-data",
+          "answerIds": [
+            "a1"
+          ],
+          "description": "Mark a resource or an idea \"this helped me\" — one mark per person per post.",
+          "dataTypeIds": [
+            "dt-helped"
+          ]
+        },
+        {
+          "id": "r5",
+          "type": "read",
+          "answerIds": [
+            "a2"
+          ],
+          "description": "See what I have posted: my own resources and ideas, as one list.",
+          "dataTypeIds": [
+            "dt-resource",
+            "dt-idea"
+          ]
+        },
+        {
+          "id": "r6",
+          "type": "do-data",
+          "answerIds": [
+            "a3"
+          ],
+          "description": "Set my default division, the one the app opens on.",
+          "dataTypeIds": [
+            "dt-settings"
+          ]
+        },
+        {
+          "id": "r7",
+          "type": "do-ui",
+          "answerIds": [
+            "a4"
+          ],
+          "description": "Pick a division to browse on the division page (a picker over the seven divisions), starting on my default division."
+        }
+      ],
+      "components": [
+        {
+          "id": "c-division-feed",
+          "name": "Division feed",
+          "bindings": {
+            "requirementIds": [
+              "r1"
+            ],
+            "dataTypeIds": [
+              "dt-resource",
+              "dt-idea",
+              "dt-helped"
+            ],
+            "readIds": [
+              "m-get-division-feed"
+            ]
+          },
+          "componentType": "list",
+          "origin": "first-party"
+        },
+        {
+          "id": "c-resource-form",
+          "name": "Post a resource",
+          "bindings": {
+            "requirementIds": [
+              "r2"
+            ],
+            "dataTypeIds": [
+              "dt-resource"
+            ]
+          },
+          "componentType": "form",
+          "origin": "first-party"
+        },
+        {
+          "id": "c-idea-form",
+          "name": "Post an idea",
+          "bindings": {
+            "requirementIds": [
+              "r3"
+            ],
+            "dataTypeIds": [
+              "dt-idea"
+            ]
+          },
+          "componentType": "form",
+          "origin": "first-party"
+        },
+        {
+          "id": "c-helped-mark",
+          "name": "Mark helped",
+          "bindings": {
+            "requirementIds": [
+              "r4"
+            ],
+            "dataTypeIds": [
+              "dt-helped"
+            ]
+          },
+          "componentType": "form",
+          "origin": "first-party"
+        },
+        {
+          "id": "c-my-posts",
+          "name": "My posts",
+          "bindings": {
+            "requirementIds": [
+              "r5"
+            ],
+            "dataTypeIds": [
+              "dt-resource",
+              "dt-idea"
+            ],
+            "union": {
+              "memberTypeIds": [
+                "dt-resource",
+                "dt-idea"
+              ],
+              "renderBy": "createdAt"
+            }
+          },
+          "componentType": "list",
+          "origin": "first-party"
+        },
+        {
+          "id": "c-menu",
+          "name": "Menu",
+          "componentType": "menu",
+          "origin": "first-party",
+          "bindings": {
+            "viewIds": [
+              "v-division",
+              "v-my-posts",
+              "v-settings"
+            ],
+            "nav": {
+              "navControlType": "menu",
+              "items": [
+                {
+                  "viewId": "v-division"
+                },
+                {
+                  "viewId": "v-my-posts"
+                },
+                {
+                  "viewId": "v-settings"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "c-settings-form",
+          "name": "Settings",
+          "bindings": {
+            "requirementIds": [
+              "r6"
+            ],
+            "dataTypeIds": [
+              "dt-settings"
+            ]
+          },
+          "componentType": "form",
+          "origin": "first-party"
+        },
+        {
+          "id": "c-division-picker",
+          "name": "Division picker",
+          "bindings": {
+            "requirementIds": [
+              "r7"
+            ]
+          },
+          "componentType": "open",
+          "openDescription": "A picker over the seven divisions (anxiety, depression, grief, recovery, neurodivergence, relationships, general); its current value is the division the feed shows.",
+          "acceptedAsTerminal": true,
+          "inputs": [
+            {
+              "name": "division",
+              "type": {
+                "field": {
+                  "dataTypeId": "dt-resource",
+                  "field": "division"
+                }
+              },
+              "startsFrom": {
+                "dataTypeId": "dt-settings",
+                "field": "defaultDivision"
+              }
+            }
+          ],
+          "parameterizes": {
+            "target": "c-division-feed",
+            "input": "division"
+          }
+        }
+      ],
+      "views": [
+        {
+          "id": "v-division",
+          "name": "Division",
+          "componentIds": [
+            "c-menu",
+            "c-division-picker",
+            "c-division-feed",
+            "c-helped-mark",
+            "c-resource-form",
+            "c-idea-form"
+          ]
+        },
+        {
+          "id": "v-my-posts",
+          "name": "My posts",
+          "componentIds": [
+            "c-menu",
+            "c-my-posts"
+          ]
+        },
+        {
+          "id": "v-settings",
+          "name": "Settings",
+          "componentIds": [
+            "c-menu",
+            "c-settings-form"
+          ]
+        }
+      ],
+      "archetype": "mixed",
+      "app": {
+        "name": "Mental health community",
+        "description": "A public community for people dealing with mental-health concerns, organized into divisions, one per kind of concern. In a division people post resources (a book, an article, a practice, a person, a service, an app, with a link and a line on why it helped) and ideas (a thought, a thing that helped, a question for others). Anyone can mark a resource or an idea \"this helped me\"; the count and who marked it show beside the post, so useful things rise. Each person can set a default division so the app opens where they care about."
+      },
+      "dataTypes": [
+        {
+          "id": "dt-resource",
+          "name": "Resource",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "title",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "type",
+              "type": "enum",
+              "values": [
+                "book",
+                "article",
+                "practice",
+                "person",
+                "service",
+                "app",
+                "other"
+              ],
+              "required": true
+            },
+            {
+              "name": "link",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "why",
+              "type": "text",
+              "required": false
+            },
+            {
+              "name": "division",
+              "type": "enum",
+              "values": [
+                "anxiety",
+                "depression",
+                "grief",
+                "recovery",
+                "neurodivergence",
+                "relationships",
+                "general"
+              ],
+              "required": true
+            },
+            {
+              "name": "createdAt",
+              "type": "date",
+              "required": true
+            }
+          ],
+          "mergeIdentity": "per-record"
+        },
+        {
+          "id": "dt-idea",
+          "name": "Idea",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "body",
+              "type": "text",
+              "required": true
+            },
+            {
+              "name": "division",
+              "type": "enum",
+              "values": [
+                "anxiety",
+                "depression",
+                "grief",
+                "recovery",
+                "neurodivergence",
+                "relationships",
+                "general"
+              ],
+              "required": true
+            },
+            {
+              "name": "createdAt",
+              "type": "date",
+              "required": true
+            }
+          ],
+          "mergeIdentity": "per-record"
+        },
+        {
+          "id": "dt-helped",
+          "name": "Helped",
+          "cardinality": "collection",
+          "source": "new",
+          "fields": [
+            {
+              "name": "resource",
+              "type": "reference",
+              "refTarget": "dt-resource",
+              "required": false
+            },
+            {
+              "name": "idea",
+              "type": "reference",
+              "refTarget": "dt-idea",
+              "required": false
+            }
+          ]
+        },
+        {
+          "id": "dt-settings",
+          "name": "Settings",
+          "cardinality": "singleton",
+          "source": "new",
+          "fields": [
+            {
+              "name": "defaultDivision",
+              "type": "enum",
+              "values": [
+                "anxiety",
+                "depression",
+                "grief",
+                "recovery",
+                "neurodivergence",
+                "relationships",
+                "general"
+              ],
+              "required": true
+            }
+          ]
+        }
+      ],
+      "reads": [
+        {
+          "id": "m-get-division-feed",
+          "name": "getDivisionFeed",
+          "description": "A division's resources and ideas as one list, gathered from everyone's repos, sorted newest first by each post's createdAt; which division is the read's division input (one value of the division field), which starts from the reader's own Settings.defaultDivision so the page opens on their default. Each post carries how many Helped records point at it and who wrote them.",
+          "returns": {
+            "dataTypeIds": [
+              "dt-resource",
+              "dt-idea"
+            ],
+            "list": true
+          },
+          "inputs": [
+            {
+              "name": "division",
+              "type": {
+                "field": {
+                  "dataTypeId": "dt-resource",
+                  "field": "division"
+                }
+              },
+              "startsFrom": {
+                "dataTypeId": "dt-settings",
+                "field": "defaultDivision"
+              }
+            }
+          ],
+          "rowFacet": {
+            "dataTypeId": "dt-helped",
+            "count": true,
+            "authors": true
+          },
+          "orderBy": {
+            "field": "createdAt",
+            "direction": "desc"
+          },
+          "from": "network",
+          "answeredBy": {
+            "contract": "declared"
+          }
+        }
+      ]
+    },
+    "session": {
+      "pendingClassifications": [],
+      "answerZero": [],
+      "skippedData": [],
+      "asked": [
+        "T0:",
+        "T1:",
+        "T2:",
+        "T3:a1",
+        "T3.5:a1",
+        "T5:r1",
+        "T4:r2",
+        "T4:r3",
+        "T4:r4",
+        "T6:r1",
+        "T7:r1",
+        "T8:r1",
+        "T9:dt-resource",
+        "T17:dt-resource",
+        "T9-enum:dt-resource.type",
+        "T9-enum:dt-resource.division",
+        "T6:r2",
+        "T6:r3",
+        "T7:r3",
+        "T8:r3",
+        "T9:dt-idea",
+        "T17:dt-idea",
+        "T9-enum:dt-idea.division",
+        "T6:r4",
+        "T7:r4",
+        "T8:r4",
+        "T9:dt-helped",
+        "T17:dt-helped",
+        "T16:r1",
+        "T14:dt-resource",
+        "T14:dt-idea",
+        "T15:r1",
+        "T12:c-division-feed",
+        "T12:c-resource-form",
+        "T12:c-idea-form",
+        "T12:c-helped-mark",
+        "T11:c-division-feed",
+        "T20:c-division-feed",
+        "T20:c-resource-form",
+        "T20:c-idea-form",
+        "T20:c-helped-mark",
+        "T3:a2",
+        "T3.5:a2",
+        "T5:r5",
+        "T6:r5",
+        "T15:r5",
+        "T12:c-my-posts",
+        "T11:c-my-posts",
+        "T20:c-my-posts",
+        "T20:c-menu",
+        "T3:a3",
+        "T3.5:a3",
+        "T4:r6",
+        "T6:r6",
+        "T7:r6",
+        "T8:r6",
+        "T9:dt-settings",
+        "T17:dt-settings",
+        "T9-enum:dt-settings.defaultDivision",
+        "T15:r6",
+        "T12:c-settings-form",
+        "T16:m-get-division-feed",
+        "T20:c-settings-form",
+        "T3:a4",
+        "T3.5:a4",
+        "T4:r7",
+        "T15:r7",
+        "T12:c-division-picker",
+        "T11:c-division-picker",
+        "T20:c-division-picker"
+      ],
+      "generationRequested": true,
+      "navViewSet": [
+        "v-division",
+        "v-my-posts",
+        "v-settings"
+      ]
+    },
+    "worklist": {
+      "items": [],
+      "seqCounter": 103
+    }
+  },
+  "transcript": [
+    {
+      "step": 1,
+      "kind": "question",
+      "question": {
+        "templateId": "T0",
+        "title": "Fit framing & scope-setting",
+        "prompt": "This builder helps you design the part of your app that works with data in AT Protocol repos — what data it needs, and how people view and act on it. The closer that is to the heart of your app, the more this builder does for you. Is working with PDS data the core of your app, or a smaller side feature?",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "core",
+          "one of several parts",
+          "a small feature"
+        ]
+      },
+      "answer": {
+        "fit": "core"
+      }
+    },
+    {
+      "step": 2,
+      "kind": "question",
+      "question": {
+        "templateId": "T1",
+        "title": "Onboarding: pick an archetype",
+        "prompt": "What kind of app is this — one where users mainly do something, one where users mainly learn or look something up, or one where both matter? And what should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "do-led",
+          "know-led",
+          "mixed"
+        ]
+      },
+      "answer": {
+        "archetype": "mixed",
+        "name": "Mental health community",
+        "description": "A public community for people dealing with mental-health concerns, organized into divisions, one per kind of concern. In a division people post resources (a book, an article, a practice, a person, a service, an app, with a link and a line on why it helped) and ideas (a thought, a thing that helped, a question for others). Anyone can mark a resource or an idea \"this helped me\"; the count and who marked it show beside the post, so useful things rise. Each person can set a default division so the app opens where they care about."
+      }
+    },
+    {
+      "step": 3,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "id": "a1",
+        "text": "People share mental-health resources and ideas, each in a division for one kind of concern, and mark the ones that helped them."
+      }
+    },
+    {
+      "step": 4,
+      "kind": "question",
+      "question": {
+        "templateId": "T3",
+        "target": "a1",
+        "answerId": "a1",
+        "title": "Classify the answer, by structural questions",
+        "prompt": "Q1 — Does this involve data — something stored in the user's PDS that can be created, read, updated, or deleted? Q2 — Is this something you do in the app, or something the app does on its own (display, present)?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "substrate: data / non-data",
+          "actor: user / app",
+          "(neither — record it and move on)",
+          "(both — this reads data and has me act on it)"
+        ]
+      },
+      "answer": {
+        "substrate": "data",
+        "actor": "user"
+      }
+    },
+    {
+      "step": 5,
+      "kind": "question",
+      "question": {
+        "templateId": "T3.5",
+        "target": "a1",
+        "answerId": "a1",
+        "title": "Set requirement granularity",
+        "prompt": "Want to keep this as one thing your app does, or break it into the specific pieces? You can always split it later.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep-as-one",
+          "break-down"
+        ]
+      },
+      "answer": {
+        "mode": "break-down",
+        "requirements": [
+          {
+            "id": "r1",
+            "type": "read",
+            "description": "Browse a division: its resources and ideas, newest first, each with its \"this helped me\" count and the names of who marked it."
+          },
+          {
+            "id": "r2",
+            "type": "do-data",
+            "description": "Post a resource in a division: a title, a type (book, article, practice, person, service, app, other), an optional link, and an optional line on why it helped."
+          },
+          {
+            "id": "r3",
+            "type": "do-data",
+            "description": "Post an idea in a division: a thought, a thing that helped, or a question for others, as text."
+          },
+          {
+            "id": "r4",
+            "type": "do-data",
+            "description": "Mark a resource or an idea \"this helped me\" — one mark per person per post."
+          }
+        ]
+      }
+    },
+    {
+      "step": 6,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "Browse a division: its resources and ideas, newest first, each with its \"this helped me\" count and the names of who marked it."
+      }
+    },
+    {
+      "step": 7,
+      "kind": "question",
+      "question": {
+        "templateId": "T4",
+        "target": "r2",
+        "answerId": "a1",
+        "title": "Define a user-action requirement (verb/object)",
+        "prompt": "What's the verb — what action is the user performing? And what's the object — what thing is the action on?",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text"
+        ]
+      },
+      "answer": {
+        "description": "Post a resource in a division: a title, a type (book, article, practice, person, service, app, other), an optional link, and an optional line on why it helped."
+      }
+    },
+    {
+      "step": 8,
+      "kind": "question",
+      "question": {
+        "templateId": "T4",
+        "target": "r3",
+        "answerId": "a1",
+        "title": "Define a user-action requirement (verb/object)",
+        "prompt": "What's the verb — what action is the user performing? And what's the object — what thing is the action on?",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text"
+        ]
+      },
+      "answer": {
+        "description": "Post an idea in a division: a thought, a thing that helped, or a question for others, as text."
+      }
+    },
+    {
+      "step": 9,
+      "kind": "question",
+      "question": {
+        "templateId": "T4",
+        "target": "r4",
+        "answerId": "a1",
+        "title": "Define a user-action requirement (verb/object)",
+        "prompt": "What's the verb — what action is the user performing? And what's the object — what thing is the action on?",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text"
+        ]
+      },
+      "answer": {
+        "description": "Mark a resource or an idea \"this helped me\" — one mark per person per post."
+      }
+    },
+    {
+      "step": 10,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 11,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 12,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-resource",
+        "name": "Resource"
+      }
+    },
+    {
+      "step": 13,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource (another one of these)",
+          "a list of references to Resource (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "title",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 14,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 15,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource (another one of these)",
+          "a list of references to Resource (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "type",
+        "required": true,
+        "fieldType": "enum"
+      }
+    },
+    {
+      "step": 16,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-enum",
+        "target": "dt-resource.type",
+        "answerId": "a1",
+        "title": "Author an enum field's values (+ tombstoneValue)",
+        "prompt": "What are the possible states? Add as many as you need. (merging types only — written and read beyond this user's own repo:) Does one of these values mean 'this record is removed' under merge? Removing in a shared app needs to survive merge so it can't be silently un-removed by another user.",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "<each authored value>",
+          "none"
+        ]
+      },
+      "answer": {
+        "values": [
+          "book",
+          "article",
+          "practice",
+          "person",
+          "service",
+          "app",
+          "other"
+        ]
+      }
+    },
+    {
+      "step": 17,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource (another one of these)",
+          "a list of references to Resource (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "link",
+        "required": false,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 18,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource (another one of these)",
+          "a list of references to Resource (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "why",
+        "required": false,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 19,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource (another one of these)",
+          "a list of references to Resource (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "division",
+        "required": true,
+        "fieldType": "enum"
+      }
+    },
+    {
+      "step": 20,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-enum",
+        "target": "dt-resource.division",
+        "answerId": "a1",
+        "title": "Author an enum field's values (+ tombstoneValue)",
+        "prompt": "What are the possible states? Add as many as you need. (merging types only — written and read beyond this user's own repo:) Does one of these values mean 'this record is removed' under merge? Removing in a shared app needs to survive merge so it can't be silently un-removed by another user.",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "<each authored value>",
+          "none"
+        ]
+      },
+      "answer": {
+        "values": [
+          "anxiety",
+          "depression",
+          "grief",
+          "recovery",
+          "neurodivergence",
+          "relationships",
+          "general"
+        ]
+      }
+    },
+    {
+      "step": 21,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource (another one of these)",
+          "a list of references to Resource (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "createdAt",
+        "required": true,
+        "fieldType": "date"
+      }
+    },
+    {
+      "step": 22,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource (another one of these)",
+          "a list of references to Resource (others of these)"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 23,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r2",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Resource",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "existing",
+        "dataTypeId": "dt-resource"
+      }
+    },
+    {
+      "step": 24,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r3",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Resource",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 25,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r3",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 26,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r3",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-idea",
+        "name": "Idea"
+      }
+    },
+    {
+      "step": 27,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-idea",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea (another one of these)",
+          "a list of references to Idea (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "body",
+        "required": true,
+        "fieldType": "text"
+      }
+    },
+    {
+      "step": 28,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-idea",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 29,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-idea",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea (another one of these)",
+          "a list of references to Idea (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "division",
+        "required": true,
+        "fieldType": "enum"
+      }
+    },
+    {
+      "step": 30,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-enum",
+        "target": "dt-idea.division",
+        "answerId": "a1",
+        "title": "Author an enum field's values (+ tombstoneValue)",
+        "prompt": "What are the possible states? Add as many as you need. (merging types only — written and read beyond this user's own repo:) Does one of these values mean 'this record is removed' under merge? Removing in a shared app needs to survive merge so it can't be silently un-removed by another user.",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "<each authored value>",
+          "none"
+        ]
+      },
+      "answer": {
+        "values": [
+          "anxiety",
+          "depression",
+          "grief",
+          "recovery",
+          "neurodivergence",
+          "relationships",
+          "general"
+        ]
+      }
+    },
+    {
+      "step": 31,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-idea",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea (another one of these)",
+          "a list of references to Idea (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "createdAt",
+        "required": true,
+        "fieldType": "date"
+      }
+    },
+    {
+      "step": 32,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-idea",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea (another one of these)",
+          "a list of references to Idea (others of these)"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 33,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r4",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Resource",
+          "Idea",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 34,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r4",
+        "answerId": "a1",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": true
+      }
+    },
+    {
+      "step": 35,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r4",
+        "answerId": "a1",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-helped",
+        "name": "Helped"
+      }
+    },
+    {
+      "step": 36,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-helped",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea",
+          "a list of references to Idea",
+          "reference to Helped (another one of these)",
+          "a list of references to Helped (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "resource",
+        "required": false,
+        "fieldType": "reference",
+        "refTarget": "dt-resource"
+      }
+    },
+    {
+      "step": 37,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-helped",
+        "answerId": "a1",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 38,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-helped",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea",
+          "a list of references to Idea",
+          "reference to Helped (another one of these)",
+          "a list of references to Helped (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "idea",
+        "required": false,
+        "fieldType": "reference",
+        "refTarget": "dt-idea"
+      }
+    },
+    {
+      "step": 39,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-helped",
+        "answerId": "a1",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea",
+          "a list of references to Idea",
+          "reference to Helped (another one of these)",
+          "a list of references to Helped (others of these)"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 40,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "existing",
+        "dataTypeId": "dt-idea"
+      }
+    },
+    {
+      "step": 41,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r2",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else"
+      }
+    },
+    {
+      "step": 42,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r3",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else"
+      }
+    },
+    {
+      "step": 43,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r4",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else"
+      }
+    },
+    {
+      "step": 44,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "existing",
+        "dataTypeId": "dt-helped"
+      }
+    },
+    {
+      "step": 45,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readFrom": "network"
+      }
+    },
+    {
+      "step": 46,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Declare a network/derived read and bind it",
+        "prompt": "Is this an existing declared read of this app, or a new one? If new: what it returns — one kind of record, or several kinds as one list — and its caller inputs, if any, each named and typed: a record of a kind, one value of a fixed-value field (which kind, which division), or a fixed list of values. For each input: where does its value START before the reader does anything — a field of the reader's own saved record (a setting), or a constant? (What the reader operates to change it live — a picker, a search box — is a separate piece, wired at the grouping step.) Does each returned row also carry a count of (or the people behind) the records of another kind that point at it? Is the list sorted by a field, and which way? Then WHO ANSWERS it — a contract this spec declares (your own deployment by default, or a published service picked by DID), or someone else's existing API (name the service DID and its method; the app only generates the call). A derived read instead names the corpora it works over — each with whose repos it comes from. A declared network read may carry a scope: gather from everyone, or only records whose author (or a field) matches one of YOUR OWN collections. If it takes a record as a caller input: does the corpus also follow the selected record's own links to other records of its kind — so that whatever counts for it also counts for those (and, through chains, theirs), only where the linked record points back, with one record per person?",
+        "guidance": "An input is a value the read needs beyond its data, typed so its sources can be checked: 'which division' is one value of the division field (a choice, a reference, or a list of references — never free text, which no one asks for), 'which place' is a record. Each input has two separate questions, both optional and both allowed at once: its STARTING source — the value before the reader does anything, a field of their own saved record (Settings.defaultKind) or a constant, declared here — and its LIVE source, a control the reader operates, which is its own do-ui piece wired to this read at the grouping step. An input with only a starting source is a filter the reader cannot change on the page; with both, the page opens on the saved default and changes when the reader uses the control. A return may name several record kinds when the page shows them as one list (resources and ideas together) — the interleaving is done where the records are gathered. A per-row facet says every returned record also comes with how many records of another kind point at it and/or who wrote them (the 'N people found this helpful' beside a post) — part of this read, not a second one. A sort names a field every returned kind carries and a direction ('newest first' is a field, not a sentence; records carry no time of their own, so the type needs one). The line that matters: a contract declared here is a promise this app's deployment (or a chosen service) answers — the runnable default applies; an external contract is someone else's API — nothing is authored, the spec just records who and what to call. A scope (only from people in my Follow list, …) is a declaration, not a filter you build: name the caller-owned collection and either a field of it or the collection alone ('the records themselves'). The parameter (a movie, a place) is still the one caller parameter; the scope is about the caller's own records. Leave it out to gather from everyone. A follow from the selected record (supporters of this request, plus of every request it absorbed) is a declaration too, about the parameter rather than the caller: pick the link on the parameter's own kind that is followed, whether chains are followed through, the different link a reached record must point back with for the link to count (both sides recorded), and what to count once by (one per person); the result is computed from live records each time it is asked for. Only a contract this spec declares can carry it.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "new",
+          "answered by: a contract this spec declares (own deployment, or a service by DID) / someone else's API (external)",
+          "derived (worked out from other data — name the corpora and where each comes from)",
+          "returns: dt-resource",
+          "returns: dt-idea",
+          "returns: dt-helped",
+          "returns: several types as one list",
+          "row facet: dt-helped pointing at dt-resource / dt-idea (count / authors)",
+          "input record: dt-resource",
+          "input record: dt-idea",
+          "input record: dt-helped",
+          "input field: dt-resource.type",
+          "input field: dt-resource.division",
+          "input field: dt-idea.division",
+          "input field: dt-helped.resource",
+          "input field: dt-helped.idea",
+          "scope in: dt-resource (the records themselves)",
+          "scope in: dt-resource.title",
+          "scope in: dt-resource.type",
+          "scope in: dt-resource.link",
+          "scope in: dt-resource.why",
+          "scope in: dt-resource.division",
+          "scope in: dt-resource.createdAt",
+          "scope in: dt-idea (the records themselves)",
+          "scope in: dt-idea.body",
+          "scope in: dt-idea.division",
+          "scope in: dt-idea.createdAt",
+          "scope in: dt-helped (the records themselves)",
+          "scope in: dt-helped.resource",
+          "scope in: dt-helped.idea"
+        ],
+        "groups": [
+          {
+            "label": "Returns (one kind of record — or several kinds as one list, interleaved where the records are gathered)",
+            "choices": [
+              "returns: dt-resource",
+              "returns: dt-idea",
+              "returns: dt-helped",
+              "returns: several types as one list"
+            ]
+          },
+          {
+            "label": "Per-row facets (each returned row also carries, over the records of a second kind pointing at it, a count and/or their authors)",
+            "choices": [
+              "row facet: dt-helped pointing at dt-resource / dt-idea (count / authors)"
+            ]
+          },
+          {
+            "label": "Caller parameters — typed inputs (a record of a kind, or one value of a fixed-value field: a choice, a reference, a list of references — never free text)",
+            "choices": [
+              "input record: dt-resource",
+              "input record: dt-idea",
+              "input record: dt-helped",
+              "input field: dt-resource.type",
+              "input field: dt-resource.division",
+              "input field: dt-idea.division",
+              "input field: dt-helped.resource",
+              "input field: dt-helped.idea"
+            ]
+          },
+          {
+            "label": "Shared collections (everyone contributes; gathered from everyone)",
+            "choices": [
+              "scope in: dt-resource (the records themselves)",
+              "scope in: dt-resource.title",
+              "scope in: dt-resource.type",
+              "scope in: dt-resource.link",
+              "scope in: dt-resource.why",
+              "scope in: dt-resource.division",
+              "scope in: dt-resource.createdAt",
+              "scope in: dt-idea (the records themselves)",
+              "scope in: dt-idea.body",
+              "scope in: dt-idea.division",
+              "scope in: dt-idea.createdAt",
+              "scope in: dt-helped (the records themselves)",
+              "scope in: dt-helped.resource",
+              "scope in: dt-helped.idea"
+            ]
+          }
+        ]
+      },
+      "answer": {
+        "readId": "m-get-division-feed",
+        "name": "getDivisionFeed",
+        "description": "A division's resources and ideas as one list, gathered from everyone's repos, sorted newest first by each post's createdAt; which division is the read's division input (one value of the division field). Each post carries how many Helped records point at it and who wrote them.",
+        "returns": {
+          "dataTypeIds": [
+            "dt-resource",
+            "dt-idea"
+          ],
+          "list": true
+        },
+        "inputs": [
+          {
+            "name": "division",
+            "type": {
+              "field": {
+                "dataTypeId": "dt-resource",
+                "field": "division"
+              }
+            }
+          }
+        ],
+        "rowFacet": {
+          "dataTypeId": "dt-helped",
+          "count": true,
+          "authors": true
+        },
+        "orderBy": {
+          "field": "createdAt",
+          "direction": "desc"
+        },
+        "answeredBy": {
+          "contract": "declared"
+        }
+      }
+    },
+    {
+      "step": 47,
+      "kind": "question",
+      "question": {
+        "templateId": "T14",
+        "target": "dt-resource",
+        "answerId": "a1",
+        "title": "Set the data type's merge identity",
+        "prompt": "If two users each have a <Type Name>, should they be able to collaborate on the same <Type Name> — see each other's via merge, update each other's, mark each other's done/removed?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes — they can each see and update each other's via merge",
+          "no — each user's stays separate"
+        ]
+      },
+      "answer": {
+        "collaborate": false
+      }
+    },
+    {
+      "step": 48,
+      "kind": "question",
+      "question": {
+        "templateId": "T14",
+        "target": "dt-idea",
+        "answerId": "a1",
+        "title": "Set the data type's merge identity",
+        "prompt": "If two users each have a <Type Name>, should they be able to collaborate on the same <Type Name> — see each other's via merge, update each other's, mark each other's done/removed?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes — they can each see and update each other's via merge",
+          "no — each user's stays separate"
+        ]
+      },
+      "answer": {
+        "collaborate": false
+      }
+    },
+    {
+      "step": 49,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 50,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r1",
+        "answerId": "a1",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "guidance": "If this input exists only to drive this one display, they usually work best as a single piece. If it might drive other things, stands on its own, or you'd reuse it elsewhere, keep them separate — separate pieces can use the framework's ready-made displays and can be rewired later. Folding this into the existing piece makes one combined piece the framework has no ready-made display for — you'd describe it yourself; keeping it separate and wiring it keeps both halves ready-made and records the connection.",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-division-feed",
+            "name": "Division feed",
+            "requirementIds": [
+              "r1"
+            ]
+          },
+          {
+            "componentId": "c-resource-form",
+            "name": "Post a resource",
+            "requirementIds": [
+              "r2"
+            ]
+          },
+          {
+            "componentId": "c-idea-form",
+            "name": "Post an idea",
+            "requirementIds": [
+              "r3"
+            ]
+          },
+          {
+            "componentId": "c-helped-mark",
+            "name": "Mark helped",
+            "requirementIds": [
+              "r4"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 51,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-division-feed",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list"
+      }
+    },
+    {
+      "step": 52,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-resource-form",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "form"
+      }
+    },
+    {
+      "step": 53,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-idea-form",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "form"
+      }
+    },
+    {
+      "step": 54,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-helped-mark",
+        "answerId": "a1",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "form"
+      }
+    },
+    {
+      "step": 55,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-division-feed",
+        "note": "drill-down",
+        "answerId": "a1",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": false
+      }
+    },
+    {
+      "step": 56,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-division-feed",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": []
+      }
+    },
+    {
+      "step": 57,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-resource-form",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": []
+      }
+    },
+    {
+      "step": 58,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-idea-form",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": []
+      }
+    },
+    {
+      "step": 59,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-helped-mark",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": [
+          {
+            "id": "v-division",
+            "name": "Division",
+            "componentIds": [
+              "c-division-feed",
+              "c-helped-mark",
+              "c-resource-form",
+              "c-idea-form"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 60,
+      "kind": "event",
+      "event": {
+        "event": "new-line-of-thought"
+      }
+    },
+    {
+      "step": 61,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "id": "a2",
+        "text": "I can see what I have posted."
+      }
+    },
+    {
+      "step": 62,
+      "kind": "question",
+      "question": {
+        "templateId": "T3",
+        "target": "a2",
+        "answerId": "a2",
+        "title": "Classify the answer, by structural questions",
+        "prompt": "Q1 — Does this involve data — something stored in the user's PDS that can be created, read, updated, or deleted? Q2 — Is this something you do in the app, or something the app does on its own (display, present)?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "substrate: data / non-data",
+          "actor: user / app",
+          "(neither — record it and move on)",
+          "(both — this reads data and has me act on it)"
+        ]
+      },
+      "answer": {
+        "substrate": "data",
+        "actor": "app"
+      }
+    },
+    {
+      "step": 63,
+      "kind": "question",
+      "question": {
+        "templateId": "T3.5",
+        "target": "a2",
+        "answerId": "a2",
+        "title": "Set requirement granularity",
+        "prompt": "Want to keep this as one thing your app does, or break it into the specific pieces? You can always split it later.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep-as-one",
+          "break-down"
+        ]
+      },
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {
+            "id": "r5",
+            "type": "read",
+            "description": "See what I have posted: my own resources and ideas, as one list."
+          }
+        ]
+      }
+    },
+    {
+      "step": 64,
+      "kind": "question",
+      "question": {
+        "templateId": "T5",
+        "target": "r5",
+        "answerId": "a2",
+        "title": "Define a passive/display requirement (its plan)",
+        "prompt": "What's the thing the reader needs to see / know here?",
+        "responseMode": [
+          "free-text",
+          "select-from-prior-text"
+        ]
+      },
+      "answer": {
+        "description": "See what I have posted: my own resources and ideas, as one list."
+      }
+    },
+    {
+      "step": 65,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r5",
+        "answerId": "a2",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "existing",
+        "dataTypeId": "dt-resource"
+      }
+    },
+    {
+      "step": 66,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r5",
+        "answerId": "a2",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "existing",
+        "dataTypeId": "dt-idea"
+      }
+    },
+    {
+      "step": 67,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r5",
+        "answerId": "a2",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else",
+        "readFrom": "self"
+      }
+    },
+    {
+      "step": 68,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 69,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r5",
+        "answerId": "a2",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "guidance": "If this input exists only to drive this one display, they usually work best as a single piece. If it might drive other things, stands on its own, or you'd reuse it elsewhere, keep them separate — separate pieces can use the framework's ready-made displays and can be rewired later. Folding this into the existing piece makes one combined piece the framework has no ready-made display for — you'd describe it yourself; keeping it separate and wiring it keeps both halves ready-made and records the connection.",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-my-posts",
+            "name": "My posts",
+            "requirementIds": [
+              "r5"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 70,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-my-posts",
+        "answerId": "a2",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "list",
+        "union": {
+          "memberTypeIds": [
+            "dt-resource",
+            "dt-idea"
+          ],
+          "renderBy": "createdAt"
+        }
+      }
+    },
+    {
+      "step": 71,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-my-posts",
+        "note": "drill-down",
+        "answerId": "a2",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "drill-down",
+        "open": false
+      }
+    },
+    {
+      "step": 72,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-my-posts",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": [
+          {
+            "id": "v-division",
+            "name": "Division",
+            "componentIds": [
+              "c-division-feed",
+              "c-helped-mark",
+              "c-resource-form",
+              "c-idea-form"
+            ]
+          },
+          {
+            "id": "v-my-posts",
+            "name": "My posts",
+            "componentIds": [
+              "c-my-posts"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 73,
+      "kind": "question",
+      "question": {
+        "templateId": "T10",
+        "title": "Navigation sub-flow: chrome navigation over the views",
+        "prompt": "Here's a menu linking your pages (Division, My posts) — keep it, change it, or skip it? (Kinds: a menu, forward/back paging, or direct view-to-view links.)",
+        "guidance": "Pages opened by selecting an item in a list (detail pages) are left out of the proposed menu — add one by hand under customize if you want it linked directly. Every page named here must already exist.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "menu (max 1)",
+          "forward-back (max 1)",
+          "direct (multiple)"
+        ],
+        "proposal": {
+          "navControlType": "menu",
+          "items": [
+            {
+              "viewId": "v-division"
+            },
+            {
+              "viewId": "v-my-posts"
+            }
+          ]
+        }
+      },
+      "answer": {
+        "decision": "keep-default",
+        "componentId": "c-menu",
+        "name": "Menu"
+      }
+    },
+    {
+      "step": 74,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-menu",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": [
+          {
+            "id": "v-division",
+            "name": "Division",
+            "componentIds": [
+              "c-menu",
+              "c-division-feed",
+              "c-helped-mark",
+              "c-resource-form",
+              "c-idea-form"
+            ]
+          },
+          {
+            "id": "v-my-posts",
+            "name": "My posts",
+            "componentIds": [
+              "c-menu",
+              "c-my-posts"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 75,
+      "kind": "event",
+      "event": {
+        "event": "new-line-of-thought"
+      }
+    },
+    {
+      "step": 76,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "id": "a3",
+        "text": "The app remembers which division I want to see first."
+      }
+    },
+    {
+      "step": 77,
+      "kind": "question",
+      "question": {
+        "templateId": "T3",
+        "target": "a3",
+        "answerId": "a3",
+        "title": "Classify the answer, by structural questions",
+        "prompt": "Q1 — Does this involve data — something stored in the user's PDS that can be created, read, updated, or deleted? Q2 — Is this something you do in the app, or something the app does on its own (display, present)?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "substrate: data / non-data",
+          "actor: user / app",
+          "(neither — record it and move on)",
+          "(both — this reads data and has me act on it)"
+        ]
+      },
+      "answer": {
+        "substrate": "data",
+        "actor": "user"
+      }
+    },
+    {
+      "step": 78,
+      "kind": "question",
+      "question": {
+        "templateId": "T3.5",
+        "target": "a3",
+        "answerId": "a3",
+        "title": "Set requirement granularity",
+        "prompt": "Want to keep this as one thing your app does, or break it into the specific pieces? You can always split it later.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep-as-one",
+          "break-down"
+        ]
+      },
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {
+            "id": "r6",
+            "type": "do-data",
+            "description": "Set my default division, the one the app opens on."
+          }
+        ]
+      }
+    },
+    {
+      "step": 79,
+      "kind": "question",
+      "question": {
+        "templateId": "T4",
+        "target": "r6",
+        "answerId": "a3",
+        "title": "Define a user-action requirement (verb/object)",
+        "prompt": "What's the verb — what action is the user performing? And what's the object — what thing is the action on?",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text"
+        ]
+      },
+      "answer": {
+        "description": "Set my default division, the one the app opens on."
+      }
+    },
+    {
+      "step": 80,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r6",
+        "answerId": "a3",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "Resource",
+          "Idea",
+          "Helped",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "new"
+      }
+    },
+    {
+      "step": 81,
+      "kind": "question",
+      "question": {
+        "templateId": "T7",
+        "target": "r6",
+        "answerId": "a3",
+        "title": "Is this a thing you keep several of?",
+        "prompt": "Is this a thing you keep several of?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "several": false
+      }
+    },
+    {
+      "step": 82,
+      "kind": "question",
+      "question": {
+        "templateId": "T8",
+        "target": "r6",
+        "answerId": "a3",
+        "title": "Name the new data type",
+        "prompt": "Does it have a name? What should we call it?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "yes",
+          "no"
+        ]
+      },
+      "answer": {
+        "id": "dt-settings",
+        "name": "Settings"
+      }
+    },
+    {
+      "step": 83,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-settings",
+        "answerId": "a3",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea",
+          "a list of references to Idea",
+          "reference to Helped",
+          "a list of references to Helped",
+          "reference to Settings (another one of these)",
+          "a list of references to Settings (others of these)"
+        ]
+      },
+      "answer": {
+        "fieldName": "defaultDivision",
+        "required": true,
+        "fieldType": "enum"
+      }
+    },
+    {
+      "step": 84,
+      "kind": "question",
+      "question": {
+        "templateId": "T17",
+        "target": "dt-settings",
+        "answerId": "a3",
+        "title": "Declare a data type's record origin",
+        "prompt": "Where do this type's records come from? Then, for a non-manual origin: does this ingestion read any of the app's own data types to produce its records? Should each record record which individual upstream record it came from (an author credit / attribution)? Does this source re-check over time — re-pulling to add new records and refresh existing ones — or is it a one-time import? And when the source changes a record you've edited by hand, what should happen — keep yours, take the source's, or ask you each time?",
+        "responseMode": [
+          "closed-choice",
+          "free-text"
+        ],
+        "choices": [
+          "I add them myself (manual — the unmarked default; leave origin absent)",
+          "seeded from an external source",
+          "generated by an engine",
+          "forked from the community"
+        ]
+      },
+      "answer": {
+        "kind": "manual"
+      }
+    },
+    {
+      "step": 85,
+      "kind": "question",
+      "question": {
+        "templateId": "T9-enum",
+        "target": "dt-settings.defaultDivision",
+        "answerId": "a3",
+        "title": "Author an enum field's values (+ tombstoneValue)",
+        "prompt": "What are the possible states? Add as many as you need. (merging types only — written and read beyond this user's own repo:) Does one of these values mean 'this record is removed' under merge? Removing in a shared app needs to survive merge so it can't be silently un-removed by another user.",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "<each authored value>",
+          "none"
+        ]
+      },
+      "answer": {
+        "values": [
+          "anxiety",
+          "depression",
+          "grief",
+          "recovery",
+          "neurodivergence",
+          "relationships",
+          "general"
+        ]
+      }
+    },
+    {
+      "step": 86,
+      "kind": "question",
+      "question": {
+        "templateId": "T9",
+        "target": "dt-settings",
+        "answerId": "a3",
+        "title": "Add a field",
+        "prompt": "What's something you'd record about a <type name>? (field name, then field type, then: must every <type name> have this, or is it optional?)",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text",
+          "closed-choice"
+        ],
+        "choices": [
+          "text",
+          "number",
+          "yes-no",
+          "date",
+          "enum",
+          "file / media",
+          "a list of …",
+          "a reference to an external catalog",
+          "reference to Resource",
+          "a list of references to Resource",
+          "reference to Idea",
+          "a list of references to Idea",
+          "reference to Helped",
+          "a list of references to Helped",
+          "reference to Settings (another one of these)",
+          "a list of references to Settings (others of these)"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 87,
+      "kind": "question",
+      "question": {
+        "templateId": "T6",
+        "target": "r6",
+        "answerId": "a3",
+        "title": "Attach a data type to a data-bound requirement",
+        "prompt": "What thing in the app does this involve? An existing one, or something new? On a re-offer: does this involve another thing? — then, for a read, at the loop's end: whose records does this show — just this user's own, a set of people you can list, everyone on the network, or something worked out from other data?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "nothing else",
+          "Resource",
+          "Idea",
+          "Helped",
+          "Settings",
+          "new",
+          "already out on the network",
+          "skip for now"
+        ]
+      },
+      "answer": {
+        "choice": "nothing-else"
+      }
+    },
+    {
+      "step": 88,
+      "kind": "event",
+      "event": {
+        "event": "revisit-read",
+        "readId": "m-get-division-feed"
+      }
+    },
+    {
+      "step": 89,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 90,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r6",
+        "answerId": "a3",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "guidance": "If this input exists only to drive this one display, they usually work best as a single piece. If it might drive other things, stands on its own, or you'd reuse it elsewhere, keep them separate — separate pieces can use the framework's ready-made displays and can be rewired later. Folding this into the existing piece makes one combined piece the framework has no ready-made display for — you'd describe it yourself; keeping it separate and wiring it keeps both halves ready-made and records the connection.",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-settings-form",
+            "name": "Settings",
+            "requirementIds": [
+              "r6"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 91,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-settings-form",
+        "answerId": "a3",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "componentType",
+        "componentType": "form"
+      }
+    },
+    {
+      "step": 92,
+      "kind": "question",
+      "question": {
+        "templateId": "T16",
+        "target": "m-get-division-feed",
+        "title": "Declare a network/derived read and bind it",
+        "prompt": "Revisiting the declared read getDivisionFeed. You may add a caller input it does not declare yet (with its starting source, if any), set a starting source on an input that has none, set how its corpus follows the selected record's own links to others of its kind (if it takes a record as a caller input and has no follow yet), and reword its description so it stays true. Nothing else changes here.",
+        "guidance": "An input is a value the read needs beyond its data, typed so its sources can be checked: 'which division' is one value of the division field (a choice, a reference, or a list of references — never free text, which no one asks for), 'which place' is a record. Each input has two separate questions, both optional and both allowed at once: its STARTING source — the value before the reader does anything, a field of their own saved record (Settings.defaultKind) or a constant, declared here — and its LIVE source, a control the reader operates, which is its own do-ui piece wired to this read at the grouping step. An input with only a starting source is a filter the reader cannot change on the page; with both, the page opens on the saved default and changes when the reader uses the control. A return may name several record kinds when the page shows them as one list (resources and ideas together) — the interleaving is done where the records are gathered. A per-row facet says every returned record also comes with how many records of another kind point at it and/or who wrote them (the 'N people found this helpful' beside a post) — part of this read, not a second one. A sort names a field every returned kind carries and a direction ('newest first' is a field, not a sentence; records carry no time of their own, so the type needs one). The line that matters: a contract declared here is a promise this app's deployment (or a chosen service) answers — the runnable default applies; an external contract is someone else's API — nothing is authored, the spec just records who and what to call. A scope (only from people in my Follow list, …) is a declaration, not a filter you build: name the caller-owned collection and either a field of it or the collection alone ('the records themselves'). The parameter (a movie, a place) is still the one caller parameter; the scope is about the caller's own records. Leave it out to gather from everyone. A follow from the selected record (supporters of this request, plus of every request it absorbed) is a declaration too, about the parameter rather than the caller: pick the link on the parameter's own kind that is followed, whether chains are followed through, the different link a reached record must point back with for the link to count (both sides recorded), and what to count once by (one per person); the result is computed from live records each time it is asked for. Only a contract this spec declares can carry it.",
+        "responseMode": [
+          "free-text",
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "getDivisionFeed",
+          "new",
+          "answered by: a contract this spec declares (own deployment, or a service by DID) / someone else's API (external)",
+          "derived (worked out from other data — name the corpora and where each comes from)",
+          "returns: dt-resource",
+          "returns: dt-idea",
+          "returns: dt-helped",
+          "returns: dt-settings",
+          "returns: several types as one list",
+          "row facet: dt-helped pointing at dt-resource / dt-idea (count / authors)",
+          "input record: dt-resource",
+          "input record: dt-idea",
+          "input record: dt-helped",
+          "input record: dt-settings",
+          "input field: dt-resource.type",
+          "input field: dt-resource.division",
+          "input field: dt-idea.division",
+          "input field: dt-helped.resource",
+          "input field: dt-helped.idea",
+          "input field: dt-settings.defaultDivision",
+          "starts from: dt-settings.defaultDivision",
+          "scope in: dt-helped (the records themselves)",
+          "scope in: dt-helped.resource",
+          "scope in: dt-helped.idea",
+          "scope in: dt-resource (the records themselves)",
+          "scope in: dt-resource.title",
+          "scope in: dt-resource.type",
+          "scope in: dt-resource.link",
+          "scope in: dt-resource.why",
+          "scope in: dt-resource.division",
+          "scope in: dt-resource.createdAt",
+          "scope in: dt-idea (the records themselves)",
+          "scope in: dt-idea.body",
+          "scope in: dt-idea.division",
+          "scope in: dt-idea.createdAt"
+        ],
+        "groups": [
+          {
+            "label": "Returns (one kind of record — or several kinds as one list, interleaved where the records are gathered)",
+            "choices": [
+              "returns: dt-resource",
+              "returns: dt-idea",
+              "returns: dt-helped",
+              "returns: dt-settings",
+              "returns: several types as one list"
+            ]
+          },
+          {
+            "label": "Per-row facets (each returned row also carries, over the records of a second kind pointing at it, a count and/or their authors)",
+            "choices": [
+              "row facet: dt-helped pointing at dt-resource / dt-idea (count / authors)"
+            ]
+          },
+          {
+            "label": "Caller parameters — typed inputs (a record of a kind, or one value of a fixed-value field: a choice, a reference, a list of references — never free text)",
+            "choices": [
+              "input record: dt-resource",
+              "input record: dt-idea",
+              "input record: dt-helped",
+              "input record: dt-settings",
+              "input field: dt-resource.type",
+              "input field: dt-resource.division",
+              "input field: dt-idea.division",
+              "input field: dt-helped.resource",
+              "input field: dt-helped.idea",
+              "input field: dt-settings.defaultDivision"
+            ]
+          },
+          {
+            "label": "Starting sources (a field of the reader's own saved record — a singleton such as Settings — that an input starts from before the reader does anything)",
+            "choices": [
+              "starts from: dt-settings.defaultDivision"
+            ]
+          },
+          {
+            "label": "Your own collections (lists each person keeps for themself — e.g. who you follow)",
+            "choices": [
+              "scope in: dt-helped (the records themselves)",
+              "scope in: dt-helped.resource",
+              "scope in: dt-helped.idea"
+            ]
+          },
+          {
+            "label": "Shared collections (everyone contributes; gathered from everyone)",
+            "choices": [
+              "scope in: dt-resource (the records themselves)",
+              "scope in: dt-resource.title",
+              "scope in: dt-resource.type",
+              "scope in: dt-resource.link",
+              "scope in: dt-resource.why",
+              "scope in: dt-resource.division",
+              "scope in: dt-resource.createdAt",
+              "scope in: dt-idea (the records themselves)",
+              "scope in: dt-idea.body",
+              "scope in: dt-idea.division",
+              "scope in: dt-idea.createdAt"
+            ]
+          }
+        ]
+      },
+      "answer": {
+        "arm": "fill",
+        "starts": [
+          {
+            "input": "division",
+            "startsFrom": {
+              "dataTypeId": "dt-settings",
+              "field": "defaultDivision"
+            }
+          }
+        ],
+        "description": "A division's resources and ideas as one list, gathered from everyone's repos, sorted newest first by each post's createdAt; which division is the read's division input (one value of the division field), which starts from the reader's own Settings.defaultDivision so the page opens on their default. Each post carries how many Helped records point at it and who wrote them."
+      }
+    },
+    {
+      "step": 93,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-settings-form",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": [
+          {
+            "id": "v-division",
+            "name": "Division",
+            "componentIds": [
+              "c-menu",
+              "c-division-feed",
+              "c-helped-mark",
+              "c-resource-form",
+              "c-idea-form"
+            ]
+          },
+          {
+            "id": "v-my-posts",
+            "name": "My posts",
+            "componentIds": [
+              "c-menu",
+              "c-my-posts"
+            ]
+          },
+          {
+            "id": "v-settings",
+            "name": "Settings",
+            "componentIds": [
+              "c-settings-form"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 94,
+      "kind": "question",
+      "question": {
+        "templateId": "T10",
+        "title": "Navigation sub-flow: chrome navigation over the views",
+        "prompt": "A page was added (Settings), so the menu is offered again: your current menu with Settings appended (Division, My posts, Settings) — keep it, change it, leave it as it is, or remove the menu? Declining keeps the current menu exactly as it is.",
+        "guidance": "Pages opened by selecting an item in a list (detail pages) are left out of the proposed menu — add one by hand under customize if you want it linked directly. Every page named here must already exist.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "menu (max 1)",
+          "forward-back (max 1)",
+          "direct (multiple)"
+        ],
+        "proposal": {
+          "navControlType": "menu",
+          "items": [
+            {
+              "viewId": "v-division"
+            },
+            {
+              "viewId": "v-my-posts"
+            },
+            {
+              "viewId": "v-settings"
+            }
+          ]
+        }
+      },
+      "answer": {
+        "decision": "keep-default"
+      }
+    },
+    {
+      "step": 95,
+      "kind": "event",
+      "event": {
+        "event": "new-line-of-thought"
+      }
+    },
+    {
+      "step": 96,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "id": "a4",
+        "text": "The division page also carries a division picker, so I can switch division on the page."
+      }
+    },
+    {
+      "step": 97,
+      "kind": "question",
+      "question": {
+        "templateId": "T3",
+        "target": "a4",
+        "answerId": "a4",
+        "title": "Classify the answer, by structural questions",
+        "prompt": "Q1 — Does this involve data — something stored in the user's PDS that can be created, read, updated, or deleted? Q2 — Is this something you do in the app, or something the app does on its own (display, present)?",
+        "responseMode": "closed-choice",
+        "choices": [
+          "substrate: data / non-data",
+          "actor: user / app",
+          "(neither — record it and move on)",
+          "(both — this reads data and has me act on it)"
+        ]
+      },
+      "answer": {
+        "substrate": "non-data",
+        "actor": "user"
+      }
+    },
+    {
+      "step": 98,
+      "kind": "question",
+      "question": {
+        "templateId": "T3.5",
+        "target": "a4",
+        "answerId": "a4",
+        "title": "Set requirement granularity",
+        "prompt": "Want to keep this as one thing your app does, or break it into the specific pieces? You can always split it later.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep-as-one",
+          "break-down"
+        ]
+      },
+      "answer": {
+        "mode": "keep-as-one",
+        "requirements": [
+          {
+            "id": "r7",
+            "type": "do-ui",
+            "description": "Pick a division to browse on the division page (a picker over the seven divisions), starting on my default division."
+          }
+        ]
+      }
+    },
+    {
+      "step": 99,
+      "kind": "question",
+      "question": {
+        "templateId": "T4",
+        "target": "r7",
+        "answerId": "a4",
+        "title": "Define a user-action requirement (verb/object)",
+        "prompt": "What's the verb — what action is the user performing? And what's the object — what thing is the action on?",
+        "responseMode": [
+          "select-from-prior-text",
+          "free-text"
+        ]
+      },
+      "answer": {
+        "description": "Pick a division to browse on the division page (a picker over the seven divisions), starting on my default division."
+      }
+    },
+    {
+      "step": 100,
+      "kind": "question",
+      "question": {
+        "templateId": "T2",
+        "title": "Capture a free-text intent",
+        "prompt": "In your own words — what's something a user should be able to do in this app? (know-led: …what should a user be able to learn or look up?; re-offers: is there anything else this app should do? — with a \"that's everything\" exit)",
+        "responseMode": [
+          "free-text",
+          "closed-choice"
+        ]
+      },
+      "answer": {
+        "done": true
+      }
+    },
+    {
+      "step": 101,
+      "kind": "question",
+      "question": {
+        "templateId": "T15",
+        "target": "r7",
+        "answerId": "a4",
+        "title": "Group requirements into components",
+        "prompt": "Is <this input> part of <the thing it drives>, or its own reusable piece used elsewhere?",
+        "guidance": "If this input exists only to drive this one display, they usually work best as a single piece. If it might drive other things, stands on its own, or you'd reuse it elsewhere, keep them separate — separate pieces can use the framework's ready-made displays and can be rewired later. Folding this into the existing piece makes one combined piece the framework has no ready-made display for — you'd describe it yourself; keeping it separate and wiring it keeps both halves ready-made and records the connection.",
+        "responseMode": "closed-choice",
+        "choices": [
+          "one integrated component",
+          "two linked components",
+          "attach it to an existing component",
+          "keep it separate, and wire it"
+        ]
+      },
+      "answer": {
+        "groups": [
+          {
+            "componentId": "c-division-picker",
+            "name": "Division picker",
+            "requirementIds": [
+              "r7"
+            ]
+          }
+        ],
+        "wire": {
+          "inputComponentId": "c-division-picker"
+        }
+      }
+    },
+    {
+      "step": 102,
+      "kind": "question",
+      "question": {
+        "templateId": "T12",
+        "target": "c-division-picker",
+        "answerId": "a4",
+        "title": "Choose a component's realization",
+        "prompt": "How should <this component> look and work — one of the framework's building blocks, a community (Inlay) component, composed content, or something the framework doesn't cover yet?",
+        "guidance": "Picking 'something not covered yet' means describing the component in your words — the framework then can't derive its display the way it can for a building block. That's a fair trade for a custom shape; accept it to finish with it, or choose a building block if one fits.",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text",
+          "free-text"
+        ],
+        "choices": [
+          "list",
+          "detail",
+          "form",
+          "table",
+          "card",
+          "menu",
+          "text",
+          "checklist",
+          "forward-back",
+          "direct",
+          "an Inlay component (by reference)",
+          "composed content blocks (heading / paragraph / infoBox / image / external-media)",
+          "something not covered yet (open)"
+        ]
+      },
+      "answer": {
+        "realization": "open",
+        "description": "A picker over the seven divisions (anxiety, depression, grief, recovery, neurodivergence, relationships, general); its current value is the division the feed shows.",
+        "acceptAsTerminal": true,
+        "inputs": [
+          {
+            "name": "division",
+            "type": {
+              "field": {
+                "dataTypeId": "dt-resource",
+                "field": "division"
+              }
+            },
+            "startsFrom": {
+              "dataTypeId": "dt-settings",
+              "field": "defaultDivision"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 103,
+      "kind": "question",
+      "question": {
+        "templateId": "T11",
+        "target": "c-division-picker",
+        "answerId": "a4",
+        "title": "Parameter edge: drill-down / input→read",
+        "prompt": "A — When someone selects an item in <this list>, what happens? B — When someone supplies a value in <this input>, which read does it drive?",
+        "responseMode": [
+          "closed-choice",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "open a detail view",
+          "nothing"
+        ]
+      },
+      "answer": {
+        "species": "input-to-read",
+        "readComponentId": "c-division-feed",
+        "input": "division"
+      }
+    },
+    {
+      "step": 104,
+      "kind": "question",
+      "question": {
+        "templateId": "T20",
+        "target": "c-division-picker",
+        "note": "unassigned",
+        "title": "Form views: name views and place components",
+        "prompt": "One page holds everything so far — keep it that way, rename it, or split into more views and place each piece?",
+        "responseMode": [
+          "closed-choice",
+          "free-text",
+          "select-from-prior-text"
+        ],
+        "choices": [
+          "keep the one-view default",
+          "split into views"
+        ]
+      },
+      "answer": {
+        "decision": "split",
+        "views": [
+          {
+            "id": "v-division",
+            "name": "Division",
+            "componentIds": [
+              "c-menu",
+              "c-division-picker",
+              "c-division-feed",
+              "c-helped-mark",
+              "c-resource-form",
+              "c-idea-form"
+            ]
+          },
+          {
+            "id": "v-my-posts",
+            "name": "My posts",
+            "componentIds": [
+              "c-menu",
+              "c-my-posts"
+            ]
+          },
+          {
+            "id": "v-settings",
+            "name": "Settings",
+            "componentIds": [
+              "c-menu",
+              "c-settings-form"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "step": 105,
+      "kind": "event",
+      "event": {
+        "event": "request-generation"
+      }
+    }
+  ],
+  "appspec": {
+    "appspec": "0",
+    "app": {
+      "name": "Mental health community",
+      "description": "A public community for people dealing with mental-health concerns, organized into divisions, one per kind of concern. In a division people post resources (a book, an article, a practice, a person, a service, an app, with a link and a line on why it helped) and ideas (a thought, a thing that helped, a question for others). Anyone can mark a resource or an idea \"this helped me\"; the count and who marked it show beside the post, so useful things rise. Each person can set a default division so the app opens where they care about."
+    },
+    "archetype": "mixed",
+    "answers": [
+      {
+        "id": "a1",
+        "text": "People share mental-health resources and ideas, each in a division for one kind of concern, and mark the ones that helped them."
+      },
+      {
+        "id": "a2",
+        "text": "I can see what I have posted."
+      },
+      {
+        "id": "a3",
+        "text": "The app remembers which division I want to see first."
+      },
+      {
+        "id": "a4",
+        "text": "The division page also carries a division picker, so I can switch division on the page."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "r1",
+        "type": "read",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "Browse a division: its resources and ideas, newest first, each with its \"this helped me\" count and the names of who marked it.",
+        "dataTypeIds": [
+          "dt-resource",
+          "dt-idea",
+          "dt-helped"
+        ],
+        "readIds": [
+          "m-get-division-feed"
+        ]
+      },
+      {
+        "id": "r2",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "Post a resource in a division: a title, a type (book, article, practice, person, service, app, other), an optional link, and an optional line on why it helped.",
+        "dataTypeIds": [
+          "dt-resource"
+        ]
+      },
+      {
+        "id": "r3",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "Post an idea in a division: a thought, a thing that helped, or a question for others, as text.",
+        "dataTypeIds": [
+          "dt-idea"
+        ]
+      },
+      {
+        "id": "r4",
+        "type": "do-data",
+        "answerIds": [
+          "a1"
+        ],
+        "description": "Mark a resource or an idea \"this helped me\" — one mark per person per post.",
+        "dataTypeIds": [
+          "dt-helped"
+        ]
+      },
+      {
+        "id": "r5",
+        "type": "read",
+        "answerIds": [
+          "a2"
+        ],
+        "description": "See what I have posted: my own resources and ideas, as one list.",
+        "dataTypeIds": [
+          "dt-resource",
+          "dt-idea"
+        ]
+      },
+      {
+        "id": "r6",
+        "type": "do-data",
+        "answerIds": [
+          "a3"
+        ],
+        "description": "Set my default division, the one the app opens on.",
+        "dataTypeIds": [
+          "dt-settings"
+        ]
+      },
+      {
+        "id": "r7",
+        "type": "do-ui",
+        "answerIds": [
+          "a4"
+        ],
+        "description": "Pick a division to browse on the division page (a picker over the seven divisions), starting on my default division."
+      }
+    ],
+    "dataTypes": [
+      {
+        "id": "dt-resource",
+        "name": "Resource",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "enum",
+            "values": [
+              "book",
+              "article",
+              "practice",
+              "person",
+              "service",
+              "app",
+              "other"
+            ],
+            "required": true
+          },
+          {
+            "name": "link",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "why",
+            "type": "text",
+            "required": false
+          },
+          {
+            "name": "division",
+            "type": "enum",
+            "values": [
+              "anxiety",
+              "depression",
+              "grief",
+              "recovery",
+              "neurodivergence",
+              "relationships",
+              "general"
+            ],
+            "required": true
+          },
+          {
+            "name": "createdAt",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "mergeIdentity": "per-record"
+      },
+      {
+        "id": "dt-idea",
+        "name": "Idea",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "body",
+            "type": "text",
+            "required": true
+          },
+          {
+            "name": "division",
+            "type": "enum",
+            "values": [
+              "anxiety",
+              "depression",
+              "grief",
+              "recovery",
+              "neurodivergence",
+              "relationships",
+              "general"
+            ],
+            "required": true
+          },
+          {
+            "name": "createdAt",
+            "type": "date",
+            "required": true
+          }
+        ],
+        "mergeIdentity": "per-record"
+      },
+      {
+        "id": "dt-helped",
+        "name": "Helped",
+        "cardinality": "collection",
+        "source": "new",
+        "fields": [
+          {
+            "name": "resource",
+            "type": "reference",
+            "refTarget": "dt-resource",
+            "required": false
+          },
+          {
+            "name": "idea",
+            "type": "reference",
+            "refTarget": "dt-idea",
+            "required": false
+          }
+        ]
+      },
+      {
+        "id": "dt-settings",
+        "name": "Settings",
+        "cardinality": "singleton",
+        "source": "new",
+        "fields": [
+          {
+            "name": "defaultDivision",
+            "type": "enum",
+            "values": [
+              "anxiety",
+              "depression",
+              "grief",
+              "recovery",
+              "neurodivergence",
+              "relationships",
+              "general"
+            ],
+            "required": true
+          }
+        ]
+      }
+    ],
+    "reads": [
+      {
+        "id": "m-get-division-feed",
+        "name": "getDivisionFeed",
+        "description": "A division's resources and ideas as one list, gathered from everyone's repos, sorted newest first by each post's createdAt; which division is the read's division input (one value of the division field), which starts from the reader's own Settings.defaultDivision so the page opens on their default. Each post carries how many Helped records point at it and who wrote them.",
+        "returns": {
+          "dataTypeIds": [
+            "dt-resource",
+            "dt-idea"
+          ],
+          "list": true
+        },
+        "inputs": [
+          {
+            "name": "division",
+            "type": {
+              "field": {
+                "dataTypeId": "dt-resource",
+                "field": "division"
+              }
+            },
+            "startsFrom": {
+              "dataTypeId": "dt-settings",
+              "field": "defaultDivision"
+            }
+          }
+        ],
+        "rowFacet": {
+          "dataTypeId": "dt-helped",
+          "count": true,
+          "authors": true
+        },
+        "orderBy": {
+          "field": "createdAt",
+          "direction": "desc"
+        },
+        "from": "network",
+        "answeredBy": {
+          "contract": "declared"
+        }
+      }
+    ],
+    "components": [
+      {
+        "id": "c-division-feed",
+        "name": "Division feed",
+        "bindings": {
+          "requirementIds": [
+            "r1"
+          ],
+          "dataTypeIds": [
+            "dt-resource",
+            "dt-idea",
+            "dt-helped"
+          ],
+          "readIds": [
+            "m-get-division-feed"
+          ]
+        },
+        "componentType": "list",
+        "origin": "first-party"
+      },
+      {
+        "id": "c-resource-form",
+        "name": "Post a resource",
+        "bindings": {
+          "requirementIds": [
+            "r2"
+          ],
+          "dataTypeIds": [
+            "dt-resource"
+          ]
+        },
+        "componentType": "form",
+        "origin": "first-party"
+      },
+      {
+        "id": "c-idea-form",
+        "name": "Post an idea",
+        "bindings": {
+          "requirementIds": [
+            "r3"
+          ],
+          "dataTypeIds": [
+            "dt-idea"
+          ]
+        },
+        "componentType": "form",
+        "origin": "first-party"
+      },
+      {
+        "id": "c-helped-mark",
+        "name": "Mark helped",
+        "bindings": {
+          "requirementIds": [
+            "r4"
+          ],
+          "dataTypeIds": [
+            "dt-helped"
+          ]
+        },
+        "componentType": "form",
+        "origin": "first-party"
+      },
+      {
+        "id": "c-my-posts",
+        "name": "My posts",
+        "bindings": {
+          "requirementIds": [
+            "r5"
+          ],
+          "dataTypeIds": [
+            "dt-resource",
+            "dt-idea"
+          ],
+          "union": {
+            "memberTypeIds": [
+              "dt-resource",
+              "dt-idea"
+            ],
+            "renderBy": "createdAt"
+          }
+        },
+        "componentType": "list",
+        "origin": "first-party"
+      },
+      {
+        "id": "c-menu",
+        "name": "Menu",
+        "componentType": "menu",
+        "origin": "first-party",
+        "bindings": {
+          "viewIds": [
+            "v-division",
+            "v-my-posts",
+            "v-settings"
+          ],
+          "nav": {
+            "navControlType": "menu",
+            "items": [
+              {
+                "viewId": "v-division"
+              },
+              {
+                "viewId": "v-my-posts"
+              },
+              {
+                "viewId": "v-settings"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "c-settings-form",
+        "name": "Settings",
+        "bindings": {
+          "requirementIds": [
+            "r6"
+          ],
+          "dataTypeIds": [
+            "dt-settings"
+          ]
+        },
+        "componentType": "form",
+        "origin": "first-party"
+      },
+      {
+        "id": "c-division-picker",
+        "name": "Division picker",
+        "bindings": {
+          "requirementIds": [
+            "r7"
+          ]
+        },
+        "componentType": "open",
+        "openDescription": "A picker over the seven divisions (anxiety, depression, grief, recovery, neurodivergence, relationships, general); its current value is the division the feed shows.",
+        "acceptedAsTerminal": true,
+        "inputs": [
+          {
+            "name": "division",
+            "type": {
+              "field": {
+                "dataTypeId": "dt-resource",
+                "field": "division"
+              }
+            },
+            "startsFrom": {
+              "dataTypeId": "dt-settings",
+              "field": "defaultDivision"
+            }
+          }
+        ],
+        "parameterizes": {
+          "target": "c-division-feed",
+          "input": "division"
+        }
+      }
+    ],
+    "views": [
+      {
+        "id": "v-division",
+        "name": "Division",
+        "componentIds": [
+          "c-menu",
+          "c-division-picker",
+          "c-division-feed",
+          "c-helped-mark",
+          "c-resource-form",
+          "c-idea-form"
+        ]
+      },
+      {
+        "id": "v-my-posts",
+        "name": "My posts",
+        "componentIds": [
+          "c-menu",
+          "c-my-posts"
+        ]
+      },
+      {
+        "id": "v-settings",
+        "name": "Settings",
+        "componentIds": [
+          "c-menu",
+          "c-settings-form"
+        ]
+      }
+    ]
+  }
+}

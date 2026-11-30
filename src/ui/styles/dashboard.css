@@ -1,0 +1,265 @@
+/*
+ * The dashboard's shelf, its tiles and the delete confirm (§ 7 item 1 point 5, § 1 item 3,
+ * § 7 item 14 point 5; mockups/ui-13-dashboard-modes.html form A, situations 4 and 6). The
+ * shelf sits under the header, since nothing else is on the dashboard yet (entry 31). Each
+ * value a theme token.
+ */
+@layer components {
+  .sheet:has(> .dashboard) {
+    display: block;
+    padding: 0;
+  }
+
+  .dashboard {
+    padding: var(--space-shelf-y) var(--space-shelf-x) var(--space-shelf-after);
+    background: var(--color-surface);
+    border-block-start: var(--line-thin) solid var(--color-accent);
+  }
+
+  .shelf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-shelf-head-gap);
+    margin-block-end: var(--space-shelf-head-after);
+  }
+
+  .shelf-heading {
+    font-size: var(--font-size-shelf-heading);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .shelf-heading:focus {
+    outline: none;
+  }
+
+  .shelf-line {
+    font-size: var(--font-size-shelf-line);
+    color: var(--color-text-2);
+  }
+
+  .shelf-failure {
+    margin-block-end: var(--space-shelf-head-after);
+    padding: var(--space-fail-y) var(--space-fail-x);
+    font-size: var(--font-size-fail);
+    color: var(--color-text);
+    background: var(--color-error-glow);
+    border-inline-start: var(--line-notice) solid var(--color-error);
+  }
+
+  .shelf-failure[hidden] {
+    display: none;
+  }
+
+  .shelf-failure-heading {
+    font-weight: 600;
+  }
+
+  .shelf-failure-list {
+    padding-inline-start: var(--space-4);
+    list-style: disc;
+  }
+
+  .shelf-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-tiles-gap);
+    padding: 0;
+    list-style: none;
+  }
+
+  .shelf-slot {
+    display: flex;
+  }
+
+  .shelf-tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-tile-meta-gap);
+    inline-size: var(--width-tile);
+    min-block-size: var(--size-tile-min-h);
+    padding: var(--space-tile-y) var(--space-tile-x);
+    font-size: var(--font-size-shelf-line);
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-md);
+  }
+
+  .shelf-tile.is-openable {
+    cursor: pointer;
+  }
+
+  .shelf-tile.is-new {
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-shelf-heading);
+    color: var(--color-text-2);
+    background: none;
+    border-style: dashed;
+    cursor: pointer;
+  }
+
+  .shelf-tile.is-new:hover,
+  .shelf-tile.is-openable:hover {
+    border-color: var(--color-accent-line);
+  }
+
+  .tile-thumb {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-thumb-gap);
+    block-size: var(--size-thumb-h);
+    margin-block-end: var(--space-tile-meta-gap);
+    padding: var(--space-thumb);
+    overflow: hidden;
+    background: var(--color-bg);
+    border-radius: var(--radius-sm);
+  }
+
+  .tile-thumb-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-thumb-gap);
+    min-inline-size: 0;
+  }
+
+  .tile-thumb-box {
+    padding: var(--space-thumb-box-y) var(--space-thumb-box-x);
+    overflow: hidden;
+    font-size: var(--font-size-thumb);
+    line-height: var(--line-height-tile-meta);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--color-text-2);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-pic-bar);
+  }
+
+  .tile-thumb-column[data-kind="components"] .tile-thumb-box {
+    border-color: var(--color-accent-line);
+  }
+
+  .tile-name {
+    font-size: var(--font-size-tile-name);
+    font-weight: 600;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
+  }
+
+  .tile-meta {
+    font-size: var(--font-size-tile-meta);
+    line-height: var(--line-height-tile-meta);
+    color: var(--color-text-3);
+  }
+
+  .tile-meta.is-warn {
+    color: var(--color-warn);
+  }
+
+  .tile-meta.is-error {
+    color: var(--color-error);
+  }
+
+  .tile-meta[hidden] {
+    display: none;
+  }
+
+  .tile-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-tile-actions-gap);
+    margin-block-start: auto;
+    padding-block-start: var(--space-tile-meta-gap);
+  }
+
+  .tile-link {
+    padding: 0;
+    font-size: var(--font-size-tile-meta);
+    color: var(--color-accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .tile-x {
+    margin-inline-start: auto;
+    padding: 0 var(--space-1);
+    font-size: var(--font-size-tile-name);
+    color: var(--color-text-3);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .tile-x:hover {
+    color: var(--color-text);
+  }
+
+  /* The delete confirm in the tile's place, the tile widening to hold it, in the error color. */
+  .shelf-tile.is-confirm {
+    inline-size: var(--width-tile-confirm);
+    background: var(--color-elevated);
+    border-color: var(--color-error);
+  }
+
+  .tile-confirm-sentence {
+    font-size: var(--font-size-shelf-line);
+    line-height: var(--line-height-tile-confirm);
+    color: var(--color-text);
+  }
+
+  .tile-confirm-sentence b {
+    font-weight: 600;
+  }
+
+  .is-confirm .tile-actions {
+    gap: var(--space-2);
+  }
+
+  .tile-typed {
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--space-typed-y) var(--space-typed-x);
+    font: inherit;
+    font-size: var(--font-size-tile-typed);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .tile-typed::placeholder {
+    color: var(--color-text-3);
+  }
+
+  .is-confirm .button {
+    padding: var(--space-small-button-y) var(--space-small-button-x);
+    font-size: var(--font-size-xs);
+  }
+
+  .button.tile-delete {
+    color: var(--color-error);
+    border-color: var(--color-error);
+  }
+}
+
+@layer phone {
+  /* Below the phone breakpoint the shelf is one column, each tile at full width (§ 7 item 14). */
+  @media (width < 1024px) {
+    .dashboard {
+      padding-inline: var(--phone-gutter);
+    }
+
+    .shelf-tiles {
+      flex-direction: column;
+    }
+
+    .shelf-tile,
+    .shelf-tile.is-confirm {
+      inline-size: 100%;
+    }
+  }
+}

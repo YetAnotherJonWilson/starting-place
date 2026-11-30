@@ -1,0 +1,742 @@
+/**
+ * One file per component (`builder/generator-spec.md` § 1 point 1, in appspec-design), its
+ * code by its kind (`notes/experiment-log.md` entry 40 point 2; `../plan.ts`). The old
+ * generator's `components/` and `views/ViewPage.ts` were the reference; none of it is carried
+ * as code.
+ */
+
+import type { ContentNode } from "../../types/appspec";
+import { comment, json, lit } from "../code";
+import { shortName, type ComponentPlan, type ProjectPlan } from "../plan";
+
+const VIEW_CONTEXT = `import type { ViewContext } from '../router.js';`;
+
+function header(p: ComponentPlan, what: string): string {
+  return `/**
+ * ${comment(p.component.name)} — ${what}
+ */
+`;
+}
+
+function childImports(plan: ProjectPlan, p: ComponentPlan): { imports: string; list: string } {
+  const children = p.children
+    .map((id) => plan.components.find((c) => c.component.id === id))
+    .filter((c) => c !== undefined);
+  return {
+    imports: [...new Set(children.map((c) => `import { ${c.fn} } from './${c.file}.js';`))].join("\n"),
+    list: children.map((c) => c.fn).join(", "),
+  };
+}
+
+export function componentTs(plan: ProjectPlan, p: ComponentPlan): string {
+  switch (p.kind) {
+    case "list":
+    case "table":
+    case "card":
+      return recordsTs(plan, p);
+    case "checklist":
+      return checklistTs(plan, p);
+    case "form":
+      return formTs(plan, p);
+    case "detail":
+      return detailTs(p);
+    case "menu":
+      return menuTs(plan, p);
+    case "forward-back":
+      return forwardBackTs(plan, p);
+    case "direct":
+      return directTs(plan, p);
+    case "text":
+      return textTs(p);
+    case "group":
+      return groupTs(plan, p);
+    case "inlay":
+      return inlayComponentTs(p);
+    case "placeholder":
+      return placeholderTs(plan, p);
+  }
+}
+
+// ── Records: list, table, card ─────────────────────────────────────────
+
+/**
+ * The generated function that picks the records a component shows: its type's (or its
+ * union's members'), narrowed to the ones pointing at the record the view is opened with
+ * when its type has such a reference, and sorted by the union's shared field or the read's
+ * declared order.
+ */
+function recordsShownFn(plan: ProjectPlan, p: ComponentPlan): string {
+  const lines: string[] = [];
+  lines.push(`function recordsShown(${filtersByOpened(plan, p) ? "ctx" : "_ctx"}: ViewContext): Row[] {`);
+  lines.push(`  let rows: Row[] = [];`);
+  for (const t of p.types) {
+    lines.push(`  for (const record of storeManager.getRecords(${lit(t.key)})) rows.push({ key: ${lit(t.key)}, record });`);
+  }
+
+  // The reference fields, by the type they point at.
+  const byTarget = new Map<string, { key: string; fields: string[] }[]>();
+  for (const t of p.types) {
+    for (const f of t.type.fields) {
+      if (f.type !== "reference" && f.type !== "list-of-reference") continue;
+      const target = plan.types.find((x) => x.type.id === f.refTarget);
+      if (!target) continue;
+      const list = byTarget.get(target.key) ?? [];
+      const entry = list.find((e) => e.key === t.key);
+      if (entry) entry.fields.push(f.name);
+      else list.push({ key: t.key, fields: [f.name] });
+      byTarget.set(target.key, list);
+    }
+  }
+  if (byTarget.size > 0) {
+    lines.push(`  // Narrowed to the records pointing at the one the view is opened with.`);
+    lines.push(`  const opened = ctx.opened;`);
+    for (const [target, entries] of byTarget) {
+      const test = entries
+        .map((e) => `(row.key !== ${lit(e.key)} || ${e.fields.map((f) => `refersTo(row.record.value[${lit(f)}], uri)`).join(" || ")})`)
+        .join(" && ");
+      lines.push(`  if (opened && opened.key === ${lit(target)}) {`);
+      lines.push(`    const uri = opened.record.uri;`);
+      lines.push(`    rows = rows.filter((row) => ${test});`);
+      lines.push(`  }`);
+    }
+  }
+
+  const union = p.component.bindings.union;
+  const read = (p.component.bindings.readIds ?? [])
+    .map((id) => (plan.spec.reads ?? []).find((r) => r.id === id))
+    .find((r) => r?.orderBy);
+  const order = union ? { field: union.renderBy, direction: "asc" } : read?.orderBy;
+  if (order) {
+    const sign = order.direction === "desc" ? "-" : "";
+    lines.push(`  rows.sort((a, b) => ${sign}compareValues(a.record.value[${lit(order.field)}], b.record.value[${lit(order.field)}]));`);
+  }
+  lines.push(`  return rows;`);
+  lines.push(`}`);
+  if (order) {
+    lines.push(`
+function compareValues(a: unknown, b: unknown): number {
+  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  return String(a ?? '').localeCompare(String(b ?? ''));
+}`);
+  }
+  return lines.join("\n");
+}
+
+function filtersByOpened(plan: ProjectPlan, p: ComponentPlan): boolean {
+  return usesRefersTo(plan, p);
+}
+
+function usesRefersTo(plan: ProjectPlan, p: ComponentPlan): boolean {
+  return p.types.some((t) =>
+    t.type.fields.some((f) => (f.type === "reference" || f.type === "list-of-reference") && plan.types.some((x) => x.type.id === f.refTarget)),
+  );
+}
+
+function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const opens = p.opensView;
+  const uiNames = ["emptyNote", "recordLabel"];
+  if (usesRefersTo(plan, p)) uiNames.push("refersTo");
+  if (p.kind === "list") uiNames.push("recordSummary");
+  if (p.kind === "table") uiNames.push("shownFields", "showValue");
+  if (p.kind === "card") uiNames.push("recordFields");
+
+  const label = opens
+    ? `    const label = document.createElement('a');
+    label.className = 'record-open';
+    label.href = ctx.router.href(OPENS_VIEW, record);
+    label.textContent = recordLabel(info, record);`
+    : `    const label = document.createElement('span');
+    label.className = 'record-label';
+    label.textContent = recordLabel(info, record);`;
+
+  let draw: string;
+  if (p.kind === "list") {
+    draw = `    const list = document.createElement('ul');
+    list.className = 'record-list';
+    for (const { key, record } of rows) {
+      const info = TYPES[key];
+      const item = document.createElement('li');
+      item.className = 'record-list-item';
+  ${label.replace(/\n/g, "\n  ")}
+      item.appendChild(label);
+      const summary = recordSummary(info, record);
+      if (summary) {
+        const line = document.createElement('div');
+        line.className = 'record-summary';
+        line.textContent = summary;
+        item.appendChild(line);
+      }
+      list.appendChild(item);
+    }
+    container.replaceChildren(list);`;
+  } else if (p.kind === "table") {
+    draw = `    const columns = shownFields(TYPES[SHOWN[0]!]);
+    const table = document.createElement('table');
+    table.className = 'record-table';
+    const head = table.createTHead().insertRow();
+    for (const column of columns) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = column.label;
+      head.appendChild(th);
+    }
+    const body = table.createTBody();
+    for (const { key, record } of rows) {
+      const info = TYPES[key];
+      const row = body.insertRow();
+      columns.forEach((column, i) => {
+        const cell = row.insertCell();
+        if (i === 0) {
+  ${label.replace(/\n/g, "\n    ")}
+          cell.appendChild(label);
+        } else {
+          cell.textContent = showValue(column, record.value[column.name]);
+        }
+      });
+    }
+    container.replaceChildren(table);`;
+  } else {
+    draw = `    const cards = document.createElement('div');
+    cards.className = 'record-cards';
+    for (const { key, record } of rows) {
+      const info = TYPES[key];
+      const card = document.createElement('article');
+      card.className = 'record-card';
+      const heading = document.createElement('h3');
+  ${label.replace(/\n/g, "\n  ")}
+      heading.appendChild(label);
+      card.append(heading, recordFields(info, record));
+      cards.appendChild(card);
+    }
+    container.replaceChildren(cards);`;
+  }
+
+  return `${header(p, p.kind)}
+${VIEW_CONTEXT}
+import { storeManager } from '../store.js';
+import { TYPES, type AppRecord, type TypeKey } from '../atproto/types.js';
+import { ${uiNames.sort().join(", ")} } from '../ui.js';
+
+interface Row {
+  key: TypeKey;
+  record: AppRecord;
+}
+
+${p.kind === "table" ? `/** The record types shown; the table's columns are the first one's fields. */\nconst SHOWN: TypeKey[] = ${JSON.stringify(p.types.map((t) => t.key))};\n` : ""}${opens ? `\n/** The view a record opens in. */\nconst OPENS_VIEW = ${lit(opens)};\n` : ""}
+${recordsShownFn(plan, p)}
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const draw = (): void => {
+    const rows = recordsShown(ctx);
+    if (rows.length === 0) {
+      container.replaceChildren(emptyNote());
+      return;
+    }
+${draw}
+  };
+  draw();
+  ctx.onLeave(storeManager.subscribe(draw));
+}
+`;
+}
+
+// ── Checklist ─────────────────────────────────────────────────────────
+
+function checklistTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const t = p.types[0]!;
+  const c = p.checklist!;
+  const on = c.checkedValue !== undefined ? lit(c.checkedValue) : "true";
+  const off = c.uncheckedValue !== undefined ? lit(c.uncheckedValue) : "false";
+  const uiNames = ["emptyNote", "showStatusIn"];
+  if (usesRefersTo(plan, p)) uiNames.push("refersTo");
+  return `${header(p, "checklist")}
+${VIEW_CONTEXT}
+import { storeManager } from '../store.js';
+import { deleteRecord, saveRecord } from '../atproto/api.js';
+import type { AppRecord, TypeKey } from '../atproto/types.js';
+import { ${uiNames.sort().join(", ")} } from '../ui.js';
+
+interface Row {
+  key: TypeKey;
+  record: AppRecord;
+}
+
+const KEY: TypeKey = ${lit(t.key)};
+/** The field shown as each row's label. */
+const LABEL_FIELD = ${lit(c.labelField)};
+/** The field the checkbox reads and writes, and its two values. */
+const CHECKED_FIELD = ${lit(c.checkedField)};
+const CHECKED: unknown = ${on};
+const UNCHECKED: unknown = ${off};
+
+${recordsShownFn(plan, p)}
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const list = document.createElement('ul');
+  list.className = 'checklist-list';
+  const status = document.createElement('div');
+  status.className = 'status';
+  status.setAttribute('role', 'status');
+  status.hidden = true;
+  container.append(list, status);
+
+  const failed = (error: unknown): void => {
+    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+    showStatusIn(status, \`Could not save: \${errorMsg}\`, true);
+  };
+
+  const draw = (): void => {
+    const rows = recordsShown(ctx);
+    if (rows.length === 0) {
+      list.replaceChildren(emptyNote());
+      return;
+    }
+    list.replaceChildren(
+      ...rows.map(({ record }, i) => {
+        const checked = record.value[CHECKED_FIELD] === CHECKED;
+        const label = String(record.value[LABEL_FIELD] ?? '');
+        const item = document.createElement('li');
+        item.className = checked ? 'checklist-item checklist-item-checked' : 'checklist-item';
+
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.id = \`${p.fn}-\${i}\`;
+        box.checked = checked;
+        box.addEventListener('change', async () => {
+          try {
+            const value = { ...record.value, [CHECKED_FIELD]: box.checked ? CHECKED : UNCHECKED };
+            storeManager.putRecord(KEY, await saveRecord(KEY, value, record.uri));
+          } catch (error) {
+            box.checked = !box.checked;
+            failed(error);
+          }
+        });
+
+        const text = document.createElement('label');
+        text.className = 'checklist-item-label';
+        text.htmlFor = box.id;
+        text.textContent = label;
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'checklist-delete-btn';
+        remove.textContent = 'Delete';
+        remove.setAttribute('aria-label', \`Delete \${label}\`);
+        remove.addEventListener('click', async () => {
+          try {
+            await deleteRecord(KEY, record.uri);
+            storeManager.removeRecord(KEY, record.uri);
+          } catch (error) {
+            failed(error);
+          }
+        });
+
+        item.append(box, text, remove);
+        return item;
+      }),
+    );
+  };
+  draw();
+  ctx.onLeave(storeManager.subscribe(draw));
+}
+`;
+}
+
+// ── Form ──────────────────────────────────────────────────────────────
+
+function formTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const t = p.types[0]!;
+  const singleton = t.type.cardinality === "singleton";
+  const fixed = t.type.fields
+    .filter((f) => f.type === "reference")
+    .map((f) => ({ field: f.name, target: plan.types.find((x) => x.type.id === (f.type === "reference" ? f.refTarget : ""))?.key }))
+    .filter((x): x is { field: string; target: string } => x.target !== undefined);
+  const fixedLines = fixed
+    .map(
+      (x) => `  if (opened && opened.key === ${lit(x.target)}) fixed[${lit(x.field)}] = { uri: opened.record.uri, cid: opened.record.cid };`,
+    )
+    .join("\n");
+
+  return `${header(p, "form")}
+${VIEW_CONTEXT}
+import { storeManager } from '../store.js';
+import { ${singleton ? "saveRecord" : "deleteRecord, saveRecord"} } from '../atproto/api.js';
+import { TYPES, type AppRecord, type TypeKey } from '../atproto/types.js';
+import { ${singleton ? "" : "createButton, "}fieldInput, missingRequired, showStatusIn, type FieldInput } from '../ui.js';
+
+const KEY: TypeKey = ${lit(t.key)};
+
+export function ${p.fn}(container: HTMLElement, ${singleton && fixed.length === 0 ? "_ctx" : "ctx"}: ViewContext): void {
+  const info = TYPES[KEY];
+${singleton && fixed.length === 0 ? "" : "  const opened = ctx.opened;\n"}
+  // The record this form edits: ${singleton ? "the person's one record" : "the one the view is opened with"}, if any.
+  let editing: AppRecord | null = ${singleton ? "storeManager.getRecords(KEY)[0] ?? null" : "opened && opened.key === KEY ? opened.record : null"};
+
+  // Fields filled from the record the view is opened with.
+  const fixed: Record<string, unknown> = {};
+${fixedLines}
+
+  const form = document.createElement('form');
+  form.className = 'record-form';
+  const fieldsEl = document.createElement('div');
+  const status = document.createElement('div');
+  status.className = 'status';
+  status.setAttribute('role', 'status');
+  status.hidden = true;
+
+  let inputs: FieldInput[] = [];
+  const build = (): void => {
+    inputs = info.fields
+      .filter((f) => !f.reserved && !(f.name in fixed))
+      .map((f) => fieldInput(f, editing?.value[f.name]));
+    fieldsEl.replaceChildren(...inputs.map((input) => input.element));
+  };
+  build();
+
+  const buttons = document.createElement('div');
+  buttons.className = 'form-buttons';
+  const save = document.createElement('button');
+  save.type = 'submit';
+  save.textContent = 'Save';
+  buttons.appendChild(save);
+${
+  singleton
+    ? ""
+    : `  if (editing) {
+    const record = editing;
+    buttons.appendChild(
+      createButton('Delete', 'danger', async () => {
+        try {
+          await deleteRecord(KEY, record.uri);
+          storeManager.removeRecord(KEY, record.uri);
+          history.back();
+        } catch (error) {
+          const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+          showStatusIn(status, \`Could not delete: \${errorMsg}\`, true);
+        }
+      }),
+    );
+  }
+`
+}
+  form.append(fieldsEl, buttons, status);
+  container.appendChild(form);
+
+  form.addEventListener('submit', async (e: Event) => {
+    e.preventDefault();
+    try {
+      const value: Record<string, unknown> = { ...(editing?.value ?? {}), ...fixed };
+      for (const input of inputs) {
+        const read = await input.read();
+        if (read === undefined) delete value[input.field.name];
+        else value[input.field.name] = read;
+      }
+      if (editing && info.editedMark) value[info.editedMark] = true;
+
+      const missing = missingRequired(info.fields, value);
+      if (missing) {
+        showStatusIn(status, \`\${missing.label} is required.\`, true);
+        return;
+      }
+
+      const saved = await saveRecord(KEY, value, editing?.uri);
+      storeManager.putRecord(KEY, saved);
+${
+  singleton
+    ? `      editing = saved;`
+    : `      if (editing) {
+        editing = saved;
+      } else {
+        build();
+      }`
+}
+      showStatusIn(status, 'Saved.');
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+      showStatusIn(status, \`Could not save: \${errorMsg}\`, true);
+    }
+  });
+}
+`;
+}
+
+// ── Detail ────────────────────────────────────────────────────────────
+
+function detailTs(p: ComponentPlan): string {
+  const t = p.types[0]!;
+  const singleton = t.type.cardinality === "singleton";
+  return `${header(p, "detail")}
+${VIEW_CONTEXT}
+import { storeManager } from '../store.js';
+import { TYPES, type AppRecord, type TypeKey } from '../atproto/types.js';
+import { emptyNote, recordFields, recordLabel } from '../ui.js';
+
+const KEY: TypeKey = ${lit(t.key)};
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const info = TYPES[KEY];
+  const draw = (): void => {
+    // The record the view is opened with, ${singleton ? "or the person's one record" : "as last saved"}.
+    const opened = ctx.opened && ctx.opened.key === KEY ? ctx.opened.record : null;
+    const record: AppRecord | null = opened
+      ? storeManager.getRecords(KEY).find((r) => r.uri === opened.uri) ?? opened
+      : ${singleton ? "storeManager.getRecords(KEY)[0] ?? null" : "null"};
+    if (!record) {
+      container.replaceChildren(emptyNote());
+      return;
+    }
+    const heading = document.createElement('h3');
+    heading.textContent = recordLabel(info, record);
+    container.replaceChildren(heading, recordFields(info, record));
+  };
+  draw();
+  ctx.onLeave(storeManager.subscribe(draw));
+}
+`;
+}
+
+// ── Inlay ─────────────────────────────────────────────────────────────
+
+/**
+ * A compiled Inlay component: its template filled from the record the view is opened with, or
+ * the person's one record of a type they keep one of; from no record when it shows none.
+ */
+function inlayComponentTs(p: ComponentPlan): string {
+  const inlay = p.inlay!;
+  const t = p.types[0];
+  const head = `${header(p, `Inlay component (${comment(p.component.inlayComponentRef ?? "")})`)}
+${VIEW_CONTEXT}
+import { renderInlay } from '../inlay.js';
+`;
+  const consts = `/** The component's template, compiled from its Inlay definition. */
+const TEMPLATE = ${lit(inlay.html)};
+/** The prop that receives the record's address. */
+const VIEW_PROP: string | null = ${JSON.stringify(inlay.viewProp)};
+`;
+  if (!t) {
+    return `${head}
+${consts}
+export function ${p.fn}(container: HTMLElement, _ctx: ViewContext): void {
+  renderInlay(container, TEMPLATE, null, VIEW_PROP);
+}
+`;
+  }
+  const singleton = t.type.cardinality === "singleton";
+  return `${head}import { storeManager } from '../store.js';
+import type { AppRecord, TypeKey } from '../atproto/types.js';
+import { emptyNote } from '../ui.js';
+
+const KEY: TypeKey = ${lit(t.key)};
+${consts}
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const draw = (): void => {
+    // The record the view is opened with, ${singleton ? "or the person's one record" : "as last saved"}.
+    const opened = ctx.opened && ctx.opened.key === KEY ? ctx.opened.record : null;
+    const record: AppRecord | null = opened
+      ? storeManager.getRecords(KEY).find((r) => r.uri === opened.uri) ?? opened
+      : ${singleton ? "storeManager.getRecords(KEY)[0] ?? null" : "null"};
+    if (!record) {
+      container.classList.remove('inlay-root');
+      container.replaceChildren(emptyNote());
+      return;
+    }
+    renderInlay(container, TEMPLATE, record, VIEW_PROP);
+  };
+  draw();
+  ctx.onLeave(storeManager.subscribe(draw));
+}
+`;
+}
+
+// ── Navigation ────────────────────────────────────────────────────────
+
+function viewTitle(plan: ProjectPlan, viewId: string): string {
+  return plan.views.find((v) => v.view.id === viewId)?.title ?? viewId;
+}
+
+function menuTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const nav = p.nav?.navControlType === "menu" ? p.nav : undefined;
+  const ids = nav ? nav.items.map((i) => i.viewId) : (p.component.bindings.viewIds ?? plan.views.map((v) => v.view.id));
+  const items = ids
+    .filter((id) => plan.views.some((v) => v.view.id === id))
+    .map((id) => ({ viewId: id, label: nav?.items.find((i) => i.viewId === id)?.label ?? viewTitle(plan, id) }));
+  const visibleOn = nav?.menuVisibleOn ?? null;
+  return `${header(p, "menu")}
+${VIEW_CONTEXT}
+
+const ITEMS = ${json(items)};
+
+/** The views that show the menu; all of them when null. */
+const VISIBLE_ON: string[] | null = ${json(visibleOn)};
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  if (VISIBLE_ON && !VISIBLE_ON.includes(ctx.viewId)) return;
+
+  const nav = document.createElement('nav');
+  nav.className = 'nav-menu';
+  nav.setAttribute('aria-label', ${lit(shortName(p.component.name))});
+
+  ITEMS.forEach((item) => {
+    const link = document.createElement('a');
+    link.href = ctx.router.href(item.viewId);
+    link.className = 'nav-menu-item';
+    link.textContent = item.label;
+    if (item.viewId === ctx.viewId) link.setAttribute('aria-current', 'page');
+    nav.appendChild(link);
+  });
+
+  container.appendChild(nav);
+}
+`;
+}
+
+function forwardBackTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const nav = p.nav?.navControlType === "forward-back" ? p.nav : undefined;
+  const order = (nav?.pageOrder ?? p.component.bindings.viewIds ?? plan.views.map((v) => v.view.id)).filter((id) =>
+    plan.views.some((v) => v.view.id === id),
+  );
+  return `${header(p, "forward-back")}
+${VIEW_CONTEXT}
+
+/** The views in sequence. */
+const PAGE_ORDER: string[] = ${json(order)};
+const PREV_LABEL = ${lit(nav?.prevLabel ?? "Back")};
+const NEXT_LABEL = ${lit(nav?.nextLabel ?? "Next")};
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const at = PAGE_ORDER.indexOf(ctx.viewId);
+  if (at < 0) return;
+
+  const nav = document.createElement('nav');
+  nav.className = 'nav-steps';
+  nav.setAttribute('aria-label', ${lit(shortName(p.component.name))});
+
+  const step = (viewId: string | undefined, label: string): HTMLElement => {
+    if (!viewId) return document.createElement('span');
+    const link = document.createElement('a');
+    link.href = ctx.router.href(viewId);
+    link.className = 'nav-menu-item';
+    link.textContent = label;
+    return link;
+  };
+  nav.append(step(PAGE_ORDER[at - 1], PREV_LABEL), step(PAGE_ORDER[at + 1], NEXT_LABEL));
+  container.appendChild(nav);
+}
+`;
+}
+
+function directTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const nav = p.nav?.navControlType === "direct" ? p.nav : undefined;
+  const links = (nav?.links ?? [])
+    .filter((l) => plan.views.some((v) => v.view.id === l.toViewId))
+    .map((l) => ({ fromViewId: l.fromViewId, toViewId: l.toViewId, label: l.label ?? viewTitle(plan, l.toViewId) }));
+  return `${header(p, "direct links")}
+${VIEW_CONTEXT}
+
+const LINKS = ${json(links)};
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const here = LINKS.filter((link) => link.fromViewId === ctx.viewId);
+  if (here.length === 0) return;
+
+  const nav = document.createElement('nav');
+  nav.className = 'nav-menu';
+  nav.setAttribute('aria-label', ${lit(shortName(p.component.name))});
+  for (const link of here) {
+    const a = document.createElement('a');
+    a.href = ctx.router.href(link.toViewId);
+    a.className = 'nav-menu-item';
+    a.textContent = link.label;
+    nav.appendChild(a);
+  }
+  container.appendChild(nav);
+}
+`;
+}
+
+// ── Content ───────────────────────────────────────────────────────────
+
+function textTs(p: ComponentPlan): string {
+  const nodes: ContentNode[] = p.component.contentNodes ?? [];
+  return `${header(p, "content")}
+${VIEW_CONTEXT}
+
+type ContentNode =
+  | { type: 'heading' | 'paragraph' | 'caption' | 'infoBox' | 'banner'; text: string }
+  | { type: 'image'; src: string; alt?: string }
+  | { type: 'external-media'; src: string; mediaKind: 'video' | 'audio'; title?: string };
+
+const NODES: ContentNode[] = ${json(nodes)};
+
+export function ${p.fn}(container: HTMLElement, _ctx: ViewContext): void {
+  for (const node of NODES) {
+    switch (node.type) {
+      case 'heading': {
+        const el = document.createElement('h3');
+        el.textContent = node.text;
+        container.appendChild(el);
+        break;
+      }
+      case 'image': {
+        const img = document.createElement('img');
+        img.className = 'content-image';
+        img.src = node.src;
+        img.alt = node.alt ?? '';
+        container.appendChild(img);
+        break;
+      }
+      case 'external-media': {
+        const media = document.createElement(node.mediaKind);
+        media.src = node.src;
+        media.controls = true;
+        if (node.title) media.title = node.title;
+        const link = document.createElement('a');
+        link.href = node.src;
+        link.textContent = node.title ?? node.src;
+        media.appendChild(link);
+        container.appendChild(media);
+        break;
+      }
+      default: {
+        const el = document.createElement(node.type === 'paragraph' ? 'p' : 'div');
+        if (node.type !== 'paragraph') el.className = \`content-\${node.type === 'infoBox' ? 'info-box' : node.type}\`;
+        el.textContent = node.text;
+        container.appendChild(el);
+      }
+    }
+  }
+}
+`;
+}
+
+// ── Group and placeholder ─────────────────────────────────────────────
+
+function groupTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const { imports, list } = childImports(plan, p);
+  return `${header(p, "component group")}
+${VIEW_CONTEXT}
+import { renderPart, type RenderPart } from '../ui.js';
+${imports}
+
+/** The group's children, in order. */
+const CHILDREN: RenderPart[] = [${list}];
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  for (const render of CHILDREN) renderPart(container, render, ctx);
+}
+`;
+}
+
+function placeholderTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const { imports, list } = childImports(plan, p);
+  const hasChildren = list.length > 0;
+  return `${header(p, "placeholder")}
+${VIEW_CONTEXT}
+import { renderPlaceholder${hasChildren ? ", renderPart, type RenderPart" : ""} } from '../ui.js';
+${imports}
+${hasChildren ? `\n/** The components placed in it, in order. */\nconst CHILDREN: RenderPart[] = [${list}];\n` : ""}
+export function ${p.fn}(container: HTMLElement, ${hasChildren ? "ctx" : "_ctx"}: ViewContext): void {
+  renderPlaceholder(container, ${lit(shortName(p.component.name))}, ${lit(p.note ?? "")});
+${hasChildren ? "  for (const render of CHILDREN) renderPart(container, render, ctx);\n" : ""}}
+`;
+}

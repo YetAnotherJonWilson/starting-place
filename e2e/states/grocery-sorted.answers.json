@@ -1,0 +1,28 @@
+{
+  "questions": [
+    {
+      "answer": {
+        "fit": "core"
+      }
+    },
+    {
+      "answer": {
+        "archetype": "do-led",
+        "name": "Grocery list"
+      }
+    },
+    {
+      "answer": {
+        "id": "a1",
+        "text": "Add items to my grocery list"
+      }
+    },
+    {
+      "answer": {
+        "substrate": "data",
+        "actor": "user"
+      }
+    }
+  ],
+  "_note": "Grocery list, first answer sorted; continues at T3.5."
+}
