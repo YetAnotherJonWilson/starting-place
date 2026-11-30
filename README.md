@@ -91,6 +91,13 @@ The worker serves `/.well-known/did.json` itself, the `did:web` document the pub
 deploy tokens are addressed to (`did:web:starting.place#wizard`); a person signed in before
 these routes existed signs in again to be given the two token permissions.
 
+## Deploying
+
+Every push to `main` deploys to https://starting.place through Cloudflare's Workers Builds:
+the type check and the unit tests run first (`npm run typecheck && npm test && npm run
+build`), then `npx wrangler deploy`. Run the browser tests (`npm run test:browser`) before
+pushing; they don't run there.
+
 ## License
 
 MIT. See `LICENSE`.
