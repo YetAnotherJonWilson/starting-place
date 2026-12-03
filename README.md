@@ -29,7 +29,8 @@ personal page isn't built yet.
   subdomain.
 
 The design notes the code comments cite (`builder/ui-spec.md`, `notes/wizard-flow.md`,
-`schema/v0.md` and so on) live in a separate repository that isn't public yet.
+`schema/v0.md` and so on) live in a separate repository,
+https://github.com/YetAnotherJonWilson/appspec-design.
 
 ## Commands
 
