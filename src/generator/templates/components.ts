@@ -142,7 +142,7 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
 
   const label = opens
     ? `    const label = document.createElement('a');
-    label.className = 'record-open';
+    label.className = 'record-open link link-primary';
     label.href = ctx.router.href(OPENS_VIEW, record);
     label.textContent = recordLabel(info, record);`
     : `    const label = document.createElement('span');
@@ -152,27 +152,29 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
   let draw: string;
   if (p.kind === "list") {
     draw = `    const list = document.createElement('ul');
-    list.className = 'record-list';
+    list.className = 'list record-list';
     for (const { key, record } of rows) {
       const info = TYPES[key];
       const item = document.createElement('li');
-      item.className = 'record-list-item';
+      item.className = 'list-row record-list-item';
+      const text = document.createElement('div');
   ${label.replace(/\n/g, "\n  ")}
-      item.appendChild(label);
+      text.appendChild(label);
       const summary = recordSummary(info, record);
       if (summary) {
         const line = document.createElement('div');
         line.className = 'record-summary';
         line.textContent = summary;
-        item.appendChild(line);
+        text.appendChild(line);
       }
+      item.appendChild(text);
       list.appendChild(item);
     }
     container.replaceChildren(list);`;
   } else if (p.kind === "table") {
     draw = `    const columns = shownFields(TYPES[SHOWN[0]!]);
     const table = document.createElement('table');
-    table.className = 'record-table';
+    table.className = 'table record-table';
     const head = table.createTHead().insertRow();
     for (const column of columns) {
       const th = document.createElement('th');
@@ -194,18 +196,25 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
         }
       });
     }
-    container.replaceChildren(table);`;
+    const scroll = document.createElement('div');
+    scroll.className = 'table-scroll';
+    scroll.appendChild(table);
+    container.replaceChildren(scroll);`;
   } else {
     draw = `    const cards = document.createElement('div');
     cards.className = 'record-cards';
     for (const { key, record } of rows) {
       const info = TYPES[key];
       const card = document.createElement('article');
-      card.className = 'record-card';
+      card.className = 'card card-border record-card';
+      const body = document.createElement('div');
+      body.className = 'card-body';
       const heading = document.createElement('h3');
+      heading.className = 'card-title';
   ${label.replace(/\n/g, "\n  ")}
       heading.appendChild(label);
-      card.append(heading, recordFields(info, record));
+      body.append(heading, recordFields(info, record));
+      card.appendChild(body);
       cards.appendChild(card);
     }
     container.replaceChildren(cards);`;
@@ -273,9 +282,9 @@ ${recordsShownFn(plan, p)}
 
 export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   const list = document.createElement('ul');
-  list.className = 'checklist-list';
+  list.className = 'list checklist-list';
   const status = document.createElement('div');
-  status.className = 'status';
+  status.className = 'status alert alert-info';
   status.setAttribute('role', 'status');
   status.hidden = true;
   container.append(list, status);
@@ -296,10 +305,11 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
         const checked = record.value[CHECKED_FIELD] === CHECKED;
         const label = String(record.value[LABEL_FIELD] ?? '');
         const item = document.createElement('li');
-        item.className = checked ? 'checklist-item checklist-item-checked' : 'checklist-item';
+        item.className = checked ? 'list-row checklist-item checklist-item-checked' : 'list-row checklist-item';
 
         const box = document.createElement('input');
         box.type = 'checkbox';
+        box.className = 'checkbox checkbox-primary';
         box.id = \`${p.fn}-\${i}\`;
         box.checked = checked;
         box.addEventListener('change', async () => {
@@ -313,13 +323,13 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
         });
 
         const text = document.createElement('label');
-        text.className = 'checklist-item-label';
+        text.className = 'checklist-item-label list-col-grow';
         text.htmlFor = box.id;
         text.textContent = label;
 
         const remove = document.createElement('button');
         remove.type = 'button';
-        remove.className = 'checklist-delete-btn';
+        remove.className = 'btn btn-ghost btn-sm checklist-delete-btn';
         remove.textContent = 'Delete';
         remove.setAttribute('aria-label', \`Delete \${label}\`);
         remove.addEventListener('click', async () => {
@@ -379,8 +389,9 @@ ${fixedLines}
   const form = document.createElement('form');
   form.className = 'record-form';
   const fieldsEl = document.createElement('div');
+  fieldsEl.className = 'form-fields';
   const status = document.createElement('div');
-  status.className = 'status';
+  status.className = 'status alert alert-info';
   status.setAttribute('role', 'status');
   status.hidden = true;
 
@@ -397,6 +408,7 @@ ${fixedLines}
   buttons.className = 'form-buttons';
   const save = document.createElement('button');
   save.type = 'submit';
+  save.className = 'btn btn-primary';
   save.textContent = 'Save';
   buttons.appendChild(save);
 ${
@@ -485,9 +497,16 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
       container.replaceChildren(emptyNote());
       return;
     }
+    const card = document.createElement('article');
+    card.className = 'card card-border record-detail';
+    const body = document.createElement('div');
+    body.className = 'card-body';
     const heading = document.createElement('h3');
+    heading.className = 'card-title';
     heading.textContent = recordLabel(info, record);
-    container.replaceChildren(heading, recordFields(info, record));
+    body.append(heading, recordFields(info, record));
+    card.appendChild(body);
+    container.replaceChildren(card);
   };
   draw();
   ctx.onLeave(storeManager.subscribe(draw));
@@ -573,18 +592,25 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   if (VISIBLE_ON && !VISIBLE_ON.includes(ctx.viewId)) return;
 
   const nav = document.createElement('nav');
-  nav.className = 'nav-menu';
   nav.setAttribute('aria-label', ${lit(shortName(p.component.name))});
+  const list = document.createElement('ul');
+  list.className = 'menu menu-horizontal nav-menu';
 
   ITEMS.forEach((item) => {
+    const entry = document.createElement('li');
     const link = document.createElement('a');
     link.href = ctx.router.href(item.viewId);
     link.className = 'nav-menu-item';
     link.textContent = item.label;
-    if (item.viewId === ctx.viewId) link.setAttribute('aria-current', 'page');
-    nav.appendChild(link);
+    if (item.viewId === ctx.viewId) {
+      link.setAttribute('aria-current', 'page');
+      link.classList.add('menu-active');
+    }
+    entry.appendChild(link);
+    list.appendChild(entry);
   });
 
+  nav.appendChild(list);
   container.appendChild(nav);
 }
 `;
@@ -615,7 +641,7 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
     if (!viewId) return document.createElement('span');
     const link = document.createElement('a');
     link.href = ctx.router.href(viewId);
-    link.className = 'nav-menu-item';
+    link.className = 'btn btn-soft nav-menu-item';
     link.textContent = label;
     return link;
   };
@@ -640,15 +666,19 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   if (here.length === 0) return;
 
   const nav = document.createElement('nav');
-  nav.className = 'nav-menu';
   nav.setAttribute('aria-label', ${lit(shortName(p.component.name))});
+  const list = document.createElement('ul');
+  list.className = 'menu menu-horizontal nav-menu';
   for (const link of here) {
+    const entry = document.createElement('li');
     const a = document.createElement('a');
     a.href = ctx.router.href(link.toViewId);
     a.className = 'nav-menu-item';
     a.textContent = link.label;
-    nav.appendChild(a);
+    entry.appendChild(a);
+    list.appendChild(entry);
   }
+  nav.appendChild(list);
   container.appendChild(nav);
 }
 `;
@@ -699,7 +729,9 @@ export function ${p.fn}(container: HTMLElement, _ctx: ViewContext): void {
       }
       default: {
         const el = document.createElement(node.type === 'paragraph' ? 'p' : 'div');
-        if (node.type !== 'paragraph') el.className = \`content-\${node.type === 'infoBox' ? 'info-box' : node.type}\`;
+        if (node.type === 'infoBox') el.className = 'content-info-box alert alert-info';
+        else if (node.type === 'banner') el.className = 'content-banner alert';
+        else if (node.type !== 'paragraph') el.className = \`content-\${node.type}\`;
         el.textContent = node.text;
         container.appendChild(el);
       }

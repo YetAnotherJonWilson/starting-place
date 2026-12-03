@@ -1,6 +1,6 @@
 /**
  * The deployed copy (`builder/generator-spec.md` § 1 points 1 and 2, in appspec-design): only
- * what a browser loads. `index.html` loading `./src/main.js` with an import map, `styles.css`,
+ * what a browser loads. `index.html` loading `./src/main.js` with an import map, `daisyui.css`, `styles.css`,
  * and every file under `src/` with its types stripped by Sucrase. Sucrase is loaded here with a
  * dynamic import, so the wizard fetches it only at Generate.
  *
@@ -13,7 +13,7 @@
  */
 
 import type { GeneratedFile } from "./files";
-import { indexHtml } from "./templates/page";
+import { DEFAULT_THEME, indexHtml } from "./templates/page";
 import { packedImportMap } from "./libraries";
 
 /**
@@ -28,10 +28,13 @@ export async function deployedCopy(project: GeneratedFile[], wizardOrigin: strin
   const { transform } = await import("sucrase");
   const page = project.find((f) => f.path === "index.html");
   const styles = project.find((f) => f.path === "styles.css");
-  if (!page || !styles) throw new Error("The project has no index.html or styles.css.");
+  const daisyui = project.find((f) => f.path === "daisyui.css");
+  if (!page || !styles || !daisyui) throw new Error("The project has no index.html, styles.css or daisyui.css.");
+  const html = String(page.content);
 
   const files: GeneratedFile[] = [
-    { path: "index.html", content: indexHtml({ title: titleOf(String(page.content)), script: "./src/main.js", importMap: packedImportMap(wizardOrigin), base: "/" }) },
+    { path: "index.html", content: indexHtml({ title: titleOf(html), theme: themeOf(html), script: "./src/main.js", importMap: packedImportMap(wizardOrigin), base: "/" }) },
+    { path: "daisyui.css", content: daisyui.content },
     { path: "styles.css", content: styles.content },
   ];
   for (const file of project) {
@@ -56,4 +59,9 @@ function titleOf(html: string): string {
     .replace(/&quot;/g, '"')
     .replace(/&#039;/g, "'")
     .replace(/&amp;/g, "&");
+}
+
+/** The page's daisyUI theme, read back from the project page's `data-theme`. */
+function themeOf(html: string): string {
+  return /<html[^>]*\sdata-theme="([^"]*)"/.exec(html)?.[1] ?? DEFAULT_THEME;
 }

@@ -343,7 +343,8 @@ export function showStatus(elementId: string, message: string, isError: boolean 
 export function showStatusIn(statusEl: HTMLElement, message: string, isError: boolean = false): void {
   statusEl.textContent = message;
   statusEl.hidden = false;
-  statusEl.classList.toggle('error', isError);
+  statusEl.classList.toggle('alert-error', isError);
+  statusEl.classList.toggle('alert-info', !isError);
 }
 
 export function createButton(
@@ -354,9 +355,7 @@ export function createButton(
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = label;
-  if (variant !== 'primary') {
-    button.className = variant;
-  }
+  button.className = \`btn \${variant === 'primary' ? 'btn-primary' : variant === 'danger' ? 'btn-error' : 'btn-soft'}\`;
   button.addEventListener('click', onClick);
   return button;
 }
@@ -437,7 +436,7 @@ export function renderPart(container: HTMLElement, render: RenderPart, ctx: View
 
 /** A part with no code yet: its name, and a line about it. */
 export function renderPlaceholder(container: HTMLElement, name: string, message: string): void {
-  container.classList.add('app-component-placeholder');
+  container.classList.add('app-component-placeholder', 'card', 'card-dash');
   const heading = document.createElement('h3');
   heading.textContent = name;
   const note = document.createElement('p');
@@ -570,8 +569,35 @@ export interface FieldInput {
 
 function labeled(field: FieldInfo, control: HTMLElement): HTMLLabelElement {
   const label = document.createElement('label');
+  label.className = 'form-field';
   label.append(field.label, control);
   return label;
+}
+
+/** A text input, styled. */
+function textInput(type: string = 'text'): HTMLInputElement {
+  const input = document.createElement('input');
+  input.type = type;
+  input.className = type === 'file' ? 'file-input' : 'input';
+  return input;
+}
+
+/** A select, styled. */
+function selectInput(): HTMLSelectElement {
+  const select = document.createElement('select');
+  select.className = 'select';
+  return select;
+}
+
+/** A fieldset with its legend, styled. */
+function fieldsetOf(legendText: string): HTMLFieldSetElement {
+  const fieldset = document.createElement('fieldset');
+  fieldset.className = 'fieldset';
+  const legend = document.createElement('legend');
+  legend.className = 'fieldset-legend';
+  legend.textContent = legendText;
+  fieldset.appendChild(legend);
+  return fieldset;
 }
 
 /** A datetime-local input's value for an ISO timestamp. */
@@ -584,7 +610,7 @@ function localDateTime(iso: unknown): string {
 }
 
 function referenceSelect(field: FieldInfo, current: unknown, multiple: boolean): HTMLSelectElement {
-  const select = document.createElement('select');
+  const select = selectInput();
   select.multiple = multiple;
   if (!multiple) select.add(new Option('Choose…', ''));
   const key = field.refTarget;
@@ -606,8 +632,7 @@ function strongRefOf(field: FieldInfo, uri: string): StrongRef | undefined {
 export function fieldInput(field: FieldInfo, current: unknown): FieldInput {
   switch (field.kind) {
     case 'number': {
-      const input = document.createElement('input');
-      input.type = 'number';
+      const input = textInput('number');
       input.step = '1';
       if (typeof current === 'number') input.value = String(current);
       return {
@@ -619,14 +644,15 @@ export function fieldInput(field: FieldInfo, current: unknown): FieldInput {
     case 'yes-no': {
       const input = document.createElement('input');
       input.type = 'checkbox';
+      input.className = 'checkbox';
       input.checked = current === true;
       const label = document.createElement('label');
+      label.className = 'form-check';
       label.append(input, field.label);
       return { field, element: label, read: async () => input.checked };
     }
     case 'date': {
-      const input = document.createElement('input');
-      input.type = 'datetime-local';
+      const input = textInput('datetime-local');
       input.value = localDateTime(current);
       return {
         field,
@@ -635,7 +661,7 @@ export function fieldInput(field: FieldInfo, current: unknown): FieldInput {
       };
     }
     case 'enum': {
-      const select = document.createElement('select');
+      const select = selectInput();
       select.add(new Option('Choose…', ''));
       for (const value of field.values ?? []) {
         const option = new Option(value, value);
@@ -660,8 +686,7 @@ export function fieldInput(field: FieldInfo, current: unknown): FieldInput {
       };
     }
     case 'blob': {
-      const input = document.createElement('input');
-      input.type = 'file';
+      const input = textInput('file');
       if (field.accept) input.accept = field.accept.join(',');
       return {
         field,
@@ -674,22 +699,22 @@ export function fieldInput(field: FieldInfo, current: unknown): FieldInput {
     }
     case 'external-id': {
       const id = (current ?? {}) as { authority?: string; value?: string };
-      const fieldset = document.createElement('fieldset');
-      const legend = document.createElement('legend');
-      legend.textContent = field.label;
-      const authority = field.authorities ? document.createElement('select') : document.createElement('input');
+      const fieldset = fieldsetOf(field.label);
+      const authority = field.authorities ? selectInput() : textInput();
       if (authority instanceof HTMLSelectElement) {
         authority.add(new Option('Choose…', ''));
         for (const a of field.authorities ?? []) authority.add(new Option(a, a));
       }
       authority.value = id.authority ?? '';
-      const value = document.createElement('input');
+      const value = textInput();
       value.value = id.value ?? '';
       const authorityLabel = document.createElement('label');
+      authorityLabel.className = 'form-field';
       authorityLabel.append('Authority', authority);
       const valueLabel = document.createElement('label');
+      valueLabel.className = 'form-field';
       valueLabel.append('Id', value);
-      fieldset.append(legend, authorityLabel, valueLabel);
+      fieldset.append(authorityLabel, valueLabel);
       return {
         field,
         element: fieldset,
@@ -702,8 +727,7 @@ export function fieldInput(field: FieldInfo, current: unknown): FieldInput {
     case 'object-list':
       return objectListInput(field, current);
     default: {
-      const input = document.createElement('input');
-      input.type = 'text';
+      const input = textInput();
       if (typeof current === 'string') input.value = current;
       return {
         field,
@@ -716,9 +740,7 @@ export function fieldInput(field: FieldInfo, current: unknown): FieldInput {
 
 /** A list of items, each a row of the item's fields, with rows added and removed. */
 function objectListInput(field: FieldInfo, current: unknown): FieldInput {
-  const fieldset = document.createElement('fieldset');
-  const legend = document.createElement('legend');
-  legend.textContent = field.label;
+  const fieldset = fieldsetOf(field.label);
   const rowsEl = document.createElement('div');
   const rows: { el: HTMLElement; inputs: FieldInput[] }[] = [];
 
@@ -739,7 +761,7 @@ function objectListInput(field: FieldInfo, current: unknown): FieldInput {
   };
 
   for (const item of Array.isArray(current) ? current : []) addRow(item as Record<string, unknown>);
-  fieldset.append(legend, rowsEl, createButton('Add', 'secondary', () => addRow({})));
+  fieldset.append(rowsEl, createButton('Add', 'secondary', () => addRow({})));
 
   return {
     field,

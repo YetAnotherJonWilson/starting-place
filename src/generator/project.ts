@@ -5,7 +5,7 @@
  * the file list of § 1 point 2:
  *
  * `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.env.example`,
- * `index.html`, `styles.css`, `src/main.ts`, `src/router.ts`, `src/store.ts`, `src/ui.ts`,
+ * `index.html`, `daisyui.css`, `styles.css`, `src/main.ts`, `src/router.ts`, `src/store.ts`, `src/ui.ts`,
  * `src/config/environment.ts`, `src/atproto/{auth,session,api,types}.ts`, `src/views/*`,
  * `src/components/*`, `lexicons/*`, `README.md`, `tests/store.test.ts` and `appspec.json`; and
  * `src/inlay.ts` when a component is a compiled Inlay component.
@@ -23,7 +23,7 @@ import { planProject } from "./plan";
 import { fetchInlayRecords, type FetchFn, type InlayRecords } from "./inlay";
 import { inlayCss, inlayTs } from "./templates/inlay";
 import { envExample, packageJson, tsconfigJson, viteConfig, vitestConfig } from "./templates/config";
-import { indexHtml, stylesCss } from "./templates/page";
+import { daisyuiCss, indexHtml, stylesCss } from "./templates/page";
 import { mainTs, routerTs, storeTs, uiTs } from "./templates/app";
 import { apiTs, authTs, environmentTs, scopeOf, sessionTs, typesTs } from "./templates/atproto";
 import { viewTs } from "./templates/view";
@@ -59,6 +59,7 @@ export function sourceProject(spec: AppSpec, naming: Naming, inlay?: InlayRecord
   add("vitest.config.ts", vitestConfig());
   add(".env.example", envExample());
   add("index.html", indexHtml({ title: spec.app.name, script: "./src/main.ts" }));
+  add("daisyui.css", daisyuiCss());
   add("styles.css", stylesCss() + (hasInlay ? inlayCss() : ""));
 
   add("src/main.ts", mainTs());

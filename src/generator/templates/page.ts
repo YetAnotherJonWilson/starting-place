@@ -4,11 +4,24 @@
  * stylesheet is the old one (entry 40 point 10: no design framework choice), with the rules
  * the new components need.
  *
+ * The look is daisyUI's (trial): its component classes on the markup, a theme named by the page's
+ * `data-theme`, and `styles.css` holding only layout and what daisyUI leaves to Tailwind's utilities.
+ *
  * `indexHtml` writes the page for either list: the source project loads `./src/main.ts`; the
  * deployed copy loads `./src/main.js` and carries an import map and its root as the base.
  */
 
+/// <reference types="vite/client" />
 import { escapeHtml } from "../code";
+import daisyui from "./daisyui.css?raw";
+
+/** The theme a new app opens in; any of daisyUI's 35 theme names. */
+export const DEFAULT_THEME = "light";
+
+/** daisyUI's stylesheet, a trimmed copy (its themes, base styles and the components used), the app's own file. */
+export function daisyuiCss(): string {
+  return daisyui;
+}
 
 export interface IndexHtmlOptions {
   title: string;
@@ -18,6 +31,8 @@ export interface IndexHtmlOptions {
   importMap?: Record<string, string>;
   /** The deployed copy's base address, its root, so every relative address resolves from there. */
   base?: string;
+  /** The daisyUI theme the page opens in; DEFAULT_THEME when left out. */
+  theme?: string;
 }
 
 export function indexHtml(options: IndexHtmlOptions): string {
@@ -27,12 +42,13 @@ export function indexHtml(options: IndexHtmlOptions): string {
     : "";
   const base = options.base !== undefined ? `    <base href="${escapeHtml(options.base)}" />\n` : "";
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="${escapeHtml(options.theme ?? DEFAULT_THEME)}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${title}</title>
-${base}${importMap}    <link rel="stylesheet" href="./styles.css" />
+${base}${importMap}    <link rel="stylesheet" href="./daisyui.css" />
+    <link rel="stylesheet" href="./styles.css" />
     <script type="module" src="${escapeHtml(options.script)}"></script>
   </head>
   <body>
@@ -41,25 +57,26 @@ ${base}${importMap}    <link rel="stylesheet" href="./styles.css" />
 
       <!-- Loading section (shown during the sign-in return) -->
       <div id="loadingSection" class="loading-section">
-        <div class="spinner"></div>
+        <span class="loading loading-spinner loading-lg"></span>
         <p>Completing sign in...</p>
       </div>
 
       <!-- Sign-in section -->
       <div id="loginSection" class="login-section active">
         <p>Sign in with your AT Protocol account (Bluesky, etc.)</p>
-        <form id="loginForm">
+        <form id="loginForm" class="login-form">
           <label for="handleInput" class="visually-hidden">Your handle</label>
           <input
             type="text"
             id="handleInput"
+            class="input"
             placeholder="your-handle.bsky.social"
             autocomplete="username"
             required
           />
-          <button type="submit">Sign In</button>
+          <button type="submit" class="btn btn-primary">Sign In</button>
         </form>
-        <div id="loginStatus" class="status" role="status" hidden></div>
+        <div id="loginStatus" class="status alert alert-info" role="status" hidden></div>
       </div>
 
       <!-- App section (shown after sign-in) -->
@@ -71,11 +88,11 @@ ${base}${importMap}    <link rel="stylesheet" href="./styles.css" />
           <div id="userDid" class="user-did"></div>
         </div>
 
-        <div id="appStatus" class="status" role="status" hidden></div>
+        <div id="appStatus" class="status alert alert-info" role="status" hidden></div>
 
         <div id="appContent"></div>
 
-        <button id="logoutButton" class="secondary">Sign Out</button>
+        <button id="logoutButton" class="btn btn-outline btn-sm">Sign Out</button>
       </div>
     </main>
   </body>
@@ -83,62 +100,43 @@ ${base}${importMap}    <link rel="stylesheet" href="./styles.css" />
 `;
 }
 
+/**
+ * The app's own rules, over daisyUI: the page's layout and spacing, heading sizes (daisyUI's base
+ * styles reset them), and the few parts daisyUI has no component for. Colors come from the
+ * theme's variables, so every rule follows the theme the page names.
+ */
 export function stylesCss(): string {
   return `:root {
-  --color-bg: #f5f5f5;
-  --color-surface: white;
-  --color-surface-muted: #f9f9f9;
-  --color-surface-subtle: #fafafa;
-  --color-text: #333;
-  --color-text-muted: #767676;
-  --color-accent: #0070d9;
-  --color-accent-hover: #0059ad;
-  --color-on-accent: white;
-  --color-secondary: #666;
-  --color-secondary-hover: #555;
-  --color-danger: #c82333;
-  --color-danger-hover: #a71d2a;
-  --color-info-bg: #e3f2fd;
-  --color-info-text: #1565c0;
-  --color-error-bg: #ffebee;
-  --color-error-text: #c62828;
-  --color-border: #ddd;
-  --color-border-subtle: #e0e0e0;
-  --color-border-strong: #ccc;
-  --color-spinner-track: #f3f3f3;
-  --color-shadow: rgba(0, 0, 0, 0.1);
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
+  --color-text-muted: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+
+html {
+  background: var(--color-base-200);
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   max-width: 960px;
-  margin: 50px auto;
-  padding: 20px;
-  background: var(--color-bg);
-  color: var(--color-text);
+  margin: 0 auto;
+  padding: 32px 16px;
 }
 
 .container {
-  background: var(--color-surface);
-  padding: 30px;
-  border-radius: var(--radius-xl);
-  box-shadow: 0 2px 10px var(--color-shadow);
+  background: var(--color-base-100);
+  padding: 32px;
+  border-radius: var(--radius-box);
+  border: var(--border) solid var(--color-base-300);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--color-base-content) 8%, transparent);
 }
 
-h1 {
-  color: var(--color-text);
-  margin-bottom: 20px;
+@media (max-width: 639px) {
+  body { padding: 0; }
+  .container { padding: 20px 16px; border-radius: 0; border-width: 0; min-height: 100vh; }
 }
 
-h2 {
-  color: var(--color-text);
-  margin-bottom: 15px;
-  font-size: 24px;
-}
+h1 { font-size: 1.875rem; font-weight: 700; line-height: 1.2; margin-bottom: 20px; }
+h2 { font-size: 1.375rem; font-weight: 600; margin-bottom: 12px; }
+h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 8px; }
+p { margin-bottom: 8px; }
 
 .visually-hidden {
   position: absolute;
@@ -149,123 +147,60 @@ h2 {
   white-space: nowrap;
 }
 
-.loading-section {
-  display: none;
-  text-align: center;
-  padding: 40px 0;
-}
-
-.loading-section.active {
-  display: block;
-}
-
-.spinner {
-  border: 4px solid var(--color-spinner-track);
-  border-top: 4px solid var(--color-accent);
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
-  margin: 0 auto 20px;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.login-section {
-  display: none;
-}
-
-.login-section.active {
-  display: block;
-}
-
+.loading-section,
+.login-section,
 .app-section {
   display: none;
 }
 
+.loading-section.active,
+.login-section.active,
 .app-section.active {
   display: block;
 }
 
-input, textarea, select {
-  width: 100%;
-  padding: 10px;
-  margin: 10px 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-sizing: border-box;
-  font-family: inherit;
+.loading-section {
+  text-align: center;
+  padding: 40px 0;
+  color: var(--color-primary);
 }
 
-textarea {
-  resize: vertical;
-  min-height: 80px;
+.login-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
 }
 
-button {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border: none;
-  padding: 12px 24px;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-size: 16px;
-  width: 100%;
-  margin-top: 10px;
-}
-
-button:hover {
-  background: var(--color-accent-hover);
-}
-
-button.secondary {
-  background: var(--color-secondary);
-}
-
-button.secondary:hover {
-  background: var(--color-secondary-hover);
-}
-
-button.danger {
-  background: var(--color-danger);
-}
-
-button.danger:hover {
-  background: var(--color-danger-hover);
+.login-form .input {
+  flex: 1 1 240px;
 }
 
 .status {
-  padding: 10px;
-  margin: 10px 0;
-  border-radius: var(--radius-md);
-  background: var(--color-info-bg);
-  color: var(--color-info-text);
+  margin: 12px 0;
 }
 
-.status.error {
-  background: var(--color-error-bg);
-  color: var(--color-error-text);
+.status[hidden] {
+  display: none;
 }
 
 .user-info {
-  padding: 15px;
-  background: var(--color-bg);
-  border-radius: var(--radius-md);
-  margin: 15px 0;
+  padding: 12px 16px;
+  background: var(--color-base-200);
+  border-radius: var(--radius-box);
+  margin: 16px 0;
+  font-size: 0.9375rem;
 }
 
 .user-did {
-  font-size: 12px;
-  color: var(--color-secondary);
-  margin-top: 5px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 
-/* App content area */
 #appContent {
-  margin: 20px 0;
+  margin: 24px 0;
 }
 
 /* Layout: rows of weighted columns, one tree per screen size */
@@ -278,29 +213,13 @@ button.danger:hover {
   min-width: 0;
 }
 
-/* Nav menu */
+/* Navigation */
 .nav-menu {
-  display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 8px;
-  background: var(--color-bg);
-  border-radius: var(--radius-lg);
+  width: 100%;
+  background: var(--color-base-200);
+  border-radius: var(--radius-box);
   margin-bottom: 20px;
-}
-
-.nav-menu-item {
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  text-decoration: none;
-  color: var(--color-text);
-  font-weight: 500;
-  transition: background 0.2s;
-}
-
-.nav-menu-item:hover,
-.nav-menu-item[aria-current="page"] {
-  background: var(--color-border-subtle);
 }
 
 .nav-steps {
@@ -311,27 +230,24 @@ button.danger:hover {
 
 /* Component sections */
 .app-component {
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 /* Placeholder components */
 .app-component-placeholder {
-  border: 2px dashed var(--color-border-strong);
-  border-radius: var(--radius-lg);
   padding: 20px;
-  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  border-color: color-mix(in oklab, var(--color-base-content) 35%, transparent);
 }
 
 .app-component-placeholder h3 {
-  margin: 0 0 8px 0;
-  color: var(--color-secondary);
-  font-size: 16px;
+  font-size: 1rem;
+  margin-bottom: 4px;
 }
 
 .placeholder-message {
   margin: 0;
-  color: var(--color-secondary);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* Empty view and empty lists */
@@ -345,44 +261,27 @@ button.danger:hover {
 
 /* Content */
 .content-caption {
-  color: var(--color-secondary);
-  font-size: 14px;
-}
-
-.content-info-box {
-  padding: 12px 16px;
-  background: var(--color-info-bg);
-  color: var(--color-info-text);
-  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
 }
 
 .content-banner {
-  padding: 16px;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border-radius: var(--radius-md);
   font-weight: 600;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  border-color: var(--color-primary);
 }
 
 .content-image {
   max-width: 100%;
   height: auto;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-box);
 }
 
 /* Records: list, table, card, detail */
 .record-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.record-list-item {
-  padding: 10px 12px;
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  margin-bottom: 6px;
+  border: var(--border) solid var(--color-base-300);
+  border-radius: var(--radius-box);
 }
 
 .record-label {
@@ -390,96 +289,88 @@ button.danger:hover {
 }
 
 .record-summary {
-  color: var(--color-secondary);
-  font-size: 14px;
-  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  margin-top: 2px;
 }
 
 .record-open {
-  background: none;
-  color: var(--color-accent);
-  padding: 0;
-  margin: 0;
-  width: auto;
-  font-size: inherit;
   font-weight: 500;
-  text-decoration: underline;
-  text-align: left;
 }
 
-.record-open:hover {
-  background: none;
-  color: var(--color-accent-hover);
-}
-
-.record-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.record-table th,
-.record-table td {
-  text-align: left;
-  padding: 8px;
-  border-bottom: 1px solid var(--color-border-subtle);
+.table-scroll {
+  overflow-x: auto;
+  border: var(--border) solid var(--color-base-300);
+  border-radius: var(--radius-box);
 }
 
 .record-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
 }
 
-.record-card {
-  padding: 16px;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-}
-
-.record-card h3 {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-}
-
-.record-fields {
-  margin: 0;
+.record-card,
+.record-detail {
+  background: var(--color-base-100);
 }
 
 .record-fields dt {
-  font-size: 12px;
-  color: var(--color-secondary);
-  margin-top: 8px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin-top: 10px;
 }
 
-.record-fields dd {
-  margin: 2px 0 0 0;
+.record-fields dt:first-child {
+  margin-top: 0;
 }
 
 .record-image {
   display: block;
   max-width: 100%;
   max-height: 240px;
-  border-radius: 4px;
+  border-radius: var(--radius-box);
 }
 
 /* Forms */
-.record-form label {
-  display: block;
-  margin-top: 8px;
+.record-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--color-base-200);
+  border-radius: var(--radius-box);
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   font-weight: 500;
+  font-size: 0.875rem;
 }
 
-.record-form fieldset {
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  margin: 10px 0;
-  padding: 8px 12px;
+.form-field .input,
+.form-field .select,
+.record-form .fieldset .input,
+.record-form .fieldset .select {
+  width: 100%;
 }
 
-.record-form input[type="checkbox"] {
-  width: auto;
-  margin-right: 8px;
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .record-form .form-buttons {
@@ -488,57 +379,31 @@ button.danger:hover {
 }
 
 .object-list-row {
-  border-bottom: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: var(--border) solid var(--color-base-300);
   padding-bottom: 8px;
+  margin-bottom: 8px;
 }
 
 /* Checklist component */
 .checklist-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  border: var(--border) solid var(--color-base-300);
+  border-radius: var(--radius-box);
 }
 
 .checklist-item {
-  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  margin-bottom: 6px;
 }
 
-.checklist-item input[type="checkbox"] {
-  width: auto;
-  margin: 0;
-  flex-shrink: 0;
-}
-
-.checklist-item .checklist-item-label {
-  flex: 1;
-  color: var(--color-text);
+.checklist-item-label {
+  cursor: pointer;
 }
 
 .checklist-item-checked .checklist-item-label {
   text-decoration: line-through;
-  opacity: 0.6;
-}
-
-.checklist-delete-btn {
-  background: transparent;
-  color: var(--color-secondary);
-  width: auto;
-  margin: 0;
-  padding: 4px 10px;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-
-.checklist-delete-btn:hover {
-  background: var(--color-error-bg);
-  color: var(--color-error-text);
+  color: var(--color-text-muted);
 }
 `;
 }

@@ -111,8 +111,8 @@ export function inlayCss(): string {
 /* ── Inlay components ──────────────────────────────────────────────── */
 
 .inlay-root {
-  --inlay-text-primary: #111;
-  --inlay-text-body: #444;
+  --inlay-text-primary: var(--color-base-content);
+  --inlay-text-body: color-mix(in oklab, var(--color-base-content) 80%, transparent);
   --inlay-text-secondary: var(--color-text-muted);
 }
 

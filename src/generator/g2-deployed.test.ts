@@ -61,10 +61,11 @@ describe("deployedCopy", () => {
       const copy = await deployedCopy(project, WIZARD);
       const paths = new Set(copy.map((f) => f.path));
 
-      it("holds only index.html, styles.css and the stripped files under src/", () => {
+      it("holds only index.html, daisyui.css, styles.css and the stripped files under src/", () => {
         expect(paths.has("index.html")).toBe(true);
+        expect(paths.has("daisyui.css")).toBe(true);
         expect(paths.has("styles.css")).toBe(true);
-        for (const p of paths) expect(p === "index.html" || p === "styles.css" || /^src\/.+\.js$/.test(p), p).toBe(true);
+        for (const p of paths) expect(p === "index.html" || p === "daisyui.css" || p === "styles.css" || /^src\/.+\.js$/.test(p), p).toBe(true);
         const sources = project.filter((f) => f.path.startsWith("src/") && f.path.endsWith(".ts")).map((f) => f.path.replace(/\.ts$/, ".js"));
         expect([...paths].filter((p) => p.startsWith("src/")).sort()).toEqual(sources.sort());
       });
