@@ -67,38 +67,6 @@ https://github.com/YetAnotherJonWilson/appspec-design.
 - `src/generator/` — AppSpec to app files
 - `worker/` — the Cloudflare worker
 
-## The worker's storage and secrets
-
-The worker (`worker/`) publishes new record types and deploys built apps. Before a real
-deploy, set these up once in the Cloudflare account; local runs (`npm run dev`, `wrangler
-dev`) use Wrangler's local storage and need none of them; there a deployed app is served at
-`http://{label}.localhost:{port}/`.
-
-- **The R2 bucket `appspec-apps`**, bound as `APPS` in `wrangler.jsonc`, holds the deployed
-  apps' files under `files/{label}/` and who owns each address under `sites/{label}.json`:
-  `npx wrangler r2 bucket create appspec-apps`.
-- **A proxied wildcard DNS record**, `*` in the `starting.place` zone (an `AAAA` record to
-  `100::` will do; the worker answers), so each app's own host,
-  `{slug}--{handle's first label}.starting.place`, reaches the worker through the
-  `*.starting.place/*` route in `wrangler.jsonc`.
-- **`STARTING_PLACE_APP_PASSWORD`**: an app password for the `@starting.place` account,
-  where published lexicons are written: `npx wrangler secret put STARTING_PLACE_APP_PASSWORD`.
-- **`CF_DNS_API_TOKEN`**: a Cloudflare API token with *Zone · DNS · Edit* on the
-  `starting.place` zone, for the `_lexicon` TXT records: `npx wrangler secret put CF_DNS_API_TOKEN`.
-- **`CF_ZONE_ID`**: the `starting.place` zone's id (its Overview page in the dashboard):
-  `npx wrangler secret put CF_ZONE_ID`.
-
-The worker serves `/.well-known/did.json` itself, the `did:web` document the publish and
-deploy tokens are addressed to (`did:web:starting.place#wizard`); a person signed in before
-these routes existed signs in again to be given the two token permissions.
-
-## Deploying
-
-Every push to `main` deploys to https://starting.place through Cloudflare's Workers Builds:
-the type check and the unit tests run first (`npm run typecheck && npm test && npm run
-build`), then `npx wrangler deploy`. Run the browser tests (`npm run test:browser`) before
-pushing; they don't run there.
-
 ## License
 
 MIT. See `LICENSE`.
