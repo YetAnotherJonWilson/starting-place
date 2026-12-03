@@ -2,7 +2,7 @@
  * Task G5: the generate dialog (`builder/ui-spec.md` § 1 items 7, 11 and 13, § 3 item 7, § 6
  * item 15, in appspec-design; `mockups/ui-22-library-contents.html` scene 4,
  * `mockups/ui-27-generate-dialog.html` scenes 1 to 4, 6 and 8, `mockups/ui-02-incomplete.html`'s
- * Update form and warning; `notes/experiment-log.md` entry 40 in appspec-design-deploy). With
+ * Update form and warning; `notes/experiment-log.md` entry 40 in appspec-design). With
  * the fake repo and its publish and deploy switches (`src/net/fake.ts`), by keys alone, an axe
  * scan at each state, at both widths:
  *

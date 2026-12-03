@@ -2,7 +2,7 @@
  * Task N5: the signed-in header, the saved mark, and saving through the whole page
  * (`builder/ui-spec.md` § 1 *Across every screen*, items 2, 10 and 13, § 3 items 5 and 9, § 7
  * item 1 point 3, in appspec-design; `notes/stage3-inventory.md` N2 and N5 in
- * appspec-design-deploy). With the fake repo (`src/net/fake.ts`), by keys alone, an axe scan at
+ * appspec-design). With the fake repo (`src/net/fake.ts`), by keys alone, an axe scan at
  * each state, at both widths. Every word comes from `src/templates/page-words.ts`,
  * `src/templates/landing-words.ts` or the repo's and the fake's own.
  */

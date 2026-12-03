@@ -1,6 +1,6 @@
 /**
  * The data question for a shared component (`notes/experiment-log.md` entry 37, in
- * appspec-design-deploy): "add an item" and "check an item" share one checklist (entry 28).
+ * appspec-design): "add an item" and "check an item" share one checklist (entry 28).
  * Deleting their one data type brings the question back for both; the first's new type
  * re-points the shared component, and the second is asked all the same. Picking the type
  * the component already binds adds nothing to it, and nothing is left incomplete.

@@ -1,6 +1,6 @@
 /**
  * The in-memory Repo and Auth the browser tests run against (`notes/experiment-log.md` entry
- * 31, appspec-design-deploy). A test sets `window.__wizardFakeRepo` before load
+ * 31, appspec-design). A test sets `window.__wizardFakeRepo` before load
  * (`e2e/support/fake-repo.ts` builds it) and the page uses these in place of the real ones.
  *
  * The fake's records and its signed-in flag live in sessionStorage, so they last across a

@@ -1,6 +1,6 @@
 /**
  * A deleted data type's question comes back (`notes/experiment-log.md` entry 36, in
- * appspec-design-deploy; `builder/ui-spec.md` § 3 item 3, *Deletion*): deleting the grocery
+ * appspec-design; `builder/ui-spec.md` § 3 item 3, *Deletion*): deleting the grocery
  * list's one data type leaves both requirements and all three components without data. T6
  * asks again of each requirement, in the order they were entered; its answer re-points the
  * components, whose questions come back after it, and all of it before the generation gate.

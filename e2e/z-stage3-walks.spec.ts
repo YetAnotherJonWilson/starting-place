@@ -1,7 +1,7 @@
 /**
  * Whole-site walks across stage 3's pieces with the fake account (`src/net/fake.ts`), each
  * start to finish through real page loads, by keys alone, with an axe scan at each state, at
- * both widths (`notes/stage3-inventory.md`, appspec-design-deploy):
+ * both widths (`notes/stage3-inventory.md`, appspec-design):
  *
  * - (a) not signed in: the landing, Create an app, the first answer, Continue without signing
  *   in, a grocery list described to the finished card; a reload reopens it at `/build`; the

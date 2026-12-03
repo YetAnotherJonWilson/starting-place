@@ -2,7 +2,7 @@
  * Task N3: the addresses, the landing's cards, the sign-in card and the not-found page
  * (`builder/ui-spec.md` § 1 items 1 and 2, § 3 item 9, § 7 items 1 and 4, in appspec-design;
  * `notes/stage3-inventory.md` N3 to N5 and `notes/experiment-log.md` entry 31 in
- * appspec-design-deploy). By keys alone, with an axe scan at each state, at both widths.
+ * appspec-design). By keys alone, with an axe scan at each state, at both widths.
  *
  * Sign-in and the repo are the fakes of `src/net/fake.ts`, installed by `./support/fake-repo.ts`.
  * Every word comes from `src/templates/landing-words.ts`, the engine's templates, `FILE_WORDS`

@@ -1,6 +1,6 @@
 /**
  * A deleted data type's question comes back (`notes/experiment-log.md` entry 36, in
- * appspec-design-deploy), by keys alone, from `q-grocery-done` (the grocery list walked to the
+ * appspec-design), by keys alone, from `q-grocery-done` (the grocery list walked to the
  * end, its finished card showing):
  *
  * - Close the finished card, delete the one data type from its form, and Resume: the dialog

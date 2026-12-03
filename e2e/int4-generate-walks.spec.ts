@@ -1,5 +1,5 @@
 /**
- * Stage 4's whole-app walks through Generate (`notes/stage4-brief.md`, appspec-design-deploy),
+ * Stage 4's whole-app walks through Generate (`notes/stage4-brief.md`, appspec-design),
  * with the fake account and the fake repo's publish and deploy (`src/net/fake.ts`), by keys
  * alone, with an axe scan at each state, at both widths:
  *

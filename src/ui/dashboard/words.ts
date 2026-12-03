@@ -4,7 +4,7 @@
  * The shelf's heading and line, the two first tiles, the unfinished tile's lines, "Edit in
  * builder", "Continue in builder", the ×'s title and the delete confirm are as drawn and ruled;
  * "Last saved …", the count line's other cases, the unreadable tile and the file's failure are
- * chosen for stage 3 (`notes/stage3-brief.md`, appspec-design-deploy) and listed in its report.
+ * chosen for stage 3 (`notes/stage3-brief.md`, appspec-design) and listed in its report.
  */
 
 export const DASHBOARD_WORDS = {
