@@ -80,7 +80,7 @@ describe("trigger evaluation over the emitted fixtures", () => {
         const session = emptySession();
         const workingDoc = doc as WorkingAppSpec;
         for (const id of ["T3.5", "T6", "T12", "T13", "T14", "T15", "T18", "T20"] as const) {
-          // T20's order question lives in the ledger, like T10's default (experiment-log entry 32).
+          // T20's order question lives in the ledger, like T10's default (build-log entry 32).
           const hits = (catalogById.get(id)?.trigger(workingDoc, session) ?? []).filter((h) => h.note !== "order");
           expect(hits, `${id} fired on complete ${name}: ${JSON.stringify(hits)}`).toEqual([]);
         }
@@ -90,7 +90,7 @@ describe("trigger evaluation over the emitted fixtures", () => {
         const session = emptySession();
         session.generationRequested = true;
         // An answer the finished document says from no requirement was left as a note
-        // (experiment-log entry 16); the gate asks about one only when it was not.
+        // (build-log entry 16); the gate asks about one only when it was not.
         const said = new Set((doc as WorkingAppSpec).requirements.flatMap((r) => r.answerIds));
         for (const a of (doc as WorkingAppSpec).answers) if (!said.has(a.id)) session.answerZero.add(a.id);
         expect(catalogById.get("T19")?.trigger(doc as WorkingAppSpec, session)).toEqual([]);

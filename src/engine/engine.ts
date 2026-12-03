@@ -568,7 +568,7 @@ export class Engine {
 
   /**
    * User event: ask this pending question now (a record's "go to it" in the dialog workflow,
-   * `notes/experiment-log.md` entry 36). The question outstanding, if another, goes back to its
+   * `notes/build-log.md` entry 36). The question outstanding, if another, goes back to its
    * place in line. False, with nothing changed, when the question is not pending or the
    * dispatch order holds it back now (a draft's naming first, say).
    */
@@ -587,7 +587,7 @@ export class Engine {
 
   /**
    * User event: ask again a question already asked that the document still calls for, one
-   * skipped or whose answer was undone (`notes/experiment-log.md` entry 38). A skipped
+   * skipped or whose answer was undone (`notes/build-log.md` entry 38). A skipped
    * question does not come back by itself (`builder/ui-spec.md` § 1 item 5); this is the
    * person asking for it: "go to it", "Continue in dialog workflow" or Resume. It is taken
    * out of the asked ledger, queued by the sweep, and asked now; when the dispatch order holds
@@ -692,7 +692,7 @@ export class Engine {
       if (!consumed.has(i)) enqueue(h.templateId, h.hit.target, h.hit.note, undefined, h.hit.chain ?? chainId);
     });
 
-    // A page's order question is asked page by page, in the pages' order (experiment-log
+    // A page's order question is asked page by page, in the pages' order (build-log
     // entry 32): its target changes as parts join the page, which would otherwise put the
     // pages in the order their last part joined. Each waits for every other question but
     // the menu's (invariant 8), so its place among those does not matter.
@@ -883,7 +883,7 @@ export class Engine {
 
   /**
    * What the generation gate (T19) would ask about if generation were asked for now, without
-   * arming it (`notes/experiment-log.md` entry 5, in appspec-design): a requirement nothing
+   * arming it (`notes/build-log.md` entry 5, in appspec-design): a requirement nothing
    * is built for, a component on no page, a page nothing leads to. One record per item, each
    * about the document, with the path to the item. Empty, with no question left and no
    * holes, the description is finished.

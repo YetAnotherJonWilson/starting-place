@@ -2,7 +2,7 @@
  * The cards the two questions that declare a read share (T13, a set of people; T16, the
  * network or worked out): what it returns, its inputs, its sort and its name
  * (`mockups/ui-09-question-cards.html` scenario A, steps 3 to 5, in appspec-design; the name
- * card is undrawn, `notes/experiment-log.md` entry 3). Each card's answer is turned into the
+ * card is undrawn, `notes/build-log.md` entry 3). Each card's answer is turned into the
  * answer's parts here too, so the two runs read them alike.
  *
  * A run over these cards walks a list of steps, each shown only when the answers before it

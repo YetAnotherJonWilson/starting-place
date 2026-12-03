@@ -1,5 +1,5 @@
 /**
- * The Back stack (`builder/ui-spec.md` § 3 item 2, *Back*; `notes/experiment-log.md` entry 16,
+ * The Back stack (`builder/ui-spec.md` § 3 item 2, *Back*; `notes/build-log.md` entry 16,
  * in appspec-design): the stack alone, then the browser session's Back over the real engine,
  * from the saved states the browser tests use.
  */

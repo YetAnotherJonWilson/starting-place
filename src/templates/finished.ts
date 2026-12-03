@@ -2,7 +2,7 @@
  * The finished card's words (`builder/ui-spec.md` § 1 item 7, in appspec-design; drawn in
  * `mockups/ui-28-finished-card.html` scene 1 and its words ruled there 2026-11-23). The card
  * shows when no question is left, the document has no holes and the generation gate would
- * find nothing (`notes/experiment-log.md` entry 5). Like every card's words, these are the
+ * find nothing (`notes/build-log.md` entry 5). Like every card's words, these are the
  * engine side's; the UI types none of them.
  *
  * Back, "Change something" and Generate as buttons, Close as a link (ruled 2026-11-22). Back's
@@ -37,7 +37,7 @@ export function finishedCard(doc: WorkingAppSpec): FinishedCard {
 
 /**
  * The card once the app is built (§ 1 item 7, ui-28 scene 2), as stage 4 draws it
- * (`notes/experiment-log.md` entry 40 point 1): the dashboard is left out, so the heading drops
+ * (`notes/build-log.md` entry 40 point 1): the dashboard is left out, so the heading drops
  * "and on your dashboard", the result is the address alone, and the card has no "Open the
  * dashboard"; its main button is Update only when the app has changed since it was built.
  */

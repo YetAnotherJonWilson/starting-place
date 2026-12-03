@@ -1,6 +1,6 @@
 /**
  * A merged list's `renderBy` (rule 73) is a slot that names a field, so a gone one is
- * accepted in a working document like every other (experiment log entry 24), reported in the
+ * accepted in a working document like every other (build log entry 24), reported in the
  * incomplete list with its sentence and fix line, and refused at emission.
  */
 

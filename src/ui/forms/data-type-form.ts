@@ -10,7 +10,7 @@
  * (`previewHandIn`): a list sorted by, filtered by or started from a removed field takes the
  * bottom row's place with "Save anyway" and "Go back". Delete, in the bottom row, asks with
  * the inline confirm in the bottom row's place. The draft and its rules are
- * `./data-type-draft.ts`; the Private switch is left off (experiment-log entry 16).
+ * `./data-type-draft.ts`; the Private switch is left off (build-log entry 16).
  */
 
 import type { WorkingAppSpec } from "../../templates";

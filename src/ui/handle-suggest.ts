@@ -1,5 +1,5 @@
 /**
- * The sign-in box's memory and suggestions (experiment-log entry 48; the spec draws neither).
+ * The sign-in box's memory and suggestions (build-log entry 48; the spec draws neither).
  * The handles this browser signed in with are kept, the last one filling an empty box; while the
  * person types, a list under the box offers the kept handles that start with what is typed, then
  * the matches from Bluesky's public handle search, as other atproto sign-ins do. Picking one

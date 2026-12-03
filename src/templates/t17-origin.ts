@@ -31,7 +31,7 @@ const T17_CHOICES: Choice[] = [
   { value: { kind: "community" }, label: "forked from the community" },
 ];
 
-// No drawing (`notes/experiment-log.md` entry 3): a run of small cards beside the data
+// No drawing (`notes/build-log.md` entry 3): a run of small cards beside the data
 // type. The first asks where the records come from; "The person adds them" ends it. Any
 // other answer goes on: the source, the app's own types it reads (when the app has other
 // types of its own), a credit on each record, once or over time, and, over time, what

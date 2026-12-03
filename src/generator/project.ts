@@ -1,7 +1,7 @@
 /**
  * The generator: a finished AppSpec to the source project the ZIP holds
  * (`builder/generator-spec.md` § 1 points 1 to 3, in appspec-design;
- * `notes/experiment-log.md` entry 40). TypeScript, one file per view and per component, with
+ * `notes/build-log.md` entry 40). TypeScript, one file per view and per component, with
  * the file list of § 1 point 2:
  *
  * `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.env.example`,

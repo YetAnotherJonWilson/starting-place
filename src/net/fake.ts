@@ -1,5 +1,5 @@
 /**
- * The in-memory Repo and Auth the browser tests run against (`notes/experiment-log.md` entry
+ * The in-memory Repo and Auth the browser tests run against (`notes/build-log.md` entry
  * 31, appspec-design). A test sets `window.__wizardFakeRepo` before load
  * (`e2e/support/fake-repo.ts` builds it) and the page uses these in place of the real ones.
  *

@@ -14,7 +14,7 @@
  *
  * In the dialog workflow (running or paused), a record whose fix is a question the dialog
  * will ask goes to that question instead: its "go to it →", and T19's "Fix it by hand", open
- * the question's card (`notes/experiment-log.md` entry 36). A question already asked, skipped
+ * the question's card (`notes/build-log.md` entry 36). A question already asked, skipped
  * or its answer undone, is asked again when the document still calls for it; so is the first
  * record's at "Continue in dialog workflow" when nothing is left to ask (entry 38).
  *

@@ -103,7 +103,7 @@ function plan(chosen?: FoundInlayComponent) {
     list: card([inlay]),
     ...(picked !== undefined
       ? {
-          // The component's template reads the profile's fields, so no field card (experiment-log entry 49).
+          // The component's template reads the profile's fields, so no field card (build-log entry 49).
           confirm: card([inlay, picked]),
           doc: (() => {
             expect(driver.answerCards([inlay, picked, { fit: 'fits' }])).toEqual({ accepted: true });

@@ -186,7 +186,7 @@ export class BrowserSession {
 
   /**
    * Whether the dialog will ask a question that fixes an item, and if so asks it next
-   * (`notes/experiment-log.md` entry 36: a record's "go to it" in the dialog workflow). True
+   * (`notes/build-log.md` entry 36: a record's "go to it" in the dialog workflow). True
    * when there is one; the dialog then shows it, or the question its order puts first. A
    * question already asked, skipped or its answer undone, is asked again when the document
    * still calls for it (entry 38): the person asked for it. `again: false` leaves those out,
@@ -248,7 +248,7 @@ export class BrowserSession {
 
   /**
    * The description is finished: no question is left and the one incomplete list is empty
-   * (`notes/experiment-log.md` entry 5, in appspec-design).
+   * (`notes/build-log.md` entry 5, in appspec-design).
    */
   finished(): boolean {
     return this.engine.nextQuestion() === undefined && incomplete(this.engine).length === 0;

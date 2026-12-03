@@ -55,7 +55,7 @@ describe("Engine.skip", () => {
     }
   });
 
-  it("takes a skip on T0 and on T1, whose card shows none (experiment-log entry 16)", () => {
+  it("takes a skip on T0 and on T1, whose card shows none (build-log entry 16)", () => {
     const engine = Engine.start();
     expect(engine.nextQuestion()?.templateId).toBe("T0");
     engine.skip();

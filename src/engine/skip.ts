@@ -9,7 +9,7 @@
  * explicit route is what marks the situation: elsewhere T13 and T11 are not routed, and T16
  * reached from the revisit-read event is enqueued directly, so it keeps its skip. T1 shows no
  * Skip either, but the ruling names only these three, and the engine takes a skip there
- * (`notes/experiment-log.md` entry 16).
+ * (`notes/build-log.md` entry 16).
  */
 
 import type { TemplateId } from "../templates";

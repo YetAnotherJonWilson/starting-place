@@ -5,7 +5,7 @@ import type { Card } from "./cards";
 import { typeNameInUse } from "./data-cards";
 import type { Template, WorkingAppSpec } from "./support";
 
-// No drawing (`notes/experiment-log.md` entry 3): pre-filled text to confirm or edit (§ 1
+// No drawing (`notes/build-log.md` entry 3): pre-filled text to confirm or edit (§ 1
 // item 15), beside Data, where the new type lands. The first card holds the two things the
 // app will now do, worded from the type's name (the flow's attributive pattern); the second
 // the names of the new type, its two fields and the two components.

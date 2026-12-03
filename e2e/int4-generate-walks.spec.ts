@@ -103,7 +103,7 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
 /**
  * Waits inside the page until `css` matches `count` nodes, then for the next frame: in Firefox
  * a locator check that polls while the run inserts its steps crashes the page once axe has
- * scanned it (experiment-log entry 14; `b2-adopt-a-published-type.spec.ts`). Without the scans
+ * scanned it (build-log entry 14; `b2-adopt-a-published-type.spec.ts`). Without the scans
  * the run ends in Firefox as in the other browsers.
  */
 async function settled(page: Page, css: string, count: number): Promise<void> {

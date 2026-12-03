@@ -310,7 +310,7 @@ const script: ReplayStep[] = [
     },
   },
   // Two views unlocked T10; pure data-determined drill-down, no chrome — declined.
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v-calendar.order:c-event-form,c-event-list,c-event-sync,c-pending-list" }, skip: true },
   { expect: { templateId: "T10" }, answer: { decision: "decline" } },
 ];

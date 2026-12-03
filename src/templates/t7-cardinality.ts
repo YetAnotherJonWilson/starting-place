@@ -15,7 +15,7 @@ const T7_CHOICES: Choice[] = [
 /** The card's title, shared with T8's: the data type is new. */
 export const NEW_TYPE_TITLE = "A new data type";
 
-// No drawing (`notes/experiment-log.md` entry 3): a small card of two rows, beside Data,
+// No drawing (`notes/build-log.md` entry 3): a small card of two rows, beside Data,
 // where the type will land (§ 1 item 15), the requirement quoted.
 function t7Card(doc: WorkingAppSpec, requirementId: string): Card {
   const words = doc.requirements.find((r) => r.id === requirementId)?.description ?? "";

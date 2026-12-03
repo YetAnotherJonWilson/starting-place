@@ -181,7 +181,7 @@ describe("deleting an item", () => {
     const d = fixture("01-grocery-list-single-user.appspec.json");
     d.requirements.push({ id: "r9", type: "read", answerIds: ["a4"], description: "see the items again", dataTypeIds: ["dt-item"] });
     const engine = openDocument(d);
-    // r1 and r4 are built, by components left with no data type (experiment-log entry 36);
+    // r1 and r4 are built, by components left with no data type (build-log entry 36);
     // r9 is built by nothing. Each is asked, the first entered first.
     remove(engine, { kind: "dataType", id: "dt-item" });
     expect(engine.doc.requirements.find((r) => r.id === "r9")!.dataTypeIds).toBeUndefined();

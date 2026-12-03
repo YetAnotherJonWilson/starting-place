@@ -218,9 +218,9 @@ const script: ReplayStep[] = [
     },
   },
   // Two views now exist — the chrome-nav offer; #1 has no nav component (drill-down only).
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v2.order:c2,c3" }, skip: true },
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v1.order:c1,c4,c5" }, skip: true },
   { expect: { templateId: "T10" }, answer: { decision: "decline" } },
 ];

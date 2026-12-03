@@ -1,5 +1,5 @@
 /**
- * A deleted data type's question comes back (`notes/experiment-log.md` entry 36, in
+ * A deleted data type's question comes back (`notes/build-log.md` entry 36, in
  * appspec-design), by keys alone, from `q-grocery-done` (the grocery list walked to the
  * end, its finished card showing):
  *

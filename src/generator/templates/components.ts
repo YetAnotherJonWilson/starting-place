@@ -1,6 +1,6 @@
 /**
  * One file per component (`builder/generator-spec.md` § 1 point 1, in appspec-design), its
- * code by its kind (`notes/experiment-log.md` entry 40 point 2; `../plan.ts`). The old
+ * code by its kind (`notes/build-log.md` entry 40 point 2; `../plan.ts`). The old
  * generator's `components/` and `views/ViewPage.ts` were the reference; none of it is carried
  * as code.
  */

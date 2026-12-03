@@ -1,6 +1,6 @@
 /**
  * Layout edits on the document (`builder/ui-spec.md` § 1 items 4, 12 and 16, in
- * appspec-design; `notes/experiment-log.md` entries 1 and 16): each returns a changed copy of
+ * appspec-design; `notes/build-log.md` entries 1 and 16): each returns a changed copy of
  * the document for the engine's door, never writing the engine's own.
  *
  * An edit is made at one screen size, and at every size the lock band joins to it, which

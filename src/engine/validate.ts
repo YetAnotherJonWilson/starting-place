@@ -1181,7 +1181,7 @@ export function validate(doc: unknown, known: { inlayDefinitions?: ReadonlyMap<s
   });
 
   /**
-   * A view's `layout` (`notes/experiment-log.md` entry 1, in appspec-design; not yet a
+   * A view's `layout` (`notes/build-log.md` entry 1, in appspec-design; not yet a
    * numbered rule of `schema/v0.md`): its three trees, each holding exactly the view's
    * `componentIds`, each once.
    */

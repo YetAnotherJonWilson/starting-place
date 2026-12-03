@@ -1,6 +1,6 @@
 /**
  * "Edit as text" (`builder/ui-spec.md` § 1 item 8 and § 3 item 3 "The advanced panel", in
- * appspec-design; `notes/experiment-log.md` entry 16): from the header's ☰ menu, a panel over
+ * appspec-design; `notes/build-log.md` entry 16): from the header's ☰ menu, a panel over
  * the map holding the AppSpec document alone, pretty-printed, in a plain box, with Apply and
  * Cancel.
  *

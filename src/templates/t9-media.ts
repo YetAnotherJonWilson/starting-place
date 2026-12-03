@@ -28,7 +28,7 @@ export const t9media: Template<T9MediaAnswer> = {
   prompt: "How is this file/media stored — uploaded into the app, or linked from somewhere else by URL?",
   responseMode: "closed-choice",
   options: { kind: "static", choices: T9_MEDIA_CHOICES },
-  // No drawing (`notes/experiment-log.md` entry 3): two rows, beside the data type. The
+  // No drawing (`notes/build-log.md` entry 3): two rows, beside the data type. The
   // upload's file kinds and size limit are left for later; the answer leaves them absent.
   run: ({ doc, session }, sofar) => {
     const storage = sofar[0]?.storage;

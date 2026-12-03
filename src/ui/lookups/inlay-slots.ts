@@ -11,7 +11,7 @@
  * other place takes a plain value.
  *
  * The same walk notes which fields of the shown record the template reads (a binding path
- * starting `record`), so the wizard need not ask for them (experiment-log entry 49).
+ * starting `record`), so the wizard need not ask for them (build-log entry 49).
  */
 
 import type { InlayDefinition, InlaySlot } from "../../templates";

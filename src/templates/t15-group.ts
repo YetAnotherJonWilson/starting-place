@@ -46,7 +46,7 @@ export interface T15Answer {
 }
 
 // ---------------------------------------------------------------------------
-// The run (`notes/experiment-log.md` entries 3 and 4, in appspec-design)
+// The run (`notes/build-log.md` entries 3 and 4, in appspec-design)
 // ---------------------------------------------------------------------------
 
 /**
@@ -239,7 +239,7 @@ function lateChange(doc: WorkingAppSpec, req: WorkingAppSpec["requirements"][num
 
 /**
  * The requirements that may share one component with this one (the user's ruling,
- * experiment-log entry 28 in appspec-design): it and every other requirement not yet in a
+ * build-log entry 28 in appspec-design): it and every other requirement not yet in a
  * component that uses one of its data types, in the document's order. A data type a
  * component already binds is left out, so the question is asked once, at the first of them:
  * after "one each" forms the first alone, the rest are formed silently. Requirements the

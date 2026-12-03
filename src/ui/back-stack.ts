@@ -8,7 +8,7 @@
  * the question back on the floor; the card shows the last answer given. A skip is a step like an
  * answer, so Back lands on the card the skip was sent from.
  *
- * A question that ran silent (its run finished before any card, `notes/experiment-log.md`
+ * A question that ran silent (its run finished before any card, `notes/build-log.md`
  * entries 4 and 16) was never on screen, so Back steps over it to the last card shown: its
  * entry is taken off with the one under it.
  *

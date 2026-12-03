@@ -3,7 +3,7 @@
  * (`builder/ui-spec.md` § 1 items 1 and 2, in appspec-design; `mockups/ui-17-tour-owner-header.html`
  * scene 9, `.veil` and `.sheet`): one card at a time, centered over a muted backdrop. Behind it
  * is either the plain backdrop, with the landing's header (the tool's name, and Sign in for a
- * person not signed in, `notes/experiment-log.md` entry 31), or the builder, muted and out of
+ * person not signed in, `notes/build-log.md` entry 31), or the builder, muted and out of
  * reach, with the builder's own header.
  */
 

@@ -6,7 +6,7 @@
  *
  * The packed library files are not copied into each app: the import map points at the shared
  * files the wizard's build puts at `/gen-libs/<name>.js` on its own origin, so every app loads
- * the same files. An app is served at the root of a subdomain of its own (`notes/experiment-log.md`
+ * the same files. An app is served at the root of a subdomain of its own (`notes/build-log.md`
  * entry 54), so the map's addresses are whole, naming the wizard's origin, and the page's base is
  * its root, so a path that names no file, answered with `index.html`, still finds its files and
  * signs in at the root.

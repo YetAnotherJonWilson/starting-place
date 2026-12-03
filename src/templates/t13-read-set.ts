@@ -56,7 +56,7 @@ export interface T13Answer {
  * this node lands (a written type now read beyond self).
  */
 // ---------------------------------------------------------------------------
-// The run of cards (undrawn; built from scenario A's cards, `notes/experiment-log.md`
+// The run of cards (undrawn; built from scenario A's cards, `notes/build-log.md`
 // entry 3, in appspec-design): which people, what it returns, its inputs, then the people
 // named, or the field that lists them. No Skip: this finishes the whose-records answer.
 // ---------------------------------------------------------------------------

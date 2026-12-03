@@ -1,5 +1,5 @@
 /**
- * Stage 2 task B: the saved record (`builder/ui-spec.md` § 3 item 5; experiment-log entry 16,
+ * Stage 2 task B: the saved record (`builder/ui-spec.md` § 3 item 5; build-log entry 16,
  * in appspec-design): the document under one field, the bookkeeping under another,
  * `version: 1` on the record, an upgrade chain, and a newer record refused.
  */

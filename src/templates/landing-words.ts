@@ -4,7 +4,7 @@
  * The doors, the text card and the two sign-in cards are as `mockups/ui-17-tour-owner-header.html`
  * scene 9 draws them; the returning visitor's hint and the three failures as
  * `mockups/ui-08-landing-tour.html` scene 9 gives them; the tool's name is mockup 08's header
- * (`notes/experiment-log.md` entry 31). The not-found page, the unreadable record's page, the
+ * (`notes/build-log.md` entry 31). The not-found page, the unreadable record's page, the
  * "signing in" state's words and the dashboard's stand-in are undrawn and chosen for stage 3.
  */
 

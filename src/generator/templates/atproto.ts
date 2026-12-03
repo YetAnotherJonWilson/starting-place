@@ -18,7 +18,7 @@ import type { ProjectPlan, TypePlan } from "../plan";
 /** The app's sign-in scope. */
 export function scopeOf(plan: ProjectPlan): string {
   // Write permission only for the types the app saves to: those a form or a checklist binds
-  // (experiment-log entry 52). Reading needs none, so a type only shown, such as the person's
+  // (build-log entry 52). Reading needs none, so a type only shown, such as the person's
   // Bluesky profile, is not asked for.
   const writers = new Set(
     plan.components.filter((c) => c.kind === "form" || c.kind === "checklist").flatMap((c) => c.types.map((t) => t.nsid)),

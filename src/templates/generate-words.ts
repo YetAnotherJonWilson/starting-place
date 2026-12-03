@@ -3,7 +3,7 @@
  * appspec-design; drawn in `mockups/ui-22-library-contents.html` scene 4,
  * `mockups/ui-27-generate-dialog.html` scenes 1 to 4, 6 and 8, and the Update form and the
  * breaking-records warning in `mockups/ui-02-incomplete.html`, each ruled as drawn with its
- * words). Stage 4 runs publish, build, deploy and download only (`notes/experiment-log.md`
+ * words). Stage 4 runs publish, build, deploy and download only (`notes/build-log.md`
  * entry 40 point 1): the dashboard, permission and listing lines are left out, and the build's
  * words drop the dashboard, "The app will be built." and "Build the app". Words no drawing
  * gives are marked "not drawn"; the UI types none of these.

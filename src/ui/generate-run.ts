@@ -8,7 +8,7 @@
  * The run keeps each finished step's result, the published names, the built files and the
  * address. The dialog (`./generate-dialog.ts`) draws it after every change.
  *
- * Stage 4 runs publish, build, deploy and download (`notes/experiment-log.md` entry 40 point
+ * Stage 4 runs publish, build, deploy and download (`notes/build-log.md` entry 40 point
  * 1); the time limits are entry 40 point 8's.
  */
 

@@ -3,12 +3,12 @@
 // repo root:
 //
 //   node scripts/publish-lexicons.mjs            show what would change
-//   node scripts/publish-lexicons.mjs --publish  publish it
+//   PUBLISH_LOGIN_FILE=<path> node scripts/publish-lexicons.mjs --publish  publish it
 //
-// The account's app password is read from ~/.starting-place-app-password (never the repo).
+// Publishing reads the account's app password from the file PUBLISH_LOGIN_FILE names,
+// kept outside the repo.
 // A lexicon already published with the same content is left alone.
 import { readFileSync, readdirSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 const HANDLE = 'starting.place';
@@ -67,7 +67,12 @@ if (flag !== '--publish') {
   process.exit(0);
 }
 
-const password = readFileSync(join(homedir(), '.starting-place-app-password'), 'utf8').trim();
+const loginFile = process.env.PUBLISH_LOGIN_FILE;
+if (!loginFile) {
+  console.error('Set PUBLISH_LOGIN_FILE to the file holding the account\'s app password.');
+  process.exit(1);
+}
+const password = readFileSync(loginFile, 'utf8').trim();
 const session = await json(`${pds}/xrpc/com.atproto.server.createSession`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },

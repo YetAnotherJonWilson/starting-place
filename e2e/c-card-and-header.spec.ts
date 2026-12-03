@@ -1,6 +1,6 @@
 /**
  * The card and the header (`builder/ui-spec.md` § 1 items 5, 7, 13, 16 and 21, § 3 item 2, in
- * appspec-design; `notes/experiment-log.md` entry 16), by keys alone, from saved states of a
+ * appspec-design; `notes/build-log.md` entry 16), by keys alone, from saved states of a
  * grocery list:
  *
  * - `c-at-t1`: T1's name card, with no Skip; the header reads "Untitled app" until it is answered;
@@ -279,7 +279,7 @@ atEachWidth(() => {
     await expect(card.getByRole('heading', { name: FINISHED.heading })).toBeVisible();
 
     // The generate dialog found by its class and checked by its heading: found by name, as a
-    // dialog, Playwright's Firefox crashes the page after the scan above (experiment-log entry 14).
+    // dialog, Playwright's Firefox crashes the page after the scan above (build-log entry 14).
     await press(page, cardButton(page, FINISHED.generate));
     await expect(page.locator('dialog.generate-dialog').getByRole('heading', { name: GENERATE_DIALOG_WORDS.title('Grocery list', false) })).toBeVisible();
   });

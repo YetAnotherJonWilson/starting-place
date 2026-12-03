@@ -1,5 +1,5 @@
 /**
- * The network side of Generate (experiment-log entry 40; `builder/ui-spec.md` § 3 item 6, in
+ * The network side of Generate (build-log entry 40; `builder/ui-spec.md` § 3 item 6, in
  * appspec-design): publishing a new record type's lexicon and deploying the built app, each one
  * POST to the worker with a service-auth token from the person's own PDS as the proof. Every
  * refusal comes back as a plain sentence for the generate dialog to show; nothing throws.

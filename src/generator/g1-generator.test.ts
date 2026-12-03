@@ -1,5 +1,5 @@
 /**
- * G1, the generator (`notes/stage4-inventory.md` § 1 G1 and `notes/experiment-log.md` entry 40,
+ * G1, the generator (`notes/stage4-inventory.md` § 1 G1 and `notes/build-log.md` entry 40,
  * in appspec-design): record type names, the new types' lexicons, and the source project.
  */
 

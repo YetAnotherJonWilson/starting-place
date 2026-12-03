@@ -1,6 +1,6 @@
 /**
  * Export and Open a file (`builder/ui-spec.md` § 1 items 9 and 13, in appspec-design;
- * `notes/experiment-log.md` entries 16, 17 and 19), by keys alone, from saved states of a
+ * `notes/build-log.md` entries 16, 17 and 19), by keys alone, from saved states of a
  * grocery list:
  *
  * - `h-at-t7`: Export downloads the document alone as `grocery-list.appspec.json`; Open a file

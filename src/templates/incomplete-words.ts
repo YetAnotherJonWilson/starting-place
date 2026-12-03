@@ -45,7 +45,7 @@ export const LIST_WORDS = {
   fixInList: (fix: string): string => fix.replace(/; the Generate list will ask\.$/, "."),
 } as const;
 
-/** The "Edit as text" panel (§ 1 item 8; `notes/experiment-log.md` entry 16). */
+/** The "Edit as text" panel (§ 1 item 8; `notes/build-log.md` entry 16). */
 export const TEXT_WORDS = {
   title: "Edit as text",
   sub: "Your app’s AppSpec document. Change it here and apply it as a whole.",

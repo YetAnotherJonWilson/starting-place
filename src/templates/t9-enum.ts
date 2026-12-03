@@ -11,7 +11,7 @@ export interface T9EnumAnswer {
   tombstoneValue?: string;
 }
 
-// No drawing (`notes/experiment-log.md` entry 3). The values are a repeating entry with
+// No drawing (`notes/build-log.md` entry 3). The values are a repeating entry with
 // "add another", the list so far above the entry row (§ 1 item 15; scenario A's inputs
 // step is the pattern). The removal value is a second card, only when the type merges,
 // each value's row disclosing what picking it means, shown and not gating.

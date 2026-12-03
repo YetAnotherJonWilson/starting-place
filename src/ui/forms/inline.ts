@@ -1,5 +1,5 @@
 /**
- * The inline forms (`builder/ui-spec.md` § 1 item 17, in appspec-design; experiment-log entry
+ * The inline forms (`builder/ui-spec.md` § 1 item 17, in appspec-design; build-log entry
  * 16): a selected answer or requirement is changed in place in the left box, its words in a
  * box and, for a requirement, its kind; a selected component or page is renamed in place, and
  * a component's look is changed by opening its realization card again (`./look.ts`). No

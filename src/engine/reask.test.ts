@@ -1,5 +1,5 @@
 /**
- * Asking again a question already asked (`notes/experiment-log.md` entry 38, in
+ * Asking again a question already asked (`notes/build-log.md` entry 38, in
  * appspec-design). A skipped question does not come back by itself; when the person
  * asks for it ("go to it", "Continue in dialog workflow", Resume) it is asked again, as long
  * as the document still calls for it. From `s-shared-done`: the shared checklist's data type

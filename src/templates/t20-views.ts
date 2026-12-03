@@ -50,7 +50,7 @@ const T20_CHOICES: Choice[] = [
 /** The one choice an order question offers. */
 const ORDER_CHOICES: Choice[] = [{ value: { decision: "order" }, label: "keep or change the order of the page's parts" }];
 
-// The first page's card (`notes/experiment-log.md` entries 4 and 32, in appspec-design):
+// The first page's card (`notes/build-log.md` entries 4 and 32, in appspec-design):
 // asked once, at the first component, with one page holding everything and its name
 // pre-filled. Later components join that page silently; more pages are the manual workflow's.
 const T20_PROMPT = "Your app starts with one page. Every part goes on it for now; you can add more pages later, on the map.";
@@ -71,7 +71,7 @@ function t20Card(): Card {
 }
 
 // ---------------------------------------------------------------------------
-// The order card (`notes/experiment-log.md` entry 32, in appspec-design)
+// The order card (`notes/build-log.md` entry 32, in appspec-design)
 // ---------------------------------------------------------------------------
 
 /** The trigger note of an order question. */

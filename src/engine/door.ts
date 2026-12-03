@@ -34,10 +34,10 @@
  *   offered, and the delete confirm's phrase. Feeds the Generate list, the map's marks and
  *   their hover text.
  * - `pendingQuestionFor(engine, item)` — the pending question that fixes an item's record,
- *   for "go to it" in the dialog workflow (`notes/experiment-log.md` entry 36).
+ *   for "go to it" in the dialog workflow (`notes/build-log.md` entry 36).
  * - `openDocument(doc)` — a new engine from a document alone (opening a file). Throws a
  *   `Refusal` for a document that fails the check. What the document settles is taken as
- *   answered (experiment-log entry 16): an answer with no requirement was left as a note, a
+ *   answered (build-log entry 16): an answer with no requirement was left as a note, a
  *   requirement was worded as it stands, a data type with no origin was added by hand, a
  *   list with no detail page declined one, the pages navigation covers are the ones there
  *   now. Only real holes come back as questions, so a finished document opens with none.
@@ -93,7 +93,7 @@ export function incomplete(engine: Engine): Incomplete[] {
 
 /**
  * The question the dialog will ask that fixes an item, if one is pending
- * (`notes/experiment-log.md` entry 36): the one asked now or waiting about the item itself, or,
+ * (`notes/build-log.md` entry 36): the one asked now or waiting about the item itself, or,
  * for a component, the data question of a requirement it is formed from. The generation
  * gate's own questions are left out: they are what a "go to it" goes around. `undefined`
  * when the dialog will not ask about it.
@@ -123,7 +123,7 @@ const GATE_CASES: ReadonlySet<Incomplete["case"]> = new Set([
 
 /**
  * A question already asked, skipped or its answer undone, that the document still calls for
- * and that fixes an item's record (`notes/experiment-log.md` entry 38), for `Engine.reask`:
+ * and that fixes an item's record (`notes/build-log.md` entry 38), for `Engine.reask`:
  * the generation gate's question for the gate's cases, otherwise the question about the item
  * itself or, for a component, the data question of a requirement it is formed from.
  * `undefined` when none is.
@@ -181,7 +181,7 @@ export function handIn(engine: Engine, doc: WorkingAppSpec, options: HandInOptio
     for (const id of old.keys()) if (!now.has(id)) deleteItem(next, session, { kind, id });
   }
   // A page changed on the map is ordered there: its order question is settled for the parts
-  // it now holds (experiment-log entry 32), and asked again only when a part joins it later.
+  // it now holds (build-log entry 32), and asked again only when a part joins it later.
   for (const view of next.views) {
     const was = before.views.find((v) => v.id === view.id);
     if (was !== undefined && sameItem(was.componentIds, view.componentIds) && sameItem(was.layout, view.layout)) continue;
@@ -232,11 +232,11 @@ export function previewHandIn(engine: Engine, doc: WorkingAppSpec, options: Hand
 
 /**
  * The questions whose answer leaves no trace in the document: opening a document takes the
- * document as their answer (experiment-log entry 16). T3: an answer with no requirement was
+ * document as their answer (build-log entry 16). T3: an answer with no requirement was
  * left as a note. T4, T5: a requirement is worded as it stands. T10: navigation covers the
  * pages there now. T11: a list with no detail page declined one. T17: a data type with no
  * origin was added by hand. T20's order question: each page's parts sit in the document's
- * order (experiment-log entry 32). Every other question fills a hole the document shows.
+ * order (build-log entry 32). Every other question fills a hole the document shows.
  */
 const SETTLED_BY_THE_DOCUMENT: ReadonlySet<TemplateId> = new Set(["T3", "T4", "T5", "T10", "T11", "T17", "T20"]);
 

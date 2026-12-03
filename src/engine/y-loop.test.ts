@@ -34,7 +34,7 @@ describe("two requirements lose their data at once", () => {
     const engine = openDocument(d);
     remove(engine, { kind: "dataType", id: "dt-item" });
 
-    // r1 and r4 lost theirs too, built by components left with no data (experiment-log entry
+    // r1 and r4 lost theirs too, built by components left with no data (build-log entry
     // 36): r1, the first entered, is asked first.
     const first = asked(engine);
     expect(first).toBe("T6:r1");

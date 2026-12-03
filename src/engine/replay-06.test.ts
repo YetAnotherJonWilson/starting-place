@@ -404,9 +404,9 @@ const script: ReplayStep[] = [
   },
   // ≥2 views unlocked T10 back at a3's drill-down; the co-spec describes no chrome —
   // declined (DQ-34).
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v-place-detail.order:c-place-detail,c-write-review" }, skip: true },
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v-home.order:c-place-list,c-place-results,c-place-search" }, skip: true },
   { expect: { templateId: "T10" }, answer: { decision: "decline" } },
 ];

@@ -198,7 +198,7 @@ function removeGoneFields(doc: WorkingAppSpec, target: string): void {
 }
 
 // ---------------------------------------------------------------------------
-// The card (no drawing: `notes/experiment-log.md` entries 3 and 16): one small card per gate
+// The card (no drawing: `notes/build-log.md` entries 3 and 16): one small card per gate
 // item, beside the item, quoting its name. The question is the incomplete list's sentence for
 // the item; the choices are the gate's for its kind, in the card's own words, remove last.
 // ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 /**
- * Inlay components in a generated app (`notes/experiment-log.md` entry 40 point 2, in
+ * Inlay components in a generated app (`notes/build-log.md` entry 40 point 2, in
  * appspec-design): an Inlay component is compiled with the old builder's Inlay compiler if it
  * fits, otherwise it is a placeholder.
  *

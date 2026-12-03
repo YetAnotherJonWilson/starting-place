@@ -3,7 +3,7 @@
  * and 13, in appspec-design), apart from the page so it can be tested without one.
  *
  * Export is the working document alone, as JSON, named after the app: lower case, joined by
- * hyphens, with `.appspec.json` (`notes/experiment-log.md` entry 19), or `untitled-app` while it
+ * hyphens, with `.appspec.json` (`notes/build-log.md` entry 19), or `untitled-app` while it
  * has no name. A file opened is either such a document, started through the engine's door
  * (`openDocument`: what it settles counts as answered, so a finished one opens finished), or a
  * saved record with its version (`loadRecord`), told apart by the record's `version` and

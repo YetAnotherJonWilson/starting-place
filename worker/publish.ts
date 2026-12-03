@@ -1,6 +1,6 @@
 /**
  * `POST /api/publish` (`builder/ui-spec.md` § 3 item 6 and § 6 item 20, in appspec-design;
- * experiment-log entry 40, *Publishing*), carried from the old builder's route. One lexicon per
+ * build-log entry 40, *Publishing*), carried from the old builder's route. One lexicon per
  * request, `{ nsid, doc }`, with a service-auth token naming `place.starting.publishLexicons`.
  * The name must sit under the caller's handle segments. The worker writes it into the
  * @starting.place account as a `com.atproto.lexicon.schema` record keyed by its name, then
@@ -14,7 +14,7 @@ import { json, refuse, type Env } from "./env";
 import { pdsOf, resolveDid } from "./identity";
 import { bearerOf, checkCaller } from "./service-auth";
 
-/** The @starting.place account (experiment-log entry 39). */
+/** The @starting.place account (build-log entry 39). */
 export const LEXICON_ACCOUNT = { handle: "starting.place", did: "did:plc:fofe6qxqwtvkcxiq5nladeck" };
 export const SCHEMA_COLLECTION = "com.atproto.lexicon.schema";
 export const ZONE = "starting.place";

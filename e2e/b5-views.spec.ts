@@ -1,6 +1,6 @@
 /**
  * Pages, the menu and the finished card (`builder/ui-spec.md` § 1 items 4, 7 and 15, in
- * appspec-design; `notes/experiment-log.md` entries 1, 4 and 5), by keys alone, from two
+ * appspec-design; `notes/build-log.md` entries 1, 4 and 5), by keys alone, from two
  * saved states of a grocery list:
  *
  * - `b5-views-first-page`: two components made and on no page. The page card (T20) is
@@ -108,7 +108,7 @@ atEachWidth((width) => {
     await retype(page, 'My list');
     await page.keyboard.press('Enter');
 
-    // The page's order is asked next (experiment-log entry 32), and kept as it is.
+    // The page's order is asked next (build-log entry 32), and kept as it is.
     await expect(dialog(page).getByRole('heading', { name: /^Here's the order the parts sit in on My list\./ })).toBeVisible();
     await tabTo(page, dialog(page).getByRole('button', { name: 'Next', exact: true }));
     await page.keyboard.press('Enter');

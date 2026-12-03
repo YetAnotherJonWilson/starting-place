@@ -6,7 +6,7 @@
  * `./data-type-form.ts`. Nothing reaches the app until Save hands the document in through the
  * engine's door.
  *
- * Left off, per `notes/experiment-log.md` entry 16: the Private switch, which has no field in
+ * Left off, per `notes/build-log.md` entry 16: the Private switch, which has no field in
  * the schema yet.
  */
 

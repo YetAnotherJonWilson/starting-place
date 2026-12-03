@@ -215,7 +215,7 @@ const A_AFTER_RESUME: CardAnswer[][] = [
   [{ realization: { realization: 'componentType', componentType: 'list' } }, { fit: 'fits' }],
   [],
   [{ open: false }],
-  [{}], // the page's order, kept (experiment-log entry 32)
+  [{}], // the page's order, kept (build-log entry 32)
 ];
 
 function planA() {
@@ -252,7 +252,7 @@ const B_DIALOG_AFTER_HAND: CardAnswer[][] = [
   [place19],
   [],
   [{ open: false }],
-  [{}], // the page's order, kept (experiment-log entry 32)
+  [{}], // the page's order, kept (build-log entry 32)
 ];
 /** The two data types added by hand, one for each requirement, the first with no data first. */
 const B_BY_HAND = [
@@ -265,7 +265,7 @@ function planB() {
   remove(engine, { kind: 'dataType', id: 'dt-item' });
   const records = incomplete(engine);
   engine.requestGeneration();
-  // The requirements' data questions come back first (experiment-log entry 36): skipped here,
+  // The requirements' data questions come back first (build-log entry 36): skipped here,
   // so the gate asks about the components left without data.
   const skipped: Card[] = [];
   while (engine.nextQuestion()?.templateId === 'T6') {

@@ -109,7 +109,7 @@ describe("T19's card, the generation gate", () => {
   });
 
   describe("a component left dangling by a deleted data type", () => {
-    // Its requirements' data questions come back first (experiment-log entry 36); skipped,
+    // Its requirements' data questions come back first (build-log entry 36); skipped,
     // the components stay without data and the gate asks about them.
     const at = () => {
       const engine = gateAfter((e) => void remove(e, { kind: "dataType", id: "dt-item" }));

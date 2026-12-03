@@ -1,6 +1,6 @@
 /**
  * Sign-in (`builder/ui-spec.md` § 2 item 1 and § 3 item 9, in appspec-design), carried from the
- * old builder's `src/app/auth/AuthService.ts` behind the `Auth` interface (experiment-log
+ * old builder's `src/app/auth/AuthService.ts` behind the `Auth` interface (build-log
  * entry 31). A thin wrapper over the atproto browser OAuth library holding the two carried
  * fixes: the return parameters are captured when this module loads, before anything strips the
  * address; and a PDS that rejects the narrow scope is asked again with the broad one through a

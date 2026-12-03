@@ -182,7 +182,7 @@ export const t6: Template<T6Answer> = {
   trigger: (doc, session) => {
     // A requirement with no data is asked, formed into a component or not; the ledger keeps it
     // from being asked twice, and a deletion of its only data type forgets the question, so it
-    // comes back (`builder/ui-spec.md` § 3 item 3, *Deletion*; experiment-log entries 36 and 37),
+    // comes back (`builder/ui-spec.md` § 3 item 3, *Deletion*; build-log entries 36 and 37),
     // whatever its component binds by then. A formed requirement's is asked in the chain of its
     // first answer.
     const folded = boundRequirementIds(doc);
@@ -320,7 +320,7 @@ export const t6: Template<T6Answer> = {
     "Whose-records follow-up (TRIAL, reads refactor — re-shapes finding 13's serving follow-up): asked once per read, on the decline — self is the unmarked default (no reads node, no further question); a set routes T13 (the three-form set question); network/derived route T16 (who answers it / the derivation).",
     "Silence has a defined meaning (trial-review rider 4, 2026-09-03): a read with NO reads[] entry shows the WHOLE collection of the signed-in user's own records of the type, answered by the client. A drill-down or search selection narrows it through the component's `parameterizes` edge (DQ-24), never through an entry; an entry appears the moment a read declares anything beyond that — beyond-self repos, a typed input, a scope. A filter by a field value is a typed input of the read (DQ-69 + DQ-70, 2026-09-04: `inputs[]`, one value of a fixed-value field, with a starting source and/or a live source).",
     "An external publisher's own aggregation (#5's Bluesky feed) answers `network` now — T16 records the EXTERNAL contract (the spec names the service and call; nothing is authored). The old read-appview topology is gone.",
-    "A deleted data type's question comes back (`builder/ui-spec.md` § 3 item 3, *Deletion*; experiment-log entries 36 and 37): every requirement the deletion leaves with no data is asked again, whatever its component binds by then, in its first answer's chain; each attaching answer re-points that component (the gone id replaced, its realization cleared so T12 asks again; `repointComponents`).",
+    "A deleted data type's question comes back (`builder/ui-spec.md` § 3 item 3, *Deletion*; build-log entries 36 and 37): every requirement the deletion leaves with no data is asked again, whatever its component binds by then, in its first answer's chain; each attaching answer re-points that component (the gone id replaced, its realization cleared so T12 asks again; `repointComponents`).",
     "already-on-network creates the type with empty fields[] and no cardinality; the declared projection accretes at T12 (DQ-19), which also snapshots cardinality from the consulted lexicon (finding 15, 2026-07-27). No type-level question queues at attach anymore — the read's declaration lands at the loop's end.",
   ],
 };

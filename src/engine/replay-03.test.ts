@@ -366,7 +366,7 @@ const script: ReplayStep[] = [
     },
   },
   // ≥2 views unlocks T10; the co-spec describes no chrome — declined (DQ-34).
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v-timer.order:c-add-sound,c-preset-form,c-timer,c-video-form,c-video-list" }, skip: true },
   { expect: { templateId: "T10" }, answer: { decision: "decline" } },
 ];

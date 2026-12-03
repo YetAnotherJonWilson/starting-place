@@ -1,5 +1,5 @@
 /**
- * What the generator makes of each part of the AppSpec (`notes/experiment-log.md` entry 40
+ * What the generator makes of each part of the AppSpec (`notes/build-log.md` entry 40
  * point 2, in appspec-design): the names the project's code uses for each data type, view and
  * component, and which kind of code each component becomes.
  *

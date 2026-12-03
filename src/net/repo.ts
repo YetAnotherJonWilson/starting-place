@@ -1,7 +1,7 @@
 /**
  * The repo record service (`builder/ui-spec.md` § 2 item 2 and § 3 item 5, appspec-design):
  * the working app is one record of type `place.starting.appDesign` in the person's own
- * repo (`notes/experiment-log.md` entry 31, appspec-design). The record holds the saved
+ * repo (`notes/build-log.md` entry 31, appspec-design). The record holds the saved
  * record of `src/engine/record.ts` (version, document, bookkeeping) plus `createdAt` and
  * `updatedAt` for the shelf's "Last saved". The key is the server's. Every save carries the
  * content hash it expects to replace (atproto `swapRecord`); a refusal is "changed elsewhere".

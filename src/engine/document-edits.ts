@@ -166,7 +166,7 @@ const FORGOTTEN_AS_POINTER: Record<ItemKind, readonly TemplateId[]> = {
 /**
  * Questions a new item's document already settles, when the item arrives through the door
  * rather than an answer: a requirement written by hand is already worded (T4, T5, as a
- * piece is, T3.5), and a data type with no origin was added by hand (T17; experiment-log
+ * piece is, T3.5), and a data type with no origin was added by hand (T17; build-log
  * entry 16).
  */
 export function settledOnArrival(kind: ItemKind, item: Record<string, unknown>): TemplateId[] {

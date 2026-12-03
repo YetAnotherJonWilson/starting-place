@@ -81,7 +81,7 @@ const GROCERY: CardAnswer[][] = [
   [],
   [{ realization: { realization: 'componentType', componentType: 'form' } }, { fit: 'fits' }],
   [{ viewName: 'Home' }],
-  [{}], // the page's order, kept (experiment-log entry 32)
+  [{}], // the page's order, kept (build-log entry 32)
   [],
 ];
 
@@ -294,7 +294,7 @@ atEachWidth(() => {
     expect(await keptBrowserApp(page)).toBeUndefined();
     expect((await stored(page, key))?.document).toEqual(record.document);
     // The scan is of the dashboard loaded afresh: in Playwright's Firefox a scan right after
-    // the sign-in's load crashed the page every time (experiment-log entry 14).
+    // the sign-in's load crashed the page every time (build-log entry 14).
     await page.reload();
     await expectDashboard(page);
     await expectNoAxeFindings(page);

@@ -1,6 +1,6 @@
 /**
  * The comparison (`builder/ui-spec.md` § 3 item 7 *The comparison*, § 1 item 11, in
- * appspec-design; what breaks is `notes/experiment-log.md` entry 40 point 7): a pure function
+ * appspec-design; what breaks is `notes/build-log.md` entry 40 point 7): a pure function
  * over the AppSpec about to be generated and the last one generated, run in the browser
  * before the confirm. It lists each change that breaks records people have already written,
  * each with a sentence saying the change and what it does to those records, in the words of

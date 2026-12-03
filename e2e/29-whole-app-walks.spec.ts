@@ -50,7 +50,7 @@ const GROCERY: CardAnswer[][] = [
   [],
   [{ realization: { realization: 'componentType', componentType: 'form' } }, { fit: 'fits' }],
   [{ viewName: 'Home' }],
-  [{}], // the page's order, kept (experiment-log entry 32)
+  [{}], // the page's order, kept (build-log entry 32)
   [],
 ];
 

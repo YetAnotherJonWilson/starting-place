@@ -1,5 +1,5 @@
 /**
- * The order card (`notes/experiment-log.md` entry 32, in appspec-design): once every part is
+ * The order card (`notes/build-log.md` entry 32, in appspec-design): once every part is
  * made and placed, before the menu question and the finished card, each page holding two or
  * more parts is asked the order they sit in, as a list to move up and down. Asked again for a
  * page that gains a part; Skip keeps the order.

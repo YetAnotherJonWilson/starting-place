@@ -1,7 +1,7 @@
 /**
  * Task b5: pages, the navigation menu and the finished state.
  *
- * - T20's run (`notes/experiment-log.md` entries 4 and 32, in appspec-design): one card at the first
+ * - T20's run (`notes/build-log.md` entries 4 and 32, in appspec-design): one card at the first
  *   component, the page's name pre-filled; every later component joins that page silently;
  *   a menu goes at the top of every page it shows on.
  * - T10's run: the proposed menu as a pre-filled list to keep, change or decline; its choices
@@ -140,7 +140,7 @@ describe("T20: one page holding everything, asked once", () => {
     drive(driver, [[{ viewName: "My list" }]]);
     const doc = driver.state().snapshot.doc;
     expect(doc.views).toEqual([{ id: expect.any(String), name: "My list", componentIds: ["c-add", "c-list"] }]);
-    // What is asked next is the page's order, not placement (experiment-log entry 32).
+    // What is asked next is the page's order, not placement (build-log entry 32).
     expect(driver.question()).toMatchObject({ templateId: "T20", note: "order" });
   });
 

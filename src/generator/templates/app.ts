@@ -4,7 +4,7 @@
  *
  * The router keeps the open view in the address's fragment (`#/<view>` or
  * `#/<view>/<record address>`), so the browser's back button returns from a record. A view
- * lays out by its layout tree, the size picked by the window's width (`notes/experiment-log.md`
+ * lays out by its layout tree, the size picked by the window's width (`notes/build-log.md`
  * entry 1): mobile below 640px, tablet 640 to 1023px, desktop 1024px and up.
  */
 

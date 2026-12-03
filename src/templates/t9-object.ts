@@ -48,7 +48,7 @@ function subField(item: RepeatItem): SubField {
   return { name, type: "text", required };
 }
 
-// No drawing (`notes/experiment-log.md` entry 3): one card for the whole list of fields,
+// No drawing (`notes/build-log.md` entry 3): one card for the whole list of fields,
 // a repeating entry whose row is a field's name, its kind and whether it is required.
 function subFieldsCard(doc: WorkingAppSpec, typeId: string | undefined, typeName: string, field: string): Card {
   return {

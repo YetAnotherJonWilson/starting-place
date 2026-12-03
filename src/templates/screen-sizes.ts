@@ -1,5 +1,5 @@
 /**
- * The three screen sizes a view is laid out for (`notes/experiment-log.md` entry 1, in
+ * The three screen sizes a view is laid out for (`notes/build-log.md` entry 1, in
  * appspec-design), widest first: the same lines for the map's preview toggle and for the
  * generated apps, so the preview is honest. 1024px matches the wizard's own line (§ 7 item 19).
  */

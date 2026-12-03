@@ -1,7 +1,7 @@
 /**
  * Task N6: the dashboard, as little as sign-in needs (`builder/ui-spec.md` § 7 item 1 point 5,
  * § 1 item 3, § 1 item 13 and § 7 item 14 point 5, in appspec-design; `notes/stage3-inventory.md`
- * N6 and `notes/experiment-log.md` entry 31 in appspec-design). The shelf alone under the
+ * N6 and `notes/build-log.md` entry 31 in appspec-design). The shelf alone under the
  * header, with the fake account of `src/net/fake.ts`. By keys alone, with an axe scan at each
  * state, at both widths.
  *

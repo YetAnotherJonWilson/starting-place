@@ -2,7 +2,7 @@
  * Task G5: the generate dialog (`builder/ui-spec.md` § 1 items 7, 11 and 13, § 3 item 7, § 6
  * item 15, in appspec-design; `mockups/ui-22-library-contents.html` scene 4,
  * `mockups/ui-27-generate-dialog.html` scenes 1 to 4, 6 and 8, `mockups/ui-02-incomplete.html`'s
- * Update form and warning; `notes/experiment-log.md` entry 40 in appspec-design). With
+ * Update form and warning; `notes/build-log.md` entry 40 in appspec-design). With
  * the fake repo and its publish and deploy switches (`src/net/fake.ts`), by keys alone, an axe
  * scan at each state, at both widths:
  *
@@ -42,7 +42,7 @@ function tabKey(): string {
 /**
  * Tabs to `target` the short way: forward when it comes after the focused element, back when
  * before. Firefox under Playwright does not wrap Tab past the dialog's last control, as a
- * person's Firefox does through the browser's own bar (experiment-log entry 36).
+ * person's Firefox does through the browser's own bar (build-log entry 36).
  */
 async function tabTo(page: Page, target: Locator): Promise<void> {
   await expect(target).toBeVisible();
@@ -61,7 +61,7 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
  * Waits inside the page until `css` matches `count` nodes (any, with none given), then for the
  * next frame: in Firefox
  * a locator check that polls while the generate dialog inserts its nodes crashes the page once
- * axe has scanned it (experiment-log entry 14; `b2-adopt-a-published-type.spec.ts`). Without
+ * axe has scanned it (build-log entry 14; `b2-adopt-a-published-type.spec.ts`). Without
  * the scan the page does not crash.
  */
 async function settled(page: Page, css: string, count?: number): Promise<void> {

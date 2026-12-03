@@ -1,6 +1,6 @@
 /**
  * The sign-in scopes (`builder/ui-spec.md` § 2 item 1 and § 3 item 6, in appspec-design;
- * experiment-log entries 31 and 40). One source for the page's OAuth client and the worker's
+ * build-log entries 31 and 40). One source for the page's OAuth client and the worker's
  * client-metadata routes.
  *
  * The narrow scope asks for the wizard's two record types, the working app and the page's

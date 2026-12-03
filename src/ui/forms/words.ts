@@ -36,7 +36,7 @@ export const DELETE = {
 /** The marks' hover text (ui-04's `dangle`): a heading, then the sentence and the fix. */
 export const MARK_HEADING = "Incomplete";
 
-/** The inline forms' words. Chosen: no drawing gives the edit forms (experiment-log entry 16). */
+/** The inline forms' words. Chosen: no drawing gives the edit forms (build-log entry 16). */
 export const INLINE = {
   change: "Change",
   rename: "Rename",

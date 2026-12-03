@@ -1,6 +1,6 @@
 /**
  * A deployed app served at its own host by the worker itself (`worker/index.ts`), as on
- * starting.place (experiment-log entry 54): the app's files stored in an in-memory bucket the
+ * starting.place (build-log entry 54): the app's files stored in an in-memory bucket the
  * way a deploy stores them, the page's requests to the app's origin, and to the wizard's
  * `/gen-libs/`, answered by the worker, which hands the library files to the dev server.
  *

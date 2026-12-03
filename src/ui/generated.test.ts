@@ -1,5 +1,5 @@
 /**
- * The comparison with the last build (experiment-log entry 53): a PDS hands records back with
+ * The comparison with the last build (build-log entry 53): a PDS hands records back with
  * their keys sorted, so the last build read from the repo must still match the page's own
  * emit of the same app.
  */

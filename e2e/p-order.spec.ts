@@ -1,5 +1,5 @@
 /**
- * The order card (`notes/experiment-log.md` entry 32, in appspec-design), by keys alone, from
+ * The order card (`notes/build-log.md` entry 32, in appspec-design), by keys alone, from
  * the saved state `p-order-at-order`: a grocery list whose two parts sit on the page Home.
  * The card lists the parts in the order they sit in; the second is moved up by its button,
  * the card is sent, the finished card follows, and the Views lane shows the new order.

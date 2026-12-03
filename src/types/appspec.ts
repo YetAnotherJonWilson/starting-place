@@ -827,7 +827,7 @@ export interface View {
   /** The values this view needs beyond its components' data (DQ-69 + DQ-70, 2026-09-04): typed inputs. No example declares one yet. */
   inputs?: TypedInput[];
   /**
-   * How the view's components are laid out at each screen size (`notes/experiment-log.md`
+   * How the view's components are laid out at each screen size (`notes/build-log.md`
    * entry 1, in appspec-design): three whole trees, each holding exactly the components of
    * `componentIds`, each once. Absent, all three are the stack in `componentIds` order. The
    * dialog path never writes it; the manual workflow does.

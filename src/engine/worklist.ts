@@ -40,7 +40,7 @@
  *        chainless while the T11-queued T10 carries the chain tag, so without this rule
  *        depth-first-per-answer hands the floor to T10 first (#22's wall).
  *     8. **A page's order question waits for everything but the menu question**
- *        (`notes/experiment-log.md` entry 32): T20's order card is asked once every part is
+ *        (`notes/build-log.md` entry 32): T20's order card is asked once every part is
  *        made and placed, and before the menu question (which invariant 7 holds behind it).
  * - Chains take their turns in enqueue order too, so answers are worked through in the
  *   order the user gave them. **T2 is the chain source** (DQ-50's own definition), so
@@ -191,7 +191,7 @@ export class Worklist {
   }
 
   /**
-   * Dispatch one named invocation ahead of its turn (a person's "go to it", experiment-log
+   * Dispatch one named invocation ahead of its turn (a person's "go to it", build-log
    * entry 36): removed and returned, the floor following it, unless an invariant defers it
    * now; then `undefined`, with nothing changed.
    */
@@ -265,7 +265,7 @@ export class Worklist {
         // the menu question also waits for the order cards.
         return this.items.some((i) => i.templateId === "T20");
       case "T20":
-        // Invariant 8 (the order card, experiment-log entry 32): a page's order is asked
+        // Invariant 8 (the order card, build-log entry 32): a page's order is asked
         // once every part is made and placed — any pending question but the menu's and
         // another order question defers it. Deadlock-free: only T10 waits on a T20, and an
         // order question never waits on a T10. A placement T20 is never deferred.

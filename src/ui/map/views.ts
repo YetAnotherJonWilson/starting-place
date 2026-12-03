@@ -6,7 +6,7 @@
  * The toggle previews width only: the three layouts start identical (§ 6 item 14) and the
  * dialog never writes one (C9 point 3), so each component is a full-width row in the order
  * of the view's `componentIds`. Laying a view out is the manual workflow's (stage 2). The
- * three screen sizes are `notes/experiment-log.md` entry 1's (`src/templates/screen-sizes.ts`),
+ * three screen sizes are `notes/build-log.md` entry 1's (`src/templates/screen-sizes.ts`),
  * the same lines the generated apps use.
  */
 

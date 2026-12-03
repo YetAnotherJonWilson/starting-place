@@ -3,7 +3,7 @@
  * appspec-design), carried from the old builder's `worker/index.ts`.
  *
  * It routes by the request's host. A deployed app's own host, `{label}.starting.place`
- * (`src/net/app-address.ts`, experiment-log entry 54), gets that app's files and client
+ * (`src/net/app-address.ts`, build-log entry 54), gets that app's files and client
  * metadata and nothing of the wizard (`apps.ts`). The wizard's host serves the two
  * client-metadata documents, built from the request's origin so any deployment is
  * self-consistent; the did:web document naming the worker's `#wizard` service, the audience
@@ -90,12 +90,12 @@ async function packedLibrary(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    // www goes on to the bare address, the one sign-in is set up for (experiment-log entry 39).
+    // www goes on to the bare address, the one sign-in is set up for (build-log entry 39).
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice("www.".length);
       return Response.redirect(url.toString(), 301);
     }
-    // An app's own host: its files alone (experiment-log entry 54).
+    // An app's own host: its files alone (build-log entry 54).
     const label = appLabelOfHost(url.hostname);
     if (label === "") return notFound();
     if (label !== undefined) return serveApp(request, env, url, label);

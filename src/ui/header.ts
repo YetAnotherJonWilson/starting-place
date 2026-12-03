@@ -6,7 +6,7 @@
  * name the way back to the dashboard, after it the saved mark, and before ☰ the handle or
  * Sign in (§ 1 *Across every screen*, § 1 item 10).
  *
- * Before T1 is answered the name reads "Untitled app" (`notes/experiment-log.md` entry 16). The
+ * Before T1 is answered the name reads "Untitled app" (`notes/build-log.md` entry 16). The
  * menu holds Save to PDS, Export, Open a file, Edit as text and the switch between the workflows.
  * Each entry but the switch is a place others wire (`setMenuAction`); until then it is shown
  * dimmed and does nothing, with a note under it when one is given (`setMenuNote`), shown on

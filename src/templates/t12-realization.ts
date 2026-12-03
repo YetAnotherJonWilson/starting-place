@@ -113,7 +113,7 @@ const T12_CHOICES: Choice[] = [
 // ---------------------------------------------------------------------------
 // The run: scenario B of `mockups/ui-09-question-cards.html` (the wide card of the ten
 // built-in kinds as tiles, with a filter), then a card for what the kind needs, then a fit
-// confirm; `notes/experiment-log.md` entry 3 for the cards scenario B does not draw. An
+// confirm; `notes/build-log.md` entry 3 for the cards scenario B does not draw. An
 // Inlay component is found on the Inlay list's card (§ 1 item 15), its slots filled on
 // scenario B's slots card. A component's own inputs are not on the cards yet.
 // ---------------------------------------------------------------------------
@@ -519,7 +519,7 @@ function publishedFieldPicks(
   const publishedOf = (t: WorkingDataType) => (t.source === "existing-lexicon" ? ctx.session.publishedTypes.get(t.id) : undefined);
   // An Inlay component whose template reads fields of the record it shows: those fields, not
   // asked, when it binds one published type and some of the names are that type's fields
-  // (experiment-log entry 49).
+  // (build-log entry 49).
   const withFields = m.types.filter((t) => (publishedOf(t)?.fields.length ?? 0) > 0);
   let taken: { type: WorkingDataType; names: string[] } | undefined;
   if (fromComponent !== undefined && withFields.length === 1) {

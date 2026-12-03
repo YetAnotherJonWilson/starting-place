@@ -1,5 +1,5 @@
 /**
- * A data type added by hand in the manual workflow (`notes/experiment-log.md` entry 16, in
+ * A data type added by hand in the manual workflow (`notes/build-log.md` entry 16, in
  * appspec-design): T8's name card, then T9's field cards, with T9's own follow-ups (the
  * values of a choice, what each item of a list has, how a file is kept, which catalogs),
  * until "No more fields". Every word on the cards is the templates' own; the cards are the

@@ -48,7 +48,7 @@ describe("Open a file", () => {
     const result = openFileText(exportText(partway.doc));
     if (!result.opened) throw new Error(result.reasons.join(" "));
     // The export holds no bookkeeping, so T7's type in progress is not there; T6 asks again
-    // for the requirement it was for (experiment-log entry 17).
+    // for the requirement it was for (build-log entry 17).
     expect(result.engine.nextQuestion()?.templateId).toBe("T6");
   });
 

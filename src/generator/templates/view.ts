@@ -1,6 +1,6 @@
 /**
  * One file per view (`builder/generator-spec.md` § 1 point 1, in appspec-design): the view's
- * heading, then its components laid out by its three layout trees (`notes/experiment-log.md`
+ * heading, then its components laid out by its three layout trees (`notes/build-log.md`
  * entry 1), the stack of its components when it has none.
  */
 

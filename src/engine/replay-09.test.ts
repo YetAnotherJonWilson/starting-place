@@ -424,7 +424,7 @@ const script: ReplayStep[] = [
   },
   // ≥2 views unlocked T10 back at round 1's drill-down; pure drill-down, no chrome —
   // declined (the multi-nav variant stays uncovered, per the fixture's debt note).
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v-home.order:c-follows,c-media-results,c-media-search,c-rate-media,c-recommendations" }, skip: true },
   { expect: { templateId: "T10" }, answer: { decision: "decline" } },
 ];

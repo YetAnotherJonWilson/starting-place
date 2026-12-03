@@ -1,5 +1,5 @@
 /**
- * G2, the deployed copy served (`notes/experiment-log.md` entry 40 point 11, in appspec-design):
+ * G2, the deployed copy served (`notes/build-log.md` entry 40 point 11, in appspec-design):
  * fixture 01's deployed copy, served by the worker at the root of the app's own host
  * (entry 54), loads the packed libraries from the wizard's origin across origins, and shows the
  * generated app's sign-in screen with no console errors, its client the app's own.

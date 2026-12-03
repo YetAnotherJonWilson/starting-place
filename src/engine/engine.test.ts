@@ -874,7 +874,7 @@ describe("the T3.5 attach arm (DQ-59)", () => {
     engine.answer({ species: "drill-down", open: false });
     expectAsk(engine, "T20", "c2");
     engine.answer({ decision: "keep-default", viewId: "v1", viewName: "main" });
-    expectAsk(engine, "T20", "v1.order:c1,c2"); // the page's order (experiment-log entry 32)
+    expectAsk(engine, "T20", "v1.order:c1,c2"); // the page's order (build-log entry 32)
     engine.skip();
     // No T5/T15/T12 re-fires for r1/c1 — attach wrote provenance only.
     expect(engine.nextQuestion()).toBeUndefined();
@@ -1440,7 +1440,7 @@ describe("navigation waits for placement and re-asks on growth (DQ-66)", () => {
     expectAsk(engine, "T11", "c-list");
     engine.answer({ species: "drill-down", open: true, detailViewId: "v-detail", detailViewName: "detail" });
     expect(engine.doc.views.map((v) => v.id)).toContain("v-detail");
-    expectAsk(engine, "T20", "v-home.order:c-home,c-list"); // the page's order (experiment-log entry 32)
+    expectAsk(engine, "T20", "v-home.order:c-home,c-list"); // the page's order (build-log entry 32)
     engine.skip();
     expect(engine.nextQuestion()).toBeUndefined(); // four views, but no top-level growth
     // …and the detail page is reached by its edge, so the gate has nothing to say either.

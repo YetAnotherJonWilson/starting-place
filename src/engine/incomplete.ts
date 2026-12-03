@@ -4,7 +4,7 @@
  * session. It feeds the Generate gate's modal, the map's marks and their hover text, the
  * delete confirm and the data type form's check at Save. Each record names the item, says
  * what is missing in one sentence, and offers one fix line in the voice of `ui-02`'s
- * (experiment-log entry 16).
+ * (build-log entry 16).
  *
  * The groups: the fifteen holes emission refuses (their sentences are `schema/v0.md`'s,
  * from `Engine.holes`); the three the gate asks about (a requirement nothing builds, a

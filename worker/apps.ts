@@ -1,5 +1,5 @@
 /**
- * Deployed apps (experiment-log entries 40 points 5 and 6, and 54; `builder/ui-spec.md` § 7
+ * Deployed apps (build-log entries 40 points 5 and 6, and 54; `builder/ui-spec.md` § 7
  * item 5 point 1, in appspec-design). Each app is served at the root of a subdomain of its own,
  * `{slug}--{handle's first label}.starting.place` (`src/net/app-address.ts`), so no two apps,
  * and no app and the wizard, share an origin, and with it the sign-in library's stored sessions.

@@ -4,7 +4,7 @@
  * bookkeeping (the session ledger, the worklist, the outstanding question) under another, so
  * a reader that wants only the app takes `document` and never learns the bookkeeping's shape.
  *
- * The record carries its own version number, `version` (`notes/experiment-log.md` entry 16);
+ * The record carries its own version number, `version` (`notes/build-log.md` entry 16);
  * the document's `appspec` stays the schema's own number. Every change to the record's shape
  * ships with a step in `UPGRADES` that rewrites the previous version, so the chain of steps is
  * the migration: an older record is upgraded on open, step by step, and only a newer one, which

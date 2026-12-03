@@ -1,5 +1,5 @@
 /**
- * A view's layout trees (`notes/experiment-log.md` entries 1 and 16, in appspec-design): the
+ * A view's layout trees (`notes/build-log.md` entries 1 and 16, in appspec-design): the
  * operations the manual workflow's layout editing makes on one tree, and the rule that keeps a
  * view's three trees holding exactly its components, each once.
  *

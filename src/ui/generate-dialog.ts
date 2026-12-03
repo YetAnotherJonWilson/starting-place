@@ -15,7 +15,7 @@
  * failure and "Continue generating" after a stop. The ticks start fresh each time the dialog
  * opens; the description and author typed are kept while the app stays open.
  *
- * Stage 4 runs publish, build, deploy and download only (`notes/experiment-log.md` entry 40
+ * Stage 4 runs publish, build, deploy and download only (`notes/build-log.md` entry 40
  * point 1). The build step makes the source project (G1) and the copy the deploy sends
  * (`buildFiles`); the network side is the worker's routes (`../net/generate.ts`), or the fake
  * repo's switches in the browser tests.

@@ -342,7 +342,7 @@ function checkInputFollows(
 // ---------------------------------------------------------------------------
 // The run of cards (`mockups/ui-09-question-cards.html` scenario A, steps 2 to 6, in
 // appspec-design; the parts scenario A does not draw are built from its cards' look,
-// `notes/experiment-log.md` entry 3): who answers, what it returns, its inputs, its sort,
+// `notes/build-log.md` entry 3): who answers, what it returns, its inputs, its sort,
 // the per-row counts, its scope, the follow, and its name. A read worked out from other data
 // asks what it is worked out from instead of who gathers it. The revisit door (target = a
 // read) asks what to change, that one change, and whether the description still holds.

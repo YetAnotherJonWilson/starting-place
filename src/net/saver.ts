@@ -1,7 +1,7 @@
 /**
  * The save controller (`builder/ui-spec.md` § 1 items 10 and 13, § 3 item 5, appspec-design),
  * with no DOM of its own. Saving is automatic: a change is saved 1.5 seconds after the last
- * one, so a burst of edits is one write (`notes/experiment-log.md` entry 31). Every repo save
+ * one, so a burst of edits is one write (`notes/build-log.md` entry 31). Every repo save
  * carries the content hash this session last loaded or saved; a refusal is "changed
  * elsewhere", answered by Reload or Overwrite. The state is what the header mark shows.
  */

@@ -71,7 +71,7 @@
   }
 
   /* A region's list fills it, so a selected item's note, shown below the item, has the
-     region's room to show in; past that the list scrolls (experiment-log entry 37). */
+     region's room to show in; past that the list scrolls (build-log entry 37). */
   .left-box .region > .section-body {
     flex: 1 1 auto;
     min-block-size: 0;

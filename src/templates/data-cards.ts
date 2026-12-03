@@ -1,6 +1,6 @@
 /**
  * What the cards that build a data type share (T7 to T9's sub-templates, T14, T17, T18;
- * `builder/ui-spec.md` § 1 item 15, in appspec-design, and `notes/experiment-log.md` entry 3
+ * `builder/ui-spec.md` § 1 item 15, in appspec-design, and `notes/build-log.md` entry 3
  * there: cards with no drawing take their words and look from the ruled patterns).
  *
  * The names a line refuses, with the validator's sentences (`notes/wizard-flow.md`, T8 and

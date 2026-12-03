@@ -30,7 +30,7 @@ export const t9externalId: Template<T9ExternalIdAnswer> = {
   queuedOnly: true,
   prompt: "Which external catalogs can identify this? Name each authority (e.g. tmdb, isbn, musicbrainz).",
   responseMode: "free-text",
-  // No drawing (`notes/experiment-log.md` entry 3): a repeating one-line entry, which may be
+  // No drawing (`notes/build-log.md` entry 3): a repeating one-line entry, which may be
   // left empty ("any catalog").
   run: ({ doc, target }, sofar) => {
     const given = sofar[0]?.authorities;

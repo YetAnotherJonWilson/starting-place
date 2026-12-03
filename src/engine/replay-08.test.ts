@@ -449,7 +449,7 @@ const script: ReplayStep[] = [
       ],
     },
   },
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v-home.order:c-calendar,c-deadline-form,c-event-form,c-interest-form,c-note-form,c-settings,c-ticket-release-form,c-todo-form" }, skip: true },
 ];
 

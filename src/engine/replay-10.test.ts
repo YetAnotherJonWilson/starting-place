@@ -124,7 +124,7 @@ const script: ReplayStep[] = [
   },
   // Two views unlock T10 straight off the split; declined per DQ-34 — no nav edge, no
   // trace: the honest `view:multi` terminal state.
-  // The order card (experiment-log entry 32): skipped, so the order stays as it is.
+  // The order card (build-log entry 32): skipped, so the order stays as it is.
   { expect: { templateId: "T20", target: "v-owner.order:c-profile-display,c-profile-edit" }, skip: true },
   { expect: { templateId: "T10" }, answer: { decision: "decline" } },
 ];

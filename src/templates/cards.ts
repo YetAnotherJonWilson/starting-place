@@ -1,6 +1,6 @@
 /**
  * A question's run of cards (`builder/ui-spec.md` § 1 item 15, in appspec-design;
- * `notes/experiment-log.md` entry 2 there): a question is asked as a run of small cards, one
+ * `notes/build-log.md` entry 2 there): a question is asked as a run of small cards, one
  * step per card, and the engine takes the whole answer once.
  *
  * A template that has cards gives its question a `run`: a pure step function over the

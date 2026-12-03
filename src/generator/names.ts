@@ -1,6 +1,6 @@
 /**
  * Record type names, one function for all of them (`builder/ui-spec.md` § 3 item 6 and § 1
- * item 11, in appspec-design; `notes/experiment-log.md` entry 40). The generator, the
+ * item 11, in appspec-design; `notes/build-log.md` entry 40). The generator, the
  * breaking-records comparison and the publish route all name a type through
  * `recordTypeName`, so the three never disagree.
  *

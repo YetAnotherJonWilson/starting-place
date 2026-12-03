@@ -1,5 +1,5 @@
 /**
- * T15's shared question (the user's ruling, `notes/experiment-log.md` entry 28 in
+ * T15's shared question (the user's ruling, `notes/build-log.md` entry 28 in
  * appspec-design), from a saved state where "add an item" and "check an item" both write
  * Item and intake is closed (`e2e/states/v-share-at-grouping`):
  *

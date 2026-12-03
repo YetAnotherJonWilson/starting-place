@@ -139,7 +139,7 @@ atEachWidth(() => {
     await expect(header(page).locator('.header-handle')).toHaveText(FAKE_HANDLE);
     await expect(header(page).locator('.header-sign-in')).toBeHidden();
     // The address finds the record. The axe scan is of the page loaded afresh: in Playwright's
-    // Firefox a scan right after the landing's cards crashed the page (experiment-log entry 14).
+    // Firefox a scan right after the landing's cards crashed the page (build-log entry 14).
     await page.reload();
     await expect(page).toHaveURL(new RegExp(`/build/${key}$`));
     await expect(dialog(page)).toBeVisible();

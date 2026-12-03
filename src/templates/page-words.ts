@@ -3,7 +3,7 @@
  * row and links (`builder/ui-spec.md` § 1 item 5, in appspec-design; `mockups/ui-09-question-cards.html`
  * line 256, `mockups/ui-04-layout-d.html` line 439), the failure strip (§ 1 item 13;
  * `mockups/ui-11-notices.html` scenario A step 2), the header (§ 1 item 16; ui-04 lines 305-316),
- * the banner (ui-11 scenario C) and Generate before stage 4 (`notes/experiment-log.md` entry 16).
+ * the banner (ui-11 scenario C) and Generate before stage 4 (`notes/build-log.md` entry 16).
  * Like a run's words, they are the engine side's; the UI types none of them.
  *
  * Words the drawings give are theirs. The others were chosen for stage 2 and listed in its report:

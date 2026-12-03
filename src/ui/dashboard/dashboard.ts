@@ -1,6 +1,6 @@
 /**
  * The dashboard, where a signed-in person lands (`builder/ui-spec.md` § 7 item 1 and § 1 item
- * 3, in appspec-design), as little as sign-in needs (`notes/experiment-log.md` entry 31,
+ * 3, in appspec-design), as little as sign-in needs (`notes/build-log.md` entry 31,
  * appspec-design): nothing can run before stage 4, so it opens already arranging
  * (§ 7 item 1 point 5) and shows the shelf alone, under the header. No panes, no library, no
  * Arrange button, no page switch. Drawn as `mockups/ui-13-dashboard-modes.html` form A,

@@ -184,7 +184,7 @@ atEachWidth((width) => {
     await expect(page.getByRole('menuitem', { name: HEADER_WORDS.openFile })).toBeFocused();
     await page.keyboard.press('Enter');
     // Found by CSS: in Firefox (Playwright 1.65) a role query here crashes the next axe scan
-    // (experiment-log entry 14).
+    // (build-log entry 14).
     const notice = page.locator('.file-notice');
     await expect(notice).toBeVisible();
     await expect(notice.locator('.file-notice-heading')).toHaveText(FILE_WORDS.replaceHeading);

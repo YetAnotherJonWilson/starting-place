@@ -1,5 +1,5 @@
 /**
- * Task b5: a view's optional `layout` (`notes/experiment-log.md` entry 1, in appspec-design):
+ * Task b5: a view's optional `layout` (`notes/build-log.md` entry 1, in appspec-design):
  * three whole trees, each holding exactly the view's `componentIds`, each once. The dialog
  * never writes it; the validator checks it wherever it is.
  */

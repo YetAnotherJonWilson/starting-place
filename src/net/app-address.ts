@@ -1,5 +1,5 @@
 /**
- * A deployed app's address (experiment-log entry 54, ruled by the user): each app on a
+ * A deployed app's address (build-log entry 54, ruled by the user): each app on a
  * subdomain of its own, `{slug}--{first label of the author's handle}.starting.place`, so
  * no two apps, and no app and the wizard, share an origin and with it a sign-in. One source
  * for the worker, which hands out and serves the addresses, and the wizard, which shows the

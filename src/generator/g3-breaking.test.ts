@@ -1,6 +1,6 @@
 /**
  * Stage 4 task G3: the comparison (`builder/ui-spec.md` § 3 item 7 *The comparison*; what
- * breaks is `notes/experiment-log.md` entry 40 point 7, in appspec-design) and the record
+ * breaks is `notes/build-log.md` entry 40 point 7, in appspec-design) and the record
  * type names it compares.
  */
 

@@ -27,7 +27,7 @@ export type T11Answer =
   | { species: "input-to-read"; readComponentId: string; input?: string };
 
 // ---------------------------------------------------------------------------
-// The run (`notes/experiment-log.md` entry 3, in appspec-design): no scenario draws it.
+// The run (`notes/build-log.md` entry 3, in appspec-design): no scenario draws it.
 // ---------------------------------------------------------------------------
 
 const nameOf = (doc: WorkingAppSpec, id: string | undefined): string => doc.components.find((c) => c.id === id)?.name ?? "";

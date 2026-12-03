@@ -11,7 +11,7 @@ export interface T8Answer {
   name: string;
 }
 
-// No drawing (`notes/experiment-log.md` entry 3): one line, beside Data, with the
+// No drawing (`notes/build-log.md` entry 3): one line, beside Data, with the
 // name-in-use sentence under it (§ 1 item 15, § 2 item 5). The flow's yes/no folds into
 // giving the name: a type must have one.
 function t8Card(doc: WorkingAppSpec): Card {
@@ -74,7 +74,7 @@ export const t8: Template<T8Answer> = {
     });
     const req = doc.requirements.find((r) => r.id === draft.forRequirementId);
     if (req) req.dataTypeIds = [...(req.dataTypeIds ?? []), id];
-    // A requirement formed into a component whose data type was deleted (experiment-log entry 36).
+    // A requirement formed into a component whose data type was deleted (build-log entry 36).
     repointComponents(doc, draft.forRequirementId, id);
     delete session.draftDataType;
   },

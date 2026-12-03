@@ -1,5 +1,5 @@
 /**
- * The source download (`builder/ui-spec.md` § 1 item 11; `notes/experiment-log.md` entry 40
+ * The source download (`builder/ui-spec.md` § 1 item 11; `notes/build-log.md` entry 40
  * point 4, in appspec-design): the built files packed with JSZip, as the old builder's
  * exporter did (`atproto-app-builder: src/app/export/ZipExporter.ts`), and handed to the
  * browser's own download, which needs no progress of its own. JSZip is loaded only here, at

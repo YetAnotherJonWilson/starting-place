@@ -1,5 +1,5 @@
 /**
- * T15's shared question (the user's ruling, `notes/experiment-log.md` entry 28 in
+ * T15's shared question (the user's ruling, `notes/build-log.md` entry 28 in
  * appspec-design): when components are formed and two or more of the requirements use the
  * same data type, one card asks whether they share one component or get one each.
  */

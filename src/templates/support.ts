@@ -169,7 +169,7 @@ export interface InlayDefinition {
   slots: InlaySlot[];
   /**
    * The fields of the record it shows that its template reads, by name, in the order first
-   * read (experiment-log entry 49). Absent or empty when the template reads none itself, as
+   * read (build-log entry 49). Absent or empty when the template reads none itself, as
    * when it hands the record on to other components; the person is then asked.
    */
   recordFields?: string[];
@@ -241,7 +241,7 @@ export interface TriggerHit {
   note?: string;
   /**
    * The answer whose chain the question belongs to when no answer queues it: T6 asked again
-   * of a requirement whose data type was deleted (experiment-log entry 36), so what it leads
+   * of a requirement whose data type was deleted (build-log entry 36), so what it leads
    * to is asked before the next requirement's question.
    */
   chain?: string;
@@ -562,7 +562,7 @@ function boundTypeIds(c: Component): string[] {
 /**
  * The components a requirement is formed into that are left binding no data type still in
  * the app: each binds one that was deleted, and none that is there (`builder/ui-spec.md` § 3
- * item 3, *Deletion*; `notes/experiment-log.md` entry 36). T6 asks again of the requirement.
+ * item 3, *Deletion*; `notes/build-log.md` entry 36). T6 asks again of the requirement.
  */
 export function componentsLeftWithoutData(doc: WorkingAppSpec, requirementId: string): Component[] {
   const live = new Set((doc.dataTypes ?? []).map((t) => t.id));
@@ -575,7 +575,7 @@ export function componentsLeftWithoutData(doc: WorkingAppSpec, requirementId: st
 
 /**
  * A data type attached to a requirement goes onto the components it is formed into that were
- * left without data (experiment-log entry 36): the deleted type's id is replaced by the new
+ * left without data (build-log entry 36): the deleted type's id is replaced by the new
  * one, inputs naming the deleted type go, and the component's realization is cleared (every
  * slot T12 writes, as T15's join arm clears it) so T12 asks again. A second type attached in
  * the same loop joins a component so cleared. Does nothing for a requirement not formed.

@@ -1,6 +1,6 @@
 /**
  * Adding by hand in the manual workflow (`builder/ui-spec.md` § 1 item 16, in appspec-design;
- * the add forms of `mockups/ui-04-layout-d.html`'s manual knob; `notes/experiment-log.md`
+ * the add forms of `mockups/ui-04-layout-d.html`'s manual knob; `notes/build-log.md`
  * entry 16): each region shows its add form under its items.
  *
  * - An answer: its words (ui-04's "Add answer").

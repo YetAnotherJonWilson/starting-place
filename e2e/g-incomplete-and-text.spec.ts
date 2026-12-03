@@ -1,6 +1,6 @@
 /**
  * The incomplete list and "Edit as text" (`builder/ui-spec.md` § 1 items 4, 6 and 8, § 3 item 3,
- * in appspec-design; `mockups/ui-02-incomplete.html`; `notes/experiment-log.md` entry 16), by keys
+ * in appspec-design; `mockups/ui-02-incomplete.html`; `notes/build-log.md` entry 16), by keys
  * alone, from saved states of a grocery list:
  *
  * - `g-before-views`: two components on no page. Paused, each tile carries the mark, Generate is
@@ -46,7 +46,7 @@ function finishedWith(change: (doc: typeof FINISHED_DOC) => void): typeof FINISH
 
 /**
  * T19's card for the finished app with one item deleted, generation asked for. A deleted data
- * type's requirements are asked for their data first (experiment-log entry 36): `skipped`
+ * type's requirements are asked for their data first (build-log entry 36): `skipped`
  * counts those cards, skipped before the gate asks.
  */
 function gateCardAfter(item: { kind: 'component' | 'dataType'; id: string }) {
@@ -198,7 +198,7 @@ atEachWidth(() => {
 
   test('"go to it" in the manual workflow brings the item into view with focus on it', async ({ page }) => {
     // In the dialog workflow its "go to it" opens the placing question the dialog will ask
-    // (experiment-log entry 36; `q-retype.spec.ts`); in the manual workflow it selects the item.
+    // (build-log entry 36; `q-retype.spec.ts`); in the manual workflow it selects the item.
     await openAt(page, 'g-before-views');
     await pause(page);
     await press(page, generateButton(page));

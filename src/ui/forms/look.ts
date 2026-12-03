@@ -1,11 +1,11 @@
 /**
- * Changing a component's look (`notes/experiment-log.md` entry 16, in appspec-design): the
+ * Changing a component's look (`notes/build-log.md` entry 16, in appspec-design): the
  * component's realization card (T12's run, scenario B of `mockups/ui-09-question-cards.html`)
  * opens again beside the Components column, on the component as if its look were not chosen
  * yet. Every word on it is the run's. When the run finishes, T12's own checks and its own
  * writing make the new look on a copy of the document, and the copy goes in through the
  * engine's door, so the questions asked about the component's look are forgotten and asked
- * again where they need to be (experiment-log entry 17: the detail-page question).
+ * again where they need to be (build-log entry 17: the detail-page question).
  *
  * The card's Back on its first card, and Esc, close it with nothing changed (chosen: the card
  * is opened from the map, so there is no earlier card to go back to).

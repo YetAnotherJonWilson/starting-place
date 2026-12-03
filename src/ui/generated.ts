@@ -74,7 +74,7 @@ export function changedSince(now: AppSpec, g: Generated): boolean {
 /**
  * JSON text with every object's keys sorted, so two copies of the same value compare equal
  * whatever order their keys came in. A PDS stores records with sorted keys, so the last build
- * read back from the repo has a different order from the one the page emits (experiment-log
+ * read back from the repo has a different order from the one the page emits (build-log
  * entry 53). Arrays keep their order, which means something.
  */
 export function sameText(value: unknown): string {

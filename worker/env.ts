@@ -1,7 +1,7 @@
 /** The worker's bindings and secrets (`wrangler.jsonc`; the secrets are listed in the README). */
 export interface Env {
   ASSETS: Fetcher;
-  /** The deployed apps' files, bucket `appspec-apps` (experiment-log entry 40 point 5). */
+  /** The deployed apps' files, bucket `appspec-apps` (build-log entry 40 point 5). */
   APPS: R2Bucket;
   /** Secret: an app password for the @starting.place account, which holds the published lexicons. */
   STARTING_PLACE_APP_PASSWORD: string;

@@ -47,7 +47,7 @@ export const t14: Template<T14Answer> = {
     "If two users each have a <Type Name>, should they be able to collaborate on the same <Type Name> — see each other's via merge, update each other's, mark each other's done/removed?",
   responseMode: "closed-choice",
   options: { kind: "static", choices: T14_CHOICES },
-  // No drawing (`notes/experiment-log.md` entry 3): two rows, beside the data type; the
+  // No drawing (`notes/build-log.md` entry 3): two rows, beside the data type; the
   // collaboration consequence is the Yes row's disclosure, shown once it is picked and not
   // gating (§ 1 item 15; the flow's transparency note).
   run: ({ doc, target }, sofar) => {

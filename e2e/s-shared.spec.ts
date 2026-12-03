@@ -1,5 +1,5 @@
 /**
- * The data question for a shared component (`notes/experiment-log.md` entry 37, in
+ * The data question for a shared component (`notes/build-log.md` entry 37, in
  * appspec-design), by keys alone, from `s-shared-done` ("add an item" and "check an
  * item" sharing one checklist, Item, on Home; the finished card showing):
  *

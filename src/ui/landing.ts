@@ -283,7 +283,7 @@ export class Landing {
 
     // A div, not a form: Firefox takes a lone text box in a form with a submit button for a
     // sign-in form's username and lays its password menu over the suggestions, ignoring
-    // autocomplete="off" there (experiment-log entry 50). Enter in the box and the button sign in.
+    // autocomplete="off" there (build-log entry 50). Enter in the box and the button sign in.
     const form = element("div", "sheet-form");
     const boxId = newId("handle");
     const label = element("label", "sheet-box-label", W.handleLabel);

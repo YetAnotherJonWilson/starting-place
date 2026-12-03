@@ -3,7 +3,7 @@
  * picture of itself, each component a full-width row. Sizes and looks from
  * mockups/ui-04-layout-d.html (.lane.views, .viewbar, .tab, .devtoggle, .viewport, .view,
  * .vh, .rows, .row, .pic, .void). The preview widths follow the three screen sizes of
- * notes/experiment-log.md entry 1, drawn in proportion: a desktop screen fills the lane, a
+ * notes/build-log.md entry 1, drawn in proportion: a desktop screen fills the lane, a
  * tablet (768px) three quarters of it, a phone (390px) about two fifths.
  */
 @layer layout {
