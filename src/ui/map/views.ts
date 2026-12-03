@@ -14,6 +14,7 @@ import type { Component, View } from "../../types/appspec";
 import { SCREEN_SIZES, type ScreenSize, type WorkingAppSpec } from "../../templates";
 import { element } from "../controls/dom";
 import { isPhone } from "../phone";
+import { componentPicture } from "./components";
 
 /**
  * What the manual workflow's layout editing (`../layout/editor.ts`) adds to the lane: the
@@ -27,32 +28,9 @@ export interface LaneHooks {
   sizeNote(size: ScreenSize): string;
 }
 
-/** A component's picture: its name over a small sketch of what it is. */
+/** A component's picture: its name over a sketch of its kind, as in the Components column. */
 export function pictureOf(component: Component | undefined, id: string): HTMLElement {
-  return picture(component, id);
-}
-
-function picture(component: Component | undefined, id: string): HTMLElement {
-  const kind = component?.componentType;
-  const sketch = kind === "form" ? "form" : kind === "list" || kind === "checklist" || kind === "table" ? "list" : kind === "menu" || kind === "forward-back" || kind === "direct" ? "nav" : "plain";
-  const pic = element("div", `pic p-${sketch}`);
-  pic.append(element("div", "ttl", component?.name ?? id));
-  if (sketch === "form") pic.append(element("div", "in"), element("div", "in"), element("div", "bt"));
-  if (sketch === "list") {
-    for (const width of ["70%", "50%", "80%"]) {
-      const line = element("div", "li");
-      const bar = element("b");
-      bar.style.inlineSize = width;
-      line.append(element("i"), bar);
-      pic.append(line);
-    }
-  }
-  if (sketch === "nav") {
-    const bar = element("div", "nv");
-    bar.append(element("b"), element("b"), element("b"));
-    pic.append(bar);
-  }
-  return pic;
+  return componentPicture(component, id);
 }
 
 /** Draws the Views lane inside the diagram; `draw` redraws it from the document. */
@@ -183,7 +161,7 @@ export class ViewsLane {
     for (const id of view.componentIds) {
       const row = element("li", "row");
       row.dataset.c = id;
-      row.append(picture(doc.components.find((c) => c.id === id), id));
+      row.append(componentPicture(doc.components.find((c) => c.id === id), id));
       rows.append(row);
     }
     pic.append(rows);

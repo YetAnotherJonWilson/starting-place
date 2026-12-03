@@ -275,6 +275,31 @@ atEachWidth((width) => {
     await expect(tile(page, 'c3')).toHaveAttribute('data-kind', 'card');
   });
 
+  test('a placed component changed from list to table is drawn as a table in its view', async ({ page }) => {
+    await openPaused(page);
+    const moment = Engine.load(doneState());
+    const run = catalogById.get('T12')!.run!;
+    const ctx = { doc: withoutLook(moment.doc, 'c2'), session: moment.session, target: 'c2', asking: { routed: false } };
+    const answers: CardAnswer[] = [{ realization: { realization: 'componentType', componentType: 'table' } }, { fit: 'fits' }];
+
+    await page.getByRole('tab', { name: 'Home' }).click();
+    const home = page.locator('.lane.views .pic');
+    await expect(home.and(page.locator('.p-list'))).toHaveCount(1);
+
+    await selectByKeys(page, tile(page, 'c2'));
+    await tabUntil(page, tile(page, 'c2').getByRole('button', { name: 'Change its look' }));
+    await page.keyboard.press('Enter');
+    for (let i = 0; i < answers.length; i++) {
+      const step = run(ctx, answers.slice(0, i));
+      if (!('card' in step)) throw new Error('the run finished early');
+      await answerCard(page, step.card, answers[i]!);
+    }
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(tile(page, 'c2')).toHaveAttribute('data-kind', 'table');
+    await expect(home.and(page.locator('.p-table'))).toHaveCount(1);
+    await expect(home.and(page.locator('.p-list'))).toHaveCount(0);
+  });
+
   test('the realization card opened again closes with nothing changed', async ({ page }) => {
     await openPaused(page);
     await selectByKeys(page, tile(page, 'c1'));

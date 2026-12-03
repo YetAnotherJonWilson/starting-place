@@ -123,6 +123,17 @@ function body(kind: string): HTMLElement[] {
   }
 }
 
+/** A component's picture, its name over a sketch of its kind: the same in the Components column and in the views. */
+export function componentPicture(c: Component | undefined, id: string): HTMLElement {
+  const kind = c === undefined ? "none" : pictureKind(c);
+  const pic = el("div", `pic p-${kind}`);
+  const shape = el("div", "pic-body");
+  shape.setAttribute("aria-hidden", "true");
+  shape.append(...body(kind));
+  pic.append(el("div", "ttl", c?.name ?? id), shape);
+  return pic;
+}
+
 /** The tile's words for a screen reader: what its arrows say. */
 function arrowWords(doc: Doc, arrows: readonly MapArrow[]): string {
   return arrows
@@ -181,12 +192,7 @@ export class ComponentsRegion {
       }
       if (entry.key !== key) {
         entry.key = key;
-        const pic = el("div", `pic p-${kind}`);
-        const title = el("div", "ttl", c.name);
-        const shape = el("div", "pic-body");
-        shape.setAttribute("aria-hidden", "true");
-        shape.append(...body(kind));
-        pic.append(title, shape);
+        const pic = componentPicture(c, c.id);
         const words = el("span", "visually-hidden", `, ${KIND_WORDS[kind] ?? kind}${said !== "" ? `; ${said}` : ""}`);
         entry.item.dataset.kind = kind;
         entry.item.replaceChildren(pic, words);
