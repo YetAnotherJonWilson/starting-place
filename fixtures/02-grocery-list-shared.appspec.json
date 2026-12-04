@@ -91,6 +91,7 @@
       "source": "new",
       "mergeIdentity": "system-id",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "id", "type": "id", "required": true },
         { "name": "name", "type": "text", "required": true },
         { "name": "list", "type": "reference", "refTarget": "dt-list", "required": false },
@@ -110,6 +111,7 @@
       "source": "new",
       "mergeIdentity": "system-id",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "id", "type": "id", "required": true },
         { "name": "name", "type": "text", "required": true }
       ]

@@ -15,7 +15,7 @@ import type { WorkingAppSpec, WorkingDataType } from "./support";
 const quote = (text: string): string => `“${text}”`;
 
 /** The field names the wizard keeps for fields of its own (wizard-flow T9, ruled 2026-11-25). */
-const KEPT_FIELD_NAMES = ["id", "importedFrom", "userEdited"];
+const KEPT_FIELD_NAMES = ["createdAt", "id", "importedFrom", "userEdited"];
 
 /** The sentence for a data type's name another data type already has, or `undefined`. */
 export function typeNameInUse(doc: WorkingAppSpec): (typed: string) => string | undefined {

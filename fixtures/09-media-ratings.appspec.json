@@ -84,6 +84,7 @@
       "//mergeIdentity": "Reads-refactor addition (2026-09-01): the structural identity question fires for every written type read beyond self — ratings answer 'each record distinct' (the note's point-5 parenthetical), so per-record. The old flow never asked.",
       "mergeIdentity": "per-record",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "score", "type": "number", "required": true },
         {
           "name": "note",
@@ -106,6 +107,7 @@
       "cardinality": "collection",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         {
           "name": "kind",
           "type": "enum",

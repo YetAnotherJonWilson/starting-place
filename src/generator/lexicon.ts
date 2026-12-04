@@ -37,11 +37,12 @@ export const STRONG_REF_DOC = {
 
 /**
  * A field the app fills itself, never shown in a form: the `id` kind (from the record key),
+ * `created` (the time of the first save),
  * `provenance` (set where a record is copied in), `record-snapshot` (set at a re-pull), and
  * the `userEdited` mark a type with an edit-precedence policy carries.
  */
 export function isReservedField(type: DataType, field: Field): boolean {
-  if (field.type === "id" || field.type === "provenance" || field.type === "record-snapshot") return true;
+  if (field.type === "id" || field.type === "created" || field.type === "provenance" || field.type === "record-snapshot") return true;
   return field.name === "userEdited" && field.type === "yes-no" && type.origin?.onConflict !== undefined;
 }
 
@@ -91,6 +92,7 @@ function fieldSchema(field: Field | SubField, defs: Defs, prefix: string, spec: 
     case "yes-no":
       return { type: "boolean" };
     case "date":
+    case "created":
       return { type: "string", format: "datetime" };
     case "enum":
       return { type: "string", knownValues: [...field.values] };

@@ -82,8 +82,8 @@ function groceryRead(text = "See what others nearby are adding"): DriverSession 
 }
 
 /**
- * A board of requests, its read's attach loop making Request (title, kind, createdAt, and
- * links mergedFrom and mergedInto to other requests), Support (pointing at a request) and the
+ * A board of requests, its read's attach loop making Request (title, kind, and links
+ * mergedFrom and mergedInto to other requests, beside the createdAt every new type has), Support (pointing at a request) and the
  * reader's one Settings (defaultKind), then whose records: everyone on the network.
  */
 function board(): DriverSession {
@@ -102,7 +102,6 @@ function board(): DriverSession {
     { kind: "manual" },
     { fieldName: "kind", required: true, fieldType: "enum" },
     { values: ["performer", "app"] },
-    { fieldName: "createdAt", required: true, fieldType: "date" },
     { fieldName: "mergedFrom", required: false, fieldType: "list-of-reference", refTarget: "dt-request" },
     { fieldName: "mergedInto", required: false, fieldType: "reference", refTarget: "dt-request" },
     { done: true },
@@ -257,11 +256,12 @@ describe("T16: a read from the network (scenario A, steps 2 to 6)", () => {
       { returns: "several" },
       { kinds: [{ entry: "kind", type: "dt-request" }, { entry: "kind", type: "dt-support" }] },
       { inputs: [] },
+      { sort: null },
       { name: "Everything", description: "requests and supports together" },
     ];
-    // No field is on both kinds, nothing points at both, and no other collection can narrow them: no sort, counts or scope card.
+    // Both kinds have createdAt, so the sort card comes; nothing points at both, and no other collection can narrow them: no counts or scope card.
     const { steps, done } = walk(q, cards);
-    expect(steps).toEqual(["who", "returns", "kinds", "inputs", "name"]);
+    expect(steps).toEqual(["who", "returns", "kinds", "inputs", "sort", "name"]);
     expect(done).toMatchObject({ returns: { dataTypeIds: ["dt-request", "dt-support"], list: true } });
     accept(driver, cards);
   });
@@ -446,7 +446,7 @@ describe("T13: which set of people", () => {
     ];
     const members = cardAfter(q, cards.slice(0, 3));
     expect(members).toMatchObject({ prompt: "Which field of the Grocery item lists the people?" });
-    expect(labels(members)).toEqual(["name", "added"]);
+    expect(labels(members)).toEqual(["createdAt", "name", "added"]);
     const { done } = walk(q, cards);
     expect(done).toMatchObject({ inputs: [{ name: "list", type: { dataTypeId: "dt-item" } }], set: { of: "input", field: "name" } });
     accept(driver, cards);

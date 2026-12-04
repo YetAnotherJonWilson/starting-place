@@ -2,7 +2,7 @@ import { checkAnswer } from "../engine/answer-checks";
 import { newId, takenIdProblems } from "../engine/ids";
 import type { Card } from "./cards";
 import { typeNameInUse } from "./data-cards";
-import { labelsOnly, repointComponents, type Template, type WorkingAppSpec } from "./support";
+import { createdField, labelsOnly, repointComponents, type Template, type WorkingAppSpec } from "./support";
 import { NEW_TYPE_TITLE } from "./t7-cardinality";
 
 export interface T8Answer {
@@ -70,7 +70,7 @@ export const t8: Template<T8Answer> = {
       name: a.name,
       ...(draft.cardinality !== undefined ? { cardinality: draft.cardinality } : {}),
       source: "new",
-      fields: [],
+      fields: [createdField()],
     });
     const req = doc.requirements.find((r) => r.id === draft.forRequirementId);
     if (req) req.dataTypeIds = [...(req.dataTypeIds ?? []), id];

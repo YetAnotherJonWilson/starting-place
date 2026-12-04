@@ -612,13 +612,18 @@ export function repointComponents(doc: WorkingAppSpec, requirementId: string, ty
 }
 
 /**
- * Reserved / auto-added fields — never authored at T9: `id` (T14 system-id), the
- * `provenance` kind (T17 per-record, emitted as `importedFrom`), and `userEdited` (T17
- * onConflict). `record-snapshot` fields are created whole by T18, so they never appear on a
- * type whose T9 authoring is still pending.
+ * Reserved / auto-added fields — never authored at T9: `createdAt` (every type the wizard
+ * makes, T8 and T18), `id` (T14 system-id), the `provenance` kind (T17 per-record, emitted as
+ * `importedFrom`), and `userEdited` (T17 onConflict). `record-snapshot` fields are created
+ * whole by T18, so they never appear on a type whose T9 authoring is still pending.
  */
 export function isReservedField(f: Field): boolean {
-  return f.type === "id" || f.type === "provenance" || f.name === "userEdited";
+  return f.type === "created" || f.type === "id" || f.type === "provenance" || f.name === "userEdited";
+}
+
+/** The creation time every type the wizard makes starts with (build-log entry 62). */
+export function createdField(): Field {
+  return { name: "createdAt", type: "created", required: true };
 }
 
 export function findType(doc: WorkingAppSpec, id: string): WorkingDataType | undefined {

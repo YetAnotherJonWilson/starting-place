@@ -304,6 +304,7 @@ function valueType(field: Field | SubField, plan: ProjectPlan, owner: string): s
     case "text":
     case "id":
     case "date":
+    case "created":
     case "enum":
       return "string";
     case "number":
@@ -396,12 +397,14 @@ export function typesTs(plan: ProjectPlan): string {
     .map((t) => {
       const editedMark = t.type.fields.find((f) => f.name === "userEdited" && isReservedField(t.type, f));
       const idField = t.type.fields.find((f) => f.type === "id");
+      const createdField = t.type.fields.find((f) => f.type === "created");
       const lines = [
         `    key: ${lit(t.key)},`,
         `    name: ${lit(t.type.name)},`,
         `    collection: ${lit(t.nsid)},`,
         `    singleton: ${t.type.cardinality === "singleton"},`,
         ...(idField ? [`    idField: ${lit(idField.name)},`] : []),
+        ...(createdField ? [`    createdField: ${lit(createdField.name)},`] : []),
         ...(editedMark ? [`    editedMark: ${lit(editedMark.name)},`] : []),
         `    fields: [`,
         ...t.type.fields.map((f) => `      ${fieldInfo(t.type, f, plan, "    ")},`),
@@ -458,6 +461,7 @@ export type FieldKind =
   | 'list-of-reference'
   | 'enum'
   | 'id'
+  | 'created'
   | 'blob'
   | 'object-list'
   | 'external-id'
@@ -494,6 +498,8 @@ export interface TypeInfo {
   singleton: boolean;
   /** The field holding the record's own key. */
   idField?: string;
+  /** The field holding the time the record was first saved. */
+  createdField?: string;
   /** The field marking a record the person has edited. */
   editedMark?: string;
   fields: FieldInfo[];
@@ -661,6 +667,7 @@ export async function saveRecord(key: TypeKey, value: Record<string, unknown>, u
   const rkey = uri ? rkeyOf(uri) : info.singleton ? 'self' : nextTid();
   const record: Record<string, unknown> = { ...value, $type: info.collection };
   if (info.idField && record[info.idField] === undefined) record[info.idField] = rkey;
+  if (info.createdField && record[info.createdField] === undefined) record[info.createdField] = new Date().toISOString();
 
   const response = await agent.com.atproto.repo.putRecord({
     repo: did,

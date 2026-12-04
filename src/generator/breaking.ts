@@ -38,6 +38,7 @@ const KIND: Record<Field["type"], string> = {
   reference: "a reference to another data type",
   "list-of-reference": "a list of references to another data type",
   id: "an id",
+  created: "the time it was made",
   provenance: "a source",
   "record-snapshot": "a copy of another record",
 };

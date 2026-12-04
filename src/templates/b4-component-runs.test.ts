@@ -268,7 +268,7 @@ describe("T12: how a component looks and works", () => {
     }
     const merge = cardAfter(driver, [LIST]);
     expect(merge).toMatchObject({ step: "merge", prompt: "“Everything I added” shows Note and Photo in one list. Which field do they share for it?" });
-    expect(labels(choiceOf(merge))).toEqual(["title", "when"]);
+    expect(labels(choiceOf(merge))).toEqual(["createdAt", "title", "when"]);
     accept(driver, [LIST, { renderBy: "when" }, { fit: "fits" }]);
     const c = driver.state().snapshot.doc.components.find((x) => x.name === "Everything I added");
     expect(c?.bindings.union).toEqual({ memberTypeIds: ["dt-a", "dt-b"], renderBy: "when" });

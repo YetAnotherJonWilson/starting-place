@@ -110,5 +110,5 @@ function mapProperty(
 }
 
 function isSubField(field: Field): field is SubField {
-  return field.type !== "object-list" && field.type !== "id" && field.type !== "provenance" && field.type !== "record-snapshot";
+  return field.type !== "object-list" && field.type !== "id" && field.type !== "created" && field.type !== "provenance" && field.type !== "record-snapshot";
 }

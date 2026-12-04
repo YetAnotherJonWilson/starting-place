@@ -78,6 +78,7 @@
       "//cardinality": "T7 'a thing you keep several of?' yes -> collection.",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "name", "type": "text", "required": true,
           "//name": "The chore's label. T9: text." },
         { "name": "status", "type": "enum", "values": ["open", "done", "removed"], "required": true,
@@ -91,6 +92,7 @@
       "//cardinality": "T7 yes -> collection.",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "name", "type": "text", "required": true,
           "//name": "The grocery item's label. T9: text." },
         { "name": "status", "type": "enum", "values": ["needed", "bought", "removed"], "required": true,

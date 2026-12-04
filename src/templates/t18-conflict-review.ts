@@ -3,7 +3,7 @@ import { checkAnswer } from "../engine/answer-checks";
 import { idMaker, takenIdProblems } from "../engine/ids";
 import type { Card } from "./cards";
 import { typeNameInUse } from "./data-cards";
-import type { Template, WorkingAppSpec } from "./support";
+import { createdField, type Template, type WorkingAppSpec } from "./support";
 
 // No drawing (`notes/build-log.md` entry 3): pre-filled text to confirm or edit (§ 1
 // item 15), beside Data, where the new type lands. The first card holds the two things the
@@ -171,6 +171,7 @@ export const t18: Template<T18Answer> = {
       cardinality: "collection",
       source: "new",
       fields: [
+        createdField(),
         { name: a.referenceFieldName, type: "reference", refTarget: target, required: true },
         { name: a.snapshotFieldName, type: "record-snapshot", snapshotOf: target, required: true },
       ],

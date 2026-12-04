@@ -105,6 +105,7 @@
       "cardinality": "collection",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "name", "type": "text", "required": true },
         {
           "name": "intervals",
@@ -123,6 +124,7 @@
       "cardinality": "collection",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "name", "type": "text", "required": true },
         { "name": "audio", "type": "blob", "accept": ["audio/*"], "required": true }
       ]
@@ -133,6 +135,7 @@
       "cardinality": "collection",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "title", "type": "text", "required": true },
         { "name": "url", "type": "text", "required": true }
       ]

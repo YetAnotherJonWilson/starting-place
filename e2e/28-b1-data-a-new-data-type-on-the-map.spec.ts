@@ -159,11 +159,12 @@ async function walk(page: Page, p: Planned, at: At = async () => {}): Promise<vo
   await type(page, dialog(page).getByRole('textbox', { name: 'Name', exact: true }), 'Grocery item');
   await press(page, name.button);
 
-  // The type slides into the user's repo, with no fields yet.
+  // The type slides into the user's repo, with only the created date the wizard adds.
   const item = ownRepo(page).getByRole('listitem', { includeHidden: true });
   await expect(item).toHaveCount(1);
   await expect(item).toContainText('Grocery item');
-  await expect(item).toContainText('record · 0 fields');
+  await expect(item).toContainText('record · 1 field');
+  await expect(item).toContainText('createdAt');
 
   // A name the wizard keeps is refused under the box, and Next waits.
   await expectCard(page, text[0]!);
@@ -180,7 +181,7 @@ async function walk(page: Page, p: Planned, at: At = async () => {}): Promise<vo
   await at('where records come from');
   await pick(page, labelOf(whereFrom, 'manual'));
   await press(page, whereFrom.button);
-  await expect(item).toContainText('record · 1 field');
+  await expect(item).toContainText('record · 2 fields');
 
   await addField(page, status, MAKE_ITEM[4]!);
   await expectCard(page, values);
@@ -219,8 +220,8 @@ atEachWidth((width) => {
     const p = plan('b1-data-before-t7', MAKE_ITEM);
     await walk(page, p);
     const item = ownRepo(page).getByRole('listitem', { includeHidden: true });
-    await expect(item).toContainText('record · 3 fields');
-    await expect(item).toContainText('name, status, goes with');
+    await expect(item).toContainText('record · 4 fields');
+    await expect(item).toContainText('createdAt, name, status, goes with');
     const doc = await page.evaluate(async () => {
       const entry: string = '/src/ui/main.ts';
       const mod = await import(/* @vite-ignore */ entry);

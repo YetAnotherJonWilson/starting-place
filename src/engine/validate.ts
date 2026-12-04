@@ -52,6 +52,7 @@ const FIELD_TYPES = [
   "list-of-reference",
   "enum",
   "id",
+  "created",
   "blob",
   "object-list",
   "external-id",
@@ -563,6 +564,17 @@ export function validate(doc: unknown, known: { inlayDefinitions?: ReadonlyMap<s
     if (type.mergeIdentity === "system-id" && idFields.length !== 1) {
       bad(p, `${who} gives its records one shared id and ${idFields.length === 0 ? "has no id field" : "has more than one id field"}.`);
     }
+
+    // Rule 113: a field of `type` `"created"` is named `createdAt`, `required: true`, only on a
+    // data type the app defines; such a type has at most one. Not every such type has one:
+    // types saved before it was added keep their fields (build-log entry 62).
+    const createdFields = fields.filter(({ field }) => field.type === "created");
+    for (const { field, at } of createdFields) {
+      if (has(field, "name") && field.name !== "createdAt") bad([...at, "name"], `${who} has a created-time field called ${quote(field.name)}; it must be called "createdAt".`);
+      if (has(field, "required") && field.required !== true) bad([...at, "required"], `${who} has a created-time field that is not required.`);
+      if (type.source !== "new") bad(at, `${who} has a created-time field, which only a data type the app defines may have.`);
+    }
+    if (createdFields.length > 1) bad(p, `${who} has more than one created-time field.`);
 
     // Rule 104: a field of `type` `"provenance"` is named `importedFrom`, `required: false`,
     // only on a data type whose `origin` has `provenance:"per-record"`; such a type has one.

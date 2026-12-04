@@ -149,7 +149,7 @@ const MAIN: Step[] = [
     tested: {
       lacking: [{ id: "dt-book" }],
       forms: (doc) => {
-        doc.dataTypes = [{ id: "dt-book", name: "book", cardinality: "collection", source: "new", fields: [] }];
+        doc.dataTypes = [{ id: "dt-book", name: "book", cardinality: "collection", source: "new", fields: [{ name: "createdAt", type: "created", required: true }] }];
         requirement(doc, "r1").dataTypeIds = ["dt-book"];
       },
     },
@@ -483,6 +483,7 @@ const RESYNC: Step[] = [
           cardinality: "collection",
           source: "new",
           fields: [
+            { name: "createdAt", type: "created", required: true },
             { name: "event", type: "reference", refTarget: "dt-event", required: true },
             { name: "incoming", type: "record-snapshot", snapshotOf: "dt-event", required: true },
           ],
@@ -685,7 +686,7 @@ describe("task 18: each question checks its answer before writing", () => {
     // The sentence is the flow's (`notes/wizard-flow.md`, T9, "Names the wizard keeps"), with a name between the quotation marks.
     const SENTENCE = /^The app builder uses the name “[^”]+” for a field of its own\. Choose another\.$/;
 
-    for (const name of ["ID", "imported from", "userEdited"]) {
+    for (const name of ["ID", "imported from", "userEdited", "created at"]) {
       it(`a field named "${name}" is refused with a record about the answer`, () => {
         const { session } = at("T9");
         const result = expectRefusedAboutTheAnswer(session, { fieldName: name, required: false, fieldType: "text" });
@@ -694,7 +695,7 @@ describe("task 18: each question checks its answer before writing", () => {
           sentences.some((s) => SENTENCE.test(s)),
           `a record about the answer holds the flow's sentence: ${sentences.join(" | ")}`,
         ).toBe(true);
-        expect(session.state().snapshot.doc.dataTypes?.find((t) => t.id === "dt-book")?.fields).toEqual([]);
+        expect(session.state().snapshot.doc.dataTypes?.find((t) => t.id === "dt-book")?.fields).toEqual([{ name: "createdAt", type: "created", required: true }]);
       });
     }
   });

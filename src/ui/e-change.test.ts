@@ -203,16 +203,25 @@ describe("the data type's form", () => {
     handIn(engine, d);
 
     const renamed = draftOf(engine.doc, engine.doc.dataTypes![0]!);
-    renamed.fields[0]!.name = "title";
+    renamed.fields.find((f) => f.name === "name")!.name = "title";
     expect(renamesOf(renamed)).toEqual([{ dataTypeId: "dt-item", from: "name", to: "title" }]);
     expect(previewHandIn(engine, documentWith(engine.doc, renamed), { renamed: renamesOf(renamed) }).incomplete).toEqual([]);
 
     const removed = draftOf(engine.doc, engine.doc.dataTypes![0]!);
-    removed.fields.splice(0, 1);
+    removed.fields.splice(removed.fields.findIndex((f) => f.name === "name"), 1);
     const preview = previewHandIn(engine, documentWith(engine.doc, removed), { renamed: renamesOf(removed) });
     expect(preview.incomplete.map((r) => `“${r.name}” ${r.soon}.`)).toEqual(["“items on this list” is sorted by “name”, which you removed."]);
     handIn(engine, documentWith(engine.doc, removed));
     expect(incomplete(engine).map((r) => r.case)).toContain("field-gone");
+  });
+
+  it("the created date is a locked row: shown, never renamed, kept at Save", () => {
+    const engine = fixture("01-grocery-list-single-user");
+    const draft = draftOf(engine.doc, engine.doc.dataTypes![0]!);
+    const created = draft.fields.find((f) => f.name === "createdAt")!;
+    expect(created.locked).toEqual({ name: "createdAt", type: "created", required: true });
+    expect(renamesOf(draft)).toEqual([]);
+    expect(documentWith(engine.doc, draft).dataTypes![0]!.fields[0]).toEqual({ name: "createdAt", type: "created", required: true });
   });
 
   it("a file kept as a link is a text field", () => {
@@ -222,8 +231,8 @@ describe("the data type's form", () => {
     f.name = "photo";
     setKind(draft, f, "file");
     draft.fields.push(f);
-    expect(typeOf(engine.doc.dataTypes![0]!, draft).fields[1]).toEqual({ name: "photo", type: "blob", required: false });
+    expect(typeOf(engine.doc.dataTypes![0]!, draft).fields.at(-1)).toEqual({ name: "photo", type: "blob", required: false });
     f.store = "link";
-    expect(typeOf(engine.doc.dataTypes![0]!, draft).fields[1]).toEqual({ name: "photo", type: "text", required: false });
+    expect(typeOf(engine.doc.dataTypes![0]!, draft).fields.at(-1)).toEqual({ name: "photo", type: "text", required: false });
   });
 });

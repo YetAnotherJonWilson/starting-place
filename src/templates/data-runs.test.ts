@@ -92,7 +92,7 @@ describe("T7 and T8: several or one, then the name, beside Data", () => {
     expect(line).toMatchObject({ key: "name", label: "Name", required: true });
     expect(line.refuse?.("Grocery item")).toBeUndefined();
     accept(driver, [{ name: "Grocery item" }]);
-    expect(item(driver)).toMatchObject({ name: "Grocery item", cardinality: "collection", source: "new", fields: [] });
+    expect(item(driver)).toMatchObject({ name: "Grocery item", cardinality: "collection", source: "new", fields: [{ name: "createdAt", type: "created", required: true }] });
 
     // A second new type on the same requirement: the first type's name is now in use.
     const again = atT7();
@@ -336,7 +336,7 @@ describe("T17 and T18: where records come from, and reviewing changed records", 
       refresh: "recurring",
       onConflict: "ask-user",
     });
-    expect(item(driver).fields.map((f) => f.name)).toEqual(["name", "importedFrom", "userEdited"]);
+    expect(item(driver).fields.map((f) => f.name)).toEqual(["createdAt", "name", "importedFrom", "userEdited"]);
 
     // T18 waits for the field loop and the attach loop; answer what comes before it whole.
     for (let i = 0; i < 12 && driver.question()?.templateId !== "T18"; i++) {

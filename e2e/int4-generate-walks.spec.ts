@@ -280,7 +280,7 @@ atEachWidth(() => {
     // Update: the breaking-records warning, its sentence the comparison's.
     const last = Engine.load(p.snapshot).emit();
     const next = structuredClone(last);
-    next.dataTypes![0]!.fields[0]!.type = 'number';
+    next.dataTypes![0]!.fields.find((f) => f.name === 'name')!.type = 'number';
     const sentences = breakingChanges(next, last, naming, naming).map((b) => b.sentence);
     expect(sentences).toHaveLength(1);
     await press(page, corner(page, GENERATE_WORDS.update));

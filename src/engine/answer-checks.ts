@@ -28,7 +28,7 @@ function isNamedValues(value: unknown): value is Record<string, unknown> {
 const EMPTY_NAME = "A name needs at least one letter or digit.";
 
 /** The field names the wizard keeps for itself (`notes/wizard-flow.md`, T9, "Names the wizard keeps"). */
-const KEPT_FIELD_NAMES = ["id", "importedFrom", "userEdited"] as const;
+const KEPT_FIELD_NAMES = ["createdAt", "id", "importedFrom", "userEdited"] as const;
 
 /** One set of named values inside an answer (the answer itself, or an entry of one of its lists), being checked. */
 export class Checked {

@@ -75,6 +75,7 @@
       "//cardinality": "T7: a user keeps SEVERAL interests → collection.",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "name", "type": "text", "required": true },
         {
           "name": "category",
@@ -96,6 +97,7 @@
       },
       "//origin": "DQ-30 / T17 (the slate's FIRST origin mark; A8 data-origin axis = seeded): Event's records are SEEDED from one external source the user subscribes an interest to, sitting alongside manually-added events in the same owned collection (mixed origin, NO per-record mark — manual adds are always allowed on an owned editable type; per-record provenance is OQ7-deferred). origin is the seed/owned SIBLING of read-appview (same external source, but materialized into an editable owned collection rather than read live). source.name is the declared external source (a faithful generic label re-supplied from the co-spec's own 'subscribes to updates from the source' — the co-spec names no concrete service, so ref is absent). The fetch/parse/match logic is implementation (meta-pattern); refresh / re-sync / dedup-on-edit / notifications are OQ7-deferred (a one-time seed is modeled). Future origins (generated=AI, community) are open-bottom — not added speculatively (parked by co-spec).",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "title", "type": "text", "required": true },
         {
           "name": "date",
@@ -125,6 +127,7 @@
       "source": "new",
       "//note": "Manual origin (no origin mark — the unmarked default; T17 not fired). 'early bird deadlines' (co-spec) are a Deadline (its own kind, not a separate type — same shape).",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "title", "type": "text", "required": true },
         { "name": "date", "type": "date", "required": true, "//date": "shared union facet." },
         {
@@ -143,6 +146,7 @@
       "source": "new",
       "//note": "Manual origin (no origin mark). co-spec: 'ticket releases'.",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "title", "type": "text", "required": true },
         { "name": "date", "type": "date", "required": true, "//date": "shared union facet." },
         {
@@ -161,6 +165,7 @@
       "source": "new",
       "//note": "Manual origin (no origin mark). co-spec: 'research todos'.",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "title", "type": "text", "required": true },
         { "name": "date", "type": "date", "required": true, "//date": "shared union facet (the due/target date)." },
         {
@@ -179,6 +184,7 @@
       "source": "new",
       "//note": "DQ-31 GENERIC CATCH-ALL member: carries ONLY the shared fields (title, date, interest) — no divergent per-kind field. It is the relief valve for 'any other thing you'd put on a calendar... etc.' (the co-spec's open-ended clause), the enum-'other' valve lifted to the kind level. Closure of the union member set is the deliberate price of typed per-kind fields; open-endedness lives here + in the interest tag taxonomy. Manual origin (no origin mark).",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "title", "type": "text", "required": true },
         { "name": "date", "type": "date", "required": true, "//date": "shared union facet." },
         { "name": "interest", "type": "reference", "refTarget": "dt-interest", "required": true }
@@ -191,6 +197,7 @@
       "//cardinality": "T7: NOT a thing you keep several of — ONE per-user preferences record → singleton. DQ-32: 'customizable' (persisted reading) = ordinary single-writer SINGLETON data, NO bespoke construct. The slate's FIRST cardinality:singleton exercise (all prior emitted types are collections).",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         {
           "name": "defaultView",
           "type": "enum",

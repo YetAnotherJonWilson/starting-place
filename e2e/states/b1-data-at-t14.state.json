@@ -48,6 +48,11 @@
         "source": "new",
         "fields": [
           {
+            "name": "createdAt",
+            "type": "created",
+            "required": true
+          },
+          {
             "name": "name",
             "type": "text",
             "required": true

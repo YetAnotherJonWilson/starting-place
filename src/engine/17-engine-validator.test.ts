@@ -124,7 +124,10 @@ const BASE: WorkingAppSpec = {
       name: "Like",
       cardinality: "collection",
       source: "new",
-      fields: [{ name: "stop", type: "reference", required: true, refTarget: "dt-stop" }],
+      fields: [
+        { name: "createdAt", type: "created", required: true },
+        { name: "stop", type: "reference", required: true, refTarget: "dt-stop" },
+      ],
     },
     {
       id: "dt-settings",
@@ -923,6 +926,14 @@ c(105, "userEdited sits on a type whose origin has no onConflict", (d) => freshF
 c(105, "a type whose origin has onConflict has no userEdited field", (d) => {
   get(d, [...dt(d, "dt-import"), "fields"]).splice(2, 1);
   return dt(d, "dt-import");
+});
+
+c(113, "a created field is not required", (d) => set(d, [...fld(d, "dt-like", "createdAt"), "required"], false));
+c(113, "a created field is not named createdAt", (d) => set(d, [...fld(d, "dt-like", "createdAt"), "name"], "madeAt"));
+c(113, "a created field sits on an adopted type", (d) => freshField(d, { name: "createdAt", type: "created", required: true }, "dt-post"));
+c(113, "a type has two created fields", (d) => {
+  freshField(d, { name: "createdAt", type: "created", required: true });
+  return dt(d, "dt-like");
 });
 
 // --- One per app -----------------------------------------------------------

@@ -400,7 +400,7 @@ describe("T6: attaching saved information (scenario K) and whose records (scenar
     const card = cardAfter(driver.question()!);
     expect(choice(card).sections[0]).toEqual({
       header: "Already in this app",
-      options: [{ label: "Grocery item", secondLine: "record · 1 field", value: { choice: "existing", dataTypeId: "dt-item" } }],
+      options: [{ label: "Grocery item", secondLine: "record · 2 fields", value: { choice: "existing", dataTypeId: "dt-item" } }],
     });
     accept(driver, [{ pick: { choice: "existing", dataTypeId: "dt-item" } }]);
   });

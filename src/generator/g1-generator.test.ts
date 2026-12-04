@@ -110,6 +110,8 @@ describe("newLexicons", () => {
     expect(settings.defs.main.key).toBe("literal:self");
     const props = event.defs.main.record.properties;
     expect(props.date).toEqual({ type: "string", format: "datetime" });
+    expect(props.createdAt).toEqual({ type: "string", format: "datetime" });
+    expect(event.defs.main.record.required).toContain("createdAt");
     expect(props.interest).toEqual({ type: "ref", ref: "com.atproto.repo.strongRef" });
 
     const preset = (newLexicons(fixture("03"), SIGNED_IN).find((d) => d.nsid.endsWith(".preset"))!.doc as any).defs;
@@ -206,6 +208,16 @@ describe("sourceProject", () => {
     expect(env).toContain(
       "atproto repo:place.starting.com.example.alice.temp.groceryItem repo:place.starting.com.example.alice.temp.list",
     );
+  });
+
+  it("fills a type's created date at the first save, keeps it out of forms and shows it on a record", () => {
+    const files = sourceProject(fixture("01"), SIGNED_IN);
+    const types = text(files, "src/atproto/types.ts");
+    expect(types).toContain(`createdField: "createdAt",`);
+    expect(types).toContain(`{ name: "createdAt", label: "Created at", kind: "created", required: true, reserved: true }`);
+    const save = files.map((f) => String(f.content)).find((c) => c.includes("export async function saveRecord"))!;
+    expect(save).toContain("if (info.createdField && record[info.createdField] === undefined) record[info.createdField] = new Date().toISOString();");
+    expect(text(files, "src/ui.ts")).toContain("!f.reserved || f.kind === 'created'");
   });
 
   it("asks to upload files only when a type holds one", () => {

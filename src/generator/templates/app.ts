@@ -471,6 +471,7 @@ export function showValue(field: FieldInfo, value: unknown): string {
     case 'yes-no':
       return value ? 'Yes' : 'No';
     case 'date':
+    case 'created':
       return typeof value === 'string' ? formatDate(value) : '';
     case 'reference':
       return refLabel(value);
@@ -502,9 +503,9 @@ export function showValue(field: FieldInfo, value: unknown): string {
   }
 }
 
-/** The fields worth showing: not the app's own bookkeeping. */
+/** The fields worth showing: not the app's own bookkeeping, except when a record was made. */
 export function shownFields(info: TypeInfo): FieldInfo[] {
-  return info.fields.filter((f) => !f.reserved);
+  return info.fields.filter((f) => !f.reserved || f.kind === 'created');
 }
 
 /** A record's other fields, as one line. */

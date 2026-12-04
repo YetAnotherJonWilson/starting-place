@@ -340,7 +340,7 @@ atEachWidth((width) => {
     await tabUntil(page, form.getByRole('button', { name: 'Save' }));
     await page.keyboard.press('Enter');
     await expect(form).toBeHidden();
-    expect((await pageSnapshot(page)).doc.dataTypes![0]!.fields.map((f) => f.name)).toEqual(['title', 'bought']);
+    expect((await pageSnapshot(page)).doc.dataTypes![0]!.fields.map((f) => f.name)).toEqual(['createdAt', 'title', 'bought']);
   });
 
   test('the data type’s form asks at Save about a list sorted by a removed field', async ({ page }) => {
@@ -369,7 +369,7 @@ atEachWidth((width) => {
     await page.keyboard.press('Enter');
     await expect(form).toBeHidden();
     const after = await pageSnapshot(page);
-    expect(after.doc.dataTypes![0]!.fields.map((f) => f.name)).toEqual(['list']);
+    expect(after.doc.dataTypes![0]!.fields.map((f) => f.name)).toEqual(['createdAt', 'list']);
     await expect(tile(page, 'c3')).toHaveClass(/is-dangling/);
     await expect(tile(page, 'c3').locator('.mark-tip')).toContainText('It is sorted by “name”, a field that is gone.');
   });

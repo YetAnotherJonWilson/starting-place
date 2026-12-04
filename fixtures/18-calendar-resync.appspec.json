@@ -72,6 +72,7 @@
       },
       "//origin": "T17 origin, completed across #8 + #17 + #18: (A8 = seeded, the #8 base) dt-event's records are SEEDED from one external source into this owned, editable collection. source.name is a faithful generic label re-supplied from the co-spec (a conference feed / venue schedule — the co-spec names no concrete service, so ref is absent, the #8 shape). (#17 / DQ-41) provenance:'per-record' AUTO-ADDS the reserved importedFrom provenance-kind field (below) the user does NOT author at T9 — the type-level origin names only the source CLASS, importedFrom names the INSTANCE (which upstream event). NEW for #18 (DQ-42): refresh:'recurring' marks that the seed RE-PULLS over time (default/absent 'once' — #8/#14/#15/#16/#17 unaffected); each pull adds newly-published events and reconciles against already-imported ones. DEDUP is IMPLICIT (DQ-42 ruling — no syncKey slot): refresh:'recurring' + provenance:'per-record' => a re-pull dedups on the reserved importedFrom field (match -> update/skip, no match -> insert). onConflict:'ask-user' is the three-valued edit-precedence policy (keep-user-edit | prefer-source | ask-user), ENFORCED PER-RECORD: it applies ONLY to records the user has EDITED (the reserved userEdited mark, below); untouched records take source updates SILENTLY. 'ask-user' is the BRIDGE into Layer 2 — it fires T18, setting the source change aside as a persisted proposed-update (dt-pending-update) the user reviews per field. HONESTY: the CADENCE (interval/schedule/fetch), the dedup MATCH logic, and the which-fields-differ DIFF are all implementation (meta-pattern); origin declares only THAT it recurs, dedups, and on a per-record conflict asks the user. General to all non-manual kinds; #18 exercises seeded.",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "title", "type": "text", "required": true,
           "//title": "The event's name. T9: text." },
         { "name": "date", "type": "date", "required": true,
@@ -91,6 +92,7 @@
       "//cardinality": "T7 'a thing you keep several of?' yes -> collection. A single refresh can surface MANY conflicts at once, resolved one at a time, so proposed changes ACCUMULATE and persist between the refresh that found them and the moment each is dealt with.",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "event", "type": "reference", "refTarget": "dt-event", "required": true,
           "//event": "FUNCTIONAL reference (DQ-22) to the user-edited event this proposal is a change to. The resolver reaches the EDIT TARGET (the current values) THROUGH this reference. T9: reference, refTarget dt-event. Distinct from importedFrom's ATTRIBUTIONAL provenance — this is the pointer the proposal IS ABOUT, resolved to show + apply to the target." },
         { "name": "incoming", "type": "record-snapshot", "snapshotOf": "dt-event", "required": true,

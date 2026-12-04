@@ -20,6 +20,7 @@
       "cardinality": "singleton",
       "source": "new",
       "fields": [
+        { "name": "createdAt", "type": "created", "required": true },
         { "name": "displayName", "type": "text", "required": true },
         { "name": "bio", "type": "text", "required": true },
         { "name": "location", "type": "text", "required": false }

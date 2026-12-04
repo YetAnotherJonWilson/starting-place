@@ -130,7 +130,7 @@ describe("a full chain: classify → break down → define → attach → model 
     expectAsk(engine, "T8", "r1");
     engine.answer({ id: "dt-item", name: "grocery-item" });
     expect(engine.doc.dataTypes).toEqual([
-      { id: "dt-item", name: "grocery-item", cardinality: "collection", source: "new", fields: [] },
+      { id: "dt-item", name: "grocery-item", cardinality: "collection", source: "new", fields: [{ name: "createdAt", type: "created", required: true }] },
     ]);
     expect(engine.doc.requirements.find((r) => r.id === "r1")?.dataTypeIds).toEqual(["dt-item"]);
     // The type's own work is all family: fields, then topology inside the loop (the

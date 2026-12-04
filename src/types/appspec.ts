@@ -52,6 +52,7 @@
  *  - `union.renderBy` must name a compatibly-typed field present on every member type (DQ-31).
  *  - An enum's `tombstoneValue` must equal one of its `values` (DQ-10/DQ-11).
  *  - Reserved fields are auto-added, never user-authored: `id` (mergeIdentity system-id),
+ *    `created`/`createdAt` (every type the wizard makes, build-log entry 62),
  *    `provenance`/`importedFrom` (origin.provenance per-record), `userEdited` (origin.onConflict set).
  *  - `origin` is meaningful only on owned types (`source: "new"`) (DQ-30).
  *  - At the generation gate every requirement is bound, removed, or marked
@@ -238,6 +239,7 @@ export type Field =
   | ListOfReferenceField
   | EnumField
   | IdField
+  | CreatedField
   | BlobField
   | ObjectListField
   | ExternalIdField
@@ -253,7 +255,7 @@ export type Field =
  */
 export type SubField = Exclude<
   Field,
-  ObjectListField | IdField | ProvenanceField | RecordSnapshotField
+  ObjectListField | IdField | CreatedField | ProvenanceField | RecordSnapshotField
 >;
 
 interface FieldBase {
@@ -312,6 +314,18 @@ export interface EnumField extends FieldBase {
  */
 export interface IdField extends FieldBase {
   type: "id";
+  required: true;
+}
+
+/**
+ * Reserved creation time (triage F5, build-log entry 62, 2026-12-04): auto-added, named
+ * `createdAt`, on every type the wizard makes (`source: "new"`); filled in when a record is
+ * first saved and kept on later edits; not T9-selectable. Always required when present.
+ * Optional on types saved before it: adding a required field to a published type breaks
+ * its existing records.
+ */
+export interface CreatedField extends FieldBase {
+  type: "created";
   required: true;
 }
 

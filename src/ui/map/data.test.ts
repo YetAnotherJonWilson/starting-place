@@ -22,8 +22,8 @@ describe("the Data part of the map", () => {
           {
             id: "dt1",
             name: "Grocery item",
-            line: "record · 1 field",
-            fields: "name",
+            line: "record · 2 fields",
+            fields: "createdAt, name",
             reads: ["read by “see what others nearby are adding” · from everyone on the network"],
             warnings: ["working together: not chosen yet"],
           },

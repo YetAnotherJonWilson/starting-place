@@ -112,7 +112,7 @@ describe("handing in an edited document", () => {
   it("a renamed field is carried into the lists that name it", () => {
     const engine = withSortedRead();
     const d = doc(engine);
-    d.dataTypes!.find((t) => t.id === "dt-item")!.fields[0]!.name = "title";
+    d.dataTypes!.find((t) => t.id === "dt-item")!.fields.find((f) => f.name === "name")!.name = "title";
     handIn(engine, d, { renamed: [{ dataTypeId: "dt-item", from: "name", to: "title" }] });
     expect(engine.doc.reads![0]!.orderBy!.field).toBe("title");
     expect(incomplete(engine)).toEqual([]);
