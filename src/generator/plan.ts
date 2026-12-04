@@ -5,7 +5,7 @@
  *
  * `list`, `table`, `card` and `checklist` show the bound type's records; `form` adds one, or
  * edits the record its view is opened with; `detail` shows the record its view is opened
- * with; `menu`, `forward-back` and `direct` move between views; a content component is its
+ * with; `image` shows that record's picture, large, and `gallery` every record's picture; `menu`, `forward-back` and `direct` move between views; a content component is its
  * words; `group` shows its children in order. An Inlay component whose template compiles
  * (`./inlay.ts`) shows the record it is bound to through that template. An `open` component, an
  * Inlay component that doesn't compile or has components placed in it, and a component bound
@@ -19,6 +19,7 @@
 import type { AppSpec, Component, DataType, NavConfig, Read, View } from "../types/appspec";
 import { toCamelCase, toPascalCase } from "../engine/names";
 import { recordTypeName, type Naming } from "./names";
+import { holdsPicture } from "../engine/pictures";
 import { compileInlay, type CompiledInlay, type InlayRecords } from "./inlay";
 
 /** A data type as the project's code names it. */
@@ -37,6 +38,8 @@ export type ComponentKind =
   | "table"
   | "card"
   | "checklist"
+  | "image"
+  | "gallery"
   | "form"
   | "detail"
   | "menu"
@@ -64,6 +67,8 @@ export interface ComponentPlan {
   note?: string;
   /** A checklist's resolved fields. */
   checklist?: { labelField: string; checkedField: string; checkedValue?: string; uncheckedValue?: string };
+  /** An image's or gallery's resolved fields. */
+  picture?: { imageField: string; captionField?: string };
   /** A navigation component's settings. */
   nav?: NavConfig;
   /** An Inlay component's compiled template. */
@@ -218,7 +223,20 @@ function planComponent(
     const checklist = c.bindings.union ? undefined : checklistFields(c, types[0]!.type);
     return checklist ? { ...withTypes, kind: "checklist", checklist } : placeholder(NOT_BUILT);
   }
+  if (type === "image" || type === "gallery") {
+    const picture = c.bindings.union ? undefined : pictureFields(c, types[0]!.type);
+    return picture ? { ...withTypes, kind: type, picture } : placeholder(NOT_BUILT);
+  }
   return { ...withTypes, kind: type };
+}
+
+/** An image's or gallery's picture and caption fields: its settings, or the type's first field that can hold a picture. */
+function pictureFields(c: Component, type: DataType): ComponentPlan["picture"] {
+  const cfg = c.componentConfig ?? {};
+  const image = type.fields.find((f) => holdsPicture(f) && (cfg.imageField === undefined || f.name === cfg.imageField));
+  if (!image) return undefined;
+  const caption = type.fields.find((f) => f.type === "text" && f.name === cfg.captionField);
+  return { imageField: image.name, ...(caption ? { captionField: caption.name } : {}) };
 }
 
 /** A checklist's label and checkbox fields: its settings, or the type's first text and yes-or-no fields. */

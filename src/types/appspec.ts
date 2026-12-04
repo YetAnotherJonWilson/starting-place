@@ -650,6 +650,10 @@ export type ComponentType =
   | "menu"
   | "text"
   | "checklist"
+  /** One record's picture, large (ruled 2026-12-04, build-log entry 64). */
+  | "image"
+  /** Every record's picture, in a grid (ruled 2026-12-04, build-log entry 64). */
+  | "gallery"
   | "forward-back"
   | "direct"
   /**
@@ -751,6 +755,10 @@ export type ComponentConfig = {
   checkedValue?: string;
   /** Checklist, when `checkedField` is an `enum` field: the value that means unchecked. */
   uncheckedValue?: string;
+  /** Image and gallery: the file field that holds the picture. */
+  imageField?: string;
+  /** Image and gallery, optional: a text field shown under the picture, also its description for screen readers. */
+  captionField?: string;
 } & Record<string, unknown>;
 
 // Chrome nav — discriminated by navControlType (DQ-37). Closed set (inherited navType).

@@ -11,6 +11,7 @@ import type {
 import type { Card, CardAnswer, ChoiceOption, Control, FormItem, RepeatItem, RunContext, RunStep } from "./cards";
 import type { FoundInlayComponent, InlaySearchWords } from "./inlay-cards";
 import { checkTypedInputs, inputsAt } from "./inputs";
+import { holdsPicture } from "../engine/pictures";
 import {
   findRead,
   findType,
@@ -96,8 +97,8 @@ export type T12Answer =
       lexiconFieldPicks?: LexiconFieldPick[];
     } & WithInputs);
 
-/** The ten building blocks, offered by name. */
-const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "menu", "text", "checklist", "forward-back", "direct"];
+/** The twelve building blocks, offered by name. */
+const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "forward-back", "direct"];
 
 /** The choices offered: each building block, then the three other realizations. */
 const T12_CHOICES: Choice[] = [
@@ -111,8 +112,9 @@ const T12_CHOICES: Choice[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// The run: scenario B of `mockups/ui-09-question-cards.html` (the wide card of the ten
-// built-in kinds as tiles, with a filter), then a card for what the kind needs, then a fit
+// The run: scenario B of `mockups/ui-09-question-cards.html` (the wide card of the built-in
+// kinds as tiles, with a filter; it draws ten, image and gallery came later, build-log entry
+// 64), then a card for what the kind needs, then a fit
 // confirm; `notes/build-log.md` entry 3 for the cards scenario B does not draw. An
 // Inlay component is found on the Inlay list's card (§ 1 item 15), its slots filled on
 // scenario B's slots card. A component's own inputs are not on the cards yet.
@@ -125,6 +127,8 @@ const KIND_WORDS: Record<string, [string, string]> = {
   form: ["Form", "create or edit a record"],
   table: ["Table", "rows with columns"],
   card: ["Card", "one record, compact"],
+  image: ["Image", "one record’s picture, large"],
+  gallery: ["Gallery", "every record’s picture, in a grid"],
   menu: ["Menu", "links to views"],
   text: ["Text", "a written block"],
   checklist: ["Checklist", "rows you tick off"],
@@ -174,6 +178,14 @@ function fieldsOf(m: T12Moment, accept: (f: Field) => boolean): { field: Field; 
 
 const isText = (f: Field): boolean => f.type === "text";
 const isTick = (f: Field): boolean => f.type === "yes-no" || f.type === "enum";
+
+/** The kinds that show a picture field (`notes/build-log.md` entry 64). */
+const PICTURE_KINDS = new Set(["image", "gallery"]);
+
+/** Whether an image or gallery has a file field that can hold a picture to show. */
+function pictureFits(m: T12Moment): boolean {
+  return fieldsOf(m, holdsPicture).length > 0;
+}
 
 /** Whether a checklist can say which field is each row's text and which its checkbox sets. */
 function checklistFits(m: T12Moment): boolean {
@@ -225,10 +237,14 @@ function card(m: T12Moment, step: string, counter: string, prompt: string, contr
 
 function realizationCard(m: T12Moment): Card {
   const fits = checklistFits(m);
+  const pictured = pictureFits(m);
   const tiles: ChoiceOption[] = BUILDING_BLOCKS.map((componentType) => {
     const [label, secondLine] = KIND_WORDS[componentType] ?? [componentType, ""];
     if (componentType === "checklist" && !fits) {
       return { label, secondLine: "needs a text field and a yes-or-no field", value: null, disabled: true };
+    }
+    if (PICTURE_KINDS.has(componentType) && !pictured) {
+      return { label, secondLine: "needs a picture field", value: null, disabled: true };
     }
     return { label, secondLine, value: { realization: "componentType", componentType } };
   });
@@ -283,6 +299,49 @@ function checklistCard(m: T12Moment): Card {
     ],
     { explanation: "Each row shows one field as its text, and ticking the row sets another. Pick a field for both to go on." },
   );
+}
+
+/** The value of the caption choice that means no caption. */
+const NO_CAPTION = "";
+
+/**
+ * An image's or gallery's card: which field is the picture, asked only when there is more
+ * than one, and an optional caption, a text field shown under the picture. Undefined when
+ * there is nothing to ask: one picture field and no text field.
+ */
+function pictureCard(m: T12Moment, kind: string): Card | undefined {
+  const many = m.types.length > 1;
+  const pictures = fieldsOf(m, holdsPicture);
+  const texts = fieldsOf(m, isText);
+  const controls: Control[] = [];
+  if (pictures.length > 1) {
+    controls.push({
+      kind: "choice",
+      key: "imageField",
+      label: "The picture",
+      sections: [{ options: pictures.map(({ field, type }) => ({ label: field.name, secondLine: many ? `${type.name} · file` : "file", value: field.name })) }],
+    });
+  }
+  if (texts.length > 0) {
+    controls.push({
+      kind: "choice",
+      key: "captionField",
+      label: "Caption",
+      sections: [
+        {
+          options: [
+            { label: "No caption", value: NO_CAPTION },
+            ...texts.map(({ field, type }) => ({ label: field.name, secondLine: many ? `${type.name} · text` : "text", value: field.name })),
+          ],
+        },
+      ],
+    });
+  }
+  if (controls.length === 0) return undefined;
+  const label = KIND_WORDS[kind]?.[0] ?? kind;
+  return card(m, "picture", label, pictures.length > 1 ? `Which picture does “${m.name}” show?` : `Does “${m.name}” show a caption?`, controls, {
+    explanation: "A caption is a text field shown under the picture; it also describes the picture to people using a screen reader.",
+  });
 }
 
 function enumValueCard(m: T12Moment, field: Field & { type: "enum" }, key: "checkedValue" | "uncheckedValue", taken?: string): Card {
@@ -667,6 +726,17 @@ function t12Run(ctx: RunContext, sofar: readonly CardAnswer[]): RunStep<T12Answe
       if (unticked === undefined) return { card: enumValueCard(m, field, "uncheckedValue", String(ticked)) };
       at++;
       componentConfig = { ...componentConfig, checkedValue: String(ticked), uncheckedValue: String(unticked) };
+    }
+  }
+  if (PICTURE_KINDS.has(componentType) && m.types.length > 0) {
+    const asked = pictureCard(m, componentType);
+    const picked = asked === undefined ? {} : given[at];
+    if (picked === undefined) return { card: asked! };
+    if (asked !== undefined) at++;
+    const imageField = typeof picked.imageField === "string" ? picked.imageField : fieldsOf(m, holdsPicture)[0]?.field.name;
+    const caption = picked.captionField;
+    if (imageField !== undefined) {
+      componentConfig = { imageField, ...(typeof caption === "string" && caption !== NO_CAPTION ? { captionField: caption } : {}) };
     }
   }
   let union: UnionRender | undefined;

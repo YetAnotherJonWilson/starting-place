@@ -248,7 +248,7 @@ export interface GoneField {
   id: string;
   path: (string | number)[];
   field: string;
-  how: "sorted" | "filtered" | "started" | "valued" | "people" | "followed" | "deduped" | "labeled" | "checked" | "merged";
+  how: "sorted" | "filtered" | "started" | "valued" | "people" | "followed" | "deduped" | "labeled" | "checked" | "pictured" | "captioned" | "merged";
 }
 
 /**
@@ -257,7 +257,7 @@ export interface GoneField {
  * or a view (decisions 2026-11-23, second); and every other slot that names a field, which
  * the working document accepts the same way: an input taking its values from a field, a
  * read's people taken from a field, its follow and the field it drops repeats by, a
- * checklist's two fields, and the field a merged list is merged by. A data type that is
+ * checklist's two fields, an image's or gallery's picture and caption fields, and the field a merged list is merged by. A data type that is
  * itself gone is a gone reference, not a gone field.
  */
 export function goneFields(doc: WorkingAppSpec): GoneField[] {
@@ -323,13 +323,13 @@ export function goneFields(doc: WorkingAppSpec): GoneField[] {
   });
   doc.components.forEach((c, i) => {
     starts("component", c.id, ["components", i], c.inputs);
-    const config = c.componentType === "checklist" ? c.componentConfig : undefined;
+    const config = c.componentType === "checklist" || c.componentType === "image" || c.componentType === "gallery" ? c.componentConfig : undefined;
     const bound = (c.bindings.dataTypeIds ?? []).filter((id) => types.has(id));
     const union = c.bindings.union;
     if (union !== undefined && (union.memberTypeIds ?? []).some((id) => has(id, union.renderBy) === false)) {
       out.push({ kind: "component", id: c.id, path: ["components", i, "bindings", "union", "renderBy"], field: union.renderBy, how: "merged" });
     }
-    for (const [key, how] of [["labelField", "labeled"], ["checkedField", "checked"]] as const) {
+    for (const [key, how] of [["labelField", "labeled"], ["checkedField", "checked"], ["imageField", "pictured"], ["captionField", "captioned"]] as const) {
       const field = config?.[key];
       if (typeof field === "string" && bound.length > 0 && bound.every((id) => has(id, field) === false)) {
         out.push({ kind: "component", id: c.id, path: ["components", i, "componentConfig", key], field, how });
@@ -350,6 +350,8 @@ const HOW: Record<GoneField["how"], { sentence: string; fix: string; soon: strin
   deduped: { sentence: "It drops repeats by “%”, a field that is gone.", fix: "Choose another field to drop repeats by, or stop dropping them.", soon: "drops repeats by “%”, which you removed" },
   labeled: { sentence: "Each row shows “%”, a field that is gone.", fix: "Choose another field for each row’s text.", soon: "shows “%” on each row, which you removed" },
   checked: { sentence: "Its checkbox sets “%”, a field that is gone.", fix: "Choose another field for its checkbox to set.", soon: "sets “%” with its checkbox, which you removed" },
+  pictured: { sentence: "Its picture is “%”, a field that is gone.", fix: "Choose another field for its picture.", soon: "shows “%” as its picture, which you removed" },
+  captioned: { sentence: "Its caption is “%”, a field that is gone.", fix: "Choose another field for its caption, or none.", soon: "shows “%” under its picture, which you removed" },
   merged: { sentence: "It merges its data types by “%”, a field that is gone.", fix: "Choose another field to merge them by.", soon: "merges its data types by “%”, which you removed" },
 };
 

@@ -406,8 +406,8 @@ export interface FieldRename {
 /**
  * Carry a field's new name into every place that names the field by name: a read's sort,
  * its scope, its people-from-a-field set, its follow, a typed input's type and starting
- * value (on a read, a component or a view), a checklist's two roles and a merged list's
- * shared field. In place.
+ * value (on a read, a component or a view), a checklist's two roles, an image's or gallery's picture and
+ * caption fields, and a merged list's shared field. In place.
  */
 export function carryRename(doc: WorkingAppSpec, rename: FieldRename): void {
   const { dataTypeId, from, to } = rename;
@@ -443,7 +443,7 @@ export function carryRename(doc: WorkingAppSpec, rename: FieldRename): void {
   for (const c of doc.components) {
     inputs(c.inputs);
     if ((c.bindings.dataTypeIds ?? []).includes(dataTypeId) && c.componentConfig !== undefined) {
-      for (const key of ["labelField", "checkedField", "snapshotField"] as const) {
+      for (const key of ["labelField", "checkedField", "snapshotField", "imageField", "captionField"] as const) {
         const v = c.componentConfig[key];
         if (typeof v === "string") c.componentConfig[key] = fix(v);
       }

@@ -36,6 +36,10 @@ export function componentTs(plan: ProjectPlan, p: ComponentPlan): string {
       return recordsTs(plan, p);
     case "checklist":
       return checklistTs(plan, p);
+    case "image":
+      return imageTs(p);
+    case "gallery":
+      return galleryTs(plan, p);
     case "form":
       return formTs(plan, p);
     case "detail":
@@ -136,8 +140,8 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
   const opens = p.opensView;
   const uiNames = ["emptyNote", "recordLabel"];
   if (usesRefersTo(plan, p)) uiNames.push("refersTo");
-  if (p.kind === "list") uiNames.push("recordSummary");
-  if (p.kind === "table") uiNames.push("shownFields", "showValue");
+  if (p.kind === "list") uiNames.push("recordSummary", "recordThumb");
+  if (p.kind === "table") uiNames.push("fieldPicture", "shownFields", "showValue");
   if (p.kind === "card") uiNames.push("recordFields");
 
   const label = opens
@@ -157,6 +161,8 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
       const info = TYPES[key];
       const item = document.createElement('li');
       item.className = 'list-row record-list-item';
+      const thumb = recordThumb(info, record);
+      if (thumb) item.appendChild(thumb);
       const text = document.createElement('div');
   ${label.replace(/\n/g, "\n  ")}
       text.appendChild(label);
@@ -192,7 +198,9 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
   ${label.replace(/\n/g, "\n    ")}
           cell.appendChild(label);
         } else {
-          cell.textContent = showValue(column, record.value[column.name]);
+          const picture = fieldPicture(column, record, 'record-thumb');
+          if (picture) cell.appendChild(picture);
+          else cell.textContent = showValue(column, record.value[column.name]);
         }
       });
     }
@@ -507,6 +515,92 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
     body.append(heading, recordFields(info, record));
     card.appendChild(body);
     container.replaceChildren(card);
+  };
+  draw();
+  ctx.onLeave(storeManager.subscribe(draw));
+}
+`;
+}
+
+// ── Image and gallery ─────────────────────────────────────────────────
+
+/** The picture and caption field names, as the component's constants. */
+function pictureConsts(p: ComponentPlan): string {
+  const { imageField, captionField } = p.picture!;
+  return `/** The field holding the picture. */
+const IMAGE_FIELD = ${lit(imageField)};
+/** The text field shown under it, if any. */
+const CAPTION_FIELD: string | null = ${captionField !== undefined ? lit(captionField) : "null"};`;
+}
+
+/** An image: the picture of the record its view is opened with, large (build-log entry 64). */
+function imageTs(p: ComponentPlan): string {
+  const t = p.types[0]!;
+  const singleton = t.type.cardinality === "singleton";
+  return `${header(p, "image")}
+${VIEW_CONTEXT}
+import { storeManager } from '../store.js';
+import { TYPES, type AppRecord, type TypeKey } from '../atproto/types.js';
+import { emptyNote, recordFigure } from '../ui.js';
+
+const KEY: TypeKey = ${lit(t.key)};
+${pictureConsts(p)}
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const info = TYPES[KEY];
+  const draw = (): void => {
+    // The record the view is opened with, ${singleton ? "or the person's one record" : "as last saved"}.
+    const opened = ctx.opened && ctx.opened.key === KEY ? ctx.opened.record : null;
+    const record: AppRecord | null = opened
+      ? storeManager.getRecords(KEY).find((r) => r.uri === opened.uri) ?? opened
+      : ${singleton ? "storeManager.getRecords(KEY)[0] ?? null" : "null"};
+    const figure = record ? recordFigure(info, record, IMAGE_FIELD, CAPTION_FIELD, 'record-image-large') : null;
+    container.replaceChildren(figure ?? emptyNote());
+  };
+  draw();
+  ctx.onLeave(storeManager.subscribe(draw));
+}
+`;
+}
+
+/** A gallery: every record's picture as a square in a grid, records with none left out (build-log entry 64). */
+function galleryTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const opens = p.opensView;
+  const uiNames = ["emptyNote", "recordFigure"];
+  if (usesRefersTo(plan, p)) uiNames.push("refersTo");
+  const tile = opens
+    ? `      const link = document.createElement('a');
+      link.className = 'record-gallery-item';
+      link.href = ctx.router.href(OPENS_VIEW, record);
+      link.appendChild(figure);
+      grid.appendChild(link);`
+    : `      figure.classList.add('record-gallery-item');
+      grid.appendChild(figure);`;
+  return `${header(p, "gallery")}
+${VIEW_CONTEXT}
+import { storeManager } from '../store.js';
+import { TYPES, type AppRecord, type TypeKey } from '../atproto/types.js';
+import { ${uiNames.sort().join(", ")} } from '../ui.js';
+
+interface Row {
+  key: TypeKey;
+  record: AppRecord;
+}
+
+${pictureConsts(p)}
+${opens ? `\n/** The view a record opens in. */\nconst OPENS_VIEW = ${lit(opens)};\n` : ""}
+${recordsShownFn(plan, p)}
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const draw = (): void => {
+    const grid = document.createElement('div');
+    grid.className = 'record-gallery';
+    for (const { key, record } of recordsShown(ctx)) {
+      const figure = recordFigure(TYPES[key], record, IMAGE_FIELD, CAPTION_FIELD, 'record-gallery-image');
+      if (!figure) continue;
+${tile}
+    }
+    container.replaceChildren(grid.childElementCount > 0 ? grid : emptyNote());
   };
   draw();
   ctx.onLeave(storeManager.subscribe(draw));

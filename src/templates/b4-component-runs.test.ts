@@ -171,7 +171,7 @@ describe("T12: how a component looks and works", () => {
     return driver;
   }
 
-  it("opens on scenario B's wide card: the ten built-in kinds as tiles, then the way out", () => {
+  it("opens on scenario B's wide card: the twelve built-in kinds as tiles, then the way out", () => {
     const driver = atRealization();
     const card = cardAfter(driver);
     expect(card).toMatchObject({
@@ -182,7 +182,7 @@ describe("T12: how a component looks and works", () => {
       place: { beside: "components", item: "c1" },
     });
     const tiles = tilesOf(card);
-    expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Menu", "Text", "Checklist", "Forward / back", "Direct"]);
+    expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Image", "Gallery", "Menu", "Text", "Checklist", "Forward / back", "Direct"]);
     // A component with saved information is not offered written content.
     expect(tiles.after.flatMap((s) => s.options.map((o) => o.label))).toEqual(["An Inlay component", "Something not covered yet"]);
   });
@@ -223,6 +223,49 @@ describe("T12: how a component looks and works", () => {
     const driver = atRealization([{ fieldName: "name", required: true, fieldType: "text" }]);
     const checklist = tilesOf(cardAfter(driver)).tiles.find((t) => t.label === "Checklist");
     expect(checklist).toMatchObject({ disabled: true, secondLine: "needs a text field and a yes-or-no field" });
+  });
+
+  it("the image and gallery tiles are greyed when no field can hold a picture", () => {
+    const tiles = tilesOf(cardAfter(atRealization())).tiles;
+    for (const label of ["Image", "Gallery"]) {
+      expect(tiles.find((t) => t.label === label)).toMatchObject({ disabled: true, secondLine: "needs a picture field" });
+    }
+  });
+
+  const PHOTO = { fieldName: "photo", required: false, fieldType: "file-media" };
+  const UPLOAD = { storage: "upload" };
+
+  it("an image with one picture field asks only for a caption, “No caption” first", () => {
+    const driver = atRealization([{ fieldName: "name", required: true, fieldType: "text" }, PHOTO, UPLOAD]);
+    expect(tilesOf(cardAfter(driver)).tiles.find((t) => t.label === "Image")).toMatchObject({ secondLine: "one record’s picture, large" });
+    const card = cardAfter(driver, [kind("image")]);
+    expect(card).toMatchObject({ step: "picture", prompt: "Does “My grocery list” show a caption?" });
+    expect(card.controls.map((c) => ("key" in c ? c.key : undefined))).toEqual(["captionField"]);
+    expect(labels(choiceOf(card, "captionField"))).toEqual(["No caption", "name"]);
+    accept(driver, [kind("image"), { captionField: "name" }, { fit: "fits" }]);
+    expect(driver.state().snapshot.doc.components[0]).toMatchObject({ componentType: "image", componentConfig: { imageField: "photo", captionField: "name" } });
+  });
+
+  it("a gallery with two picture fields asks which is the picture; no caption leaves it out", () => {
+    const driver = atRealization([
+      { fieldName: "name", required: true, fieldType: "text" },
+      PHOTO,
+      UPLOAD,
+      { fieldName: "receipt", required: false, fieldType: "file-media" },
+      UPLOAD,
+    ]);
+    const card = cardAfter(driver, [kind("gallery")]);
+    expect(card.prompt).toBe("Which picture does “My grocery list” show?");
+    expect(labels(choiceOf(card, "imageField"))).toEqual(["photo", "receipt"]);
+    accept(driver, [kind("gallery"), { imageField: "receipt", captionField: "" }, { fit: "fits" }]);
+    expect(driver.state().snapshot.doc.components[0]?.componentConfig).toEqual({ imageField: "receipt" });
+  });
+
+  it("an image with one picture field and no text field asks nothing more", () => {
+    const driver = atRealization([PHOTO, UPLOAD]);
+    expect(cardAfter(driver, [kind("image")]).step).toBe("confirm");
+    accept(driver, [kind("image"), { fit: "fits" }]);
+    expect(driver.state().snapshot.doc.components[0]?.componentConfig).toEqual({ imageField: "photo" });
   });
 
   it("something not covered yet: a description, then accepting it as it is", () => {

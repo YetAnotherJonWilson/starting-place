@@ -6,7 +6,8 @@
  * slides in (§ 1 item 14).
  *
  * ui-04 draws four pictures (form, list, badge, button); the others are drawn here in the
- * same style, from the same small bars, boxes and dots.
+ * same style, from the same small bars, boxes and dots. Image and gallery (build-log entry 64):
+ * a framed picture, and a 3×2 grid of squares.
  */
 
 import type { EngineSnapshot } from "../../engine/engine";
@@ -43,6 +44,8 @@ const KIND_WORDS: Record<string, string> = {
   form: "form",
   table: "table",
   card: "card",
+  image: "image",
+  gallery: "gallery",
   menu: "menu",
   text: "text",
   checklist: "checklist",
@@ -78,6 +81,17 @@ function body(kind: string): HTMLElement[] {
       const who = el("div", "who");
       who.append(el("div", "av"), el("div", "nm"));
       return [who];
+    }
+    case "image": {
+      // A framed picture: a sun over a hill.
+      const fr = el("div", "fr");
+      fr.append(el("i", "sn"), el("i", "hl"));
+      return [fr];
+    }
+    case "gallery": {
+      const gl = el("div", "gl");
+      for (let i = 0; i < 6; i++) gl.append(el("i"));
+      return [gl];
     }
     case "detail":
       return rows(3, (i) => {

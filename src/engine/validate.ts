@@ -19,6 +19,7 @@
  */
 
 import { foldName, sameName } from "./names";
+import { holdsPicture } from "./pictures";
 import type { Problem } from "./problems";
 import type { InlayDefinition } from "../templates/support";
 
@@ -69,6 +70,8 @@ const COMPONENT_TYPES = [
   "menu",
   "text",
   "checklist",
+  "image",
+  "gallery",
   "forward-back",
   "direct",
   "group",
@@ -1141,6 +1144,34 @@ export function validate(doc: unknown, known: { inlayDefinitions?: ReadonlyMap<s
               bad([...cp, "uncheckedValue"], `${who} uses the same value for ticked and not ticked.`);
             }
           }
+        }
+      }
+    }
+
+    // A picture's setting: the `componentConfig` of a component whose `componentType` is
+    // `"image"` or `"gallery"`, when present.
+    if ((componentType === "image" || componentType === "gallery") && has(component, "componentConfig")) {
+      const config = isObj(component.componentConfig) ? component.componentConfig : {};
+      const cp = [...p, "componentConfig"];
+      // Rule 114: it holds `imageField`.
+      need(config, cp, ["imageField"], `${who}: its picture setting`);
+      const types = strings(bindings.dataTypeIds)
+        .map((id) => byId.dataTypes.get(id))
+        .filter((t): t is Obj => t !== undefined);
+      if (types.length > 0) {
+        // Rules 115 and 116 accept a field no bound type has, in a working document: a gone
+        // field (rule 61's note).
+        const gone = (name: unknown): boolean => types.every((t) => fieldOf(t, name) === undefined);
+        // Rule 115: `imageField` names a `blob` field of a data type the component binds that
+        // can hold a picture.
+        const pictured = types.filter((t) => holdsPicture(fieldOf(t, config.imageField)));
+        if (has(config, "imageField") && pictured.length === 0 && !gone(config.imageField)) {
+          bad([...cp, "imageField"], `${who} shows the field ${quote(config.imageField)} as its picture, which is not a file field of its data type that can hold a picture.`);
+        }
+        // Rule 116: `captionField`, when present, names a `text` field of the same data type.
+        const captioned = (pictured.length > 0 ? pictured : types).some((t) => fieldOf(t, config.captionField)?.type === "text");
+        if (has(config, "captionField") && !captioned && !gone(config.captionField)) {
+          bad([...cp, "captionField"], `${who} shows the field ${quote(config.captionField)} under its picture, which is not a text field of its data type.`);
         }
       }
     }

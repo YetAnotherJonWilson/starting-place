@@ -5,7 +5,7 @@
  *
  * - T15 asks whether the write and the read, both on Grocery item, share one component;
  *   One each forms the first answer's component (the write);
- * - T12, scenario B's wide card: the filter, the ten built-in kinds as tiles; Form, then the
+ * - T12, scenario B's wide card: the filter, the twelve built-in kinds as tiles; Form, then the
  *   fit confirm;
  * - T15 again, silent, for the read, then T12: List, then the fit confirm;
  * - T11: selecting an item opens a page, named on a second card;

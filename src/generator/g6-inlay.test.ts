@@ -279,7 +279,8 @@ describe("the person's own record, read from the network", () => {
 
   it("shows a picture field as an image in a detail or card", () => {
     const ui = text(sourceProject(userApp(), SIGNED_IN), "src/ui.ts");
-    expect(ui).toContain("field.kind === 'blob' && text.startsWith('image/') ? blobUrl(record.uri, value) : null");
+    expect(ui).toContain("const image = fieldPicture(field, record, 'record-image');");
+    expect(ui).toContain("if (field.kind !== 'blob' || !isPicture(value)) return null;");
   });
 
   it("keeps a placeholder for a read of other people's records", () => {

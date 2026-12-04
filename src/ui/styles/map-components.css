@@ -183,6 +183,50 @@
     background: var(--color-border-2);
   }
 
+  /* An image: a framed picture, a sun over a hill. */
+  .pic .fr {
+    position: relative;
+    overflow: hidden;
+    inline-size: 70%;
+    block-size: calc(var(--pic-open-h) * 2);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--pic-radius);
+  }
+
+  .pic .fr .sn {
+    position: absolute;
+    inset-block-start: var(--pic-gap);
+    inset-inline-end: var(--pic-pad);
+    inline-size: var(--pic-tick);
+    block-size: var(--pic-tick);
+    background: var(--color-border-2);
+    border-radius: 50%;
+  }
+
+  .pic .fr .hl {
+    position: absolute;
+    inset-block-end: -45%;
+    inset-inline-start: -15%;
+    inline-size: 90%;
+    block-size: 100%;
+    background: var(--color-border-2);
+    border-radius: 50%;
+  }
+
+  /* A gallery: a 3×2 grid of squares. */
+  .pic .gl {
+    display: grid;
+    grid-template-columns: repeat(3, var(--pic-open-h));
+    gap: var(--pic-radius);
+  }
+
+  .pic .gl i {
+    block-size: var(--pic-open-h);
+    background: var(--color-border-2);
+    border-radius: var(--pic-radius-tick);
+  }
+
   .pic .mn {
     display: flex;
     gap: var(--pic-gap);

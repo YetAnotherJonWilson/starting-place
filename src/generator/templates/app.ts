@@ -508,10 +508,60 @@ export function shownFields(info: TypeInfo): FieldInfo[] {
   return info.fields.filter((f) => !f.reserved || f.kind === 'created');
 }
 
-/** A record's other fields, as one line. */
+/** Whether a file field's value is a picture. */
+function isPicture(value: unknown): boolean {
+  return ((value as { mimeType?: unknown } | null)?.mimeType ?? '').toString().startsWith('image/');
+}
+
+/** A file field's picture, when the record holds one the app can load; null otherwise. */
+export function fieldPicture(field: FieldInfo, record: AppRecord, className: string, alt?: string): HTMLImageElement | null {
+  const value = record.value[field.name];
+  if (field.kind !== 'blob' || !isPicture(value)) return null;
+  const url = blobUrl(record.uri, value);
+  if (!url) return null;
+  const image = document.createElement('img');
+  image.className = className;
+  image.src = url;
+  image.alt = alt ?? field.label;
+  return image;
+}
+
+/** A record's first picture, small, for a list row. */
+export function recordThumb(info: TypeInfo, record: AppRecord): HTMLImageElement | null {
+  for (const field of shownFields(info)) {
+    const picture = fieldPicture(field, record, 'record-thumb');
+    if (picture) return picture;
+  }
+  return null;
+}
+
+/**
+ * A record's picture with its caption under it, for the image and gallery components. The
+ * caption also describes the picture to a screen reader; without one, the field's name
+ * does. Null when the record has no picture.
+ */
+export function recordFigure(info: TypeInfo, record: AppRecord, imageField: string, captionField: string | null, className: string): HTMLElement | null {
+  const field = info.fields.find((f) => f.name === imageField);
+  const value = captionField ? record.value[captionField] : undefined;
+  const caption = typeof value === 'string' && value.trim() ? value : null;
+  const image = field ? fieldPicture(field, record, className, caption ?? field.label) : null;
+  if (!image) return null;
+  const figure = document.createElement('figure');
+  figure.className = 'record-figure';
+  figure.appendChild(image);
+  if (caption) {
+    const line = document.createElement('figcaption');
+    line.textContent = caption;
+    figure.appendChild(line);
+  }
+  return figure;
+}
+
+/** A record's other fields, as one line; its pictures are shown, not named. */
 export function recordSummary(info: TypeInfo, record: AppRecord): string {
   const label = recordLabel(info, record);
   return shownFields(info)
+    .filter((f) => !(f.kind === 'blob' && isPicture(record.value[f.name])))
     .map((f) => showValue(f, record.value[f.name]))
     .filter((text) => text && text !== label)
     .join(' · ');
@@ -529,12 +579,8 @@ export function recordFields(info: TypeInfo, record: AppRecord): HTMLDListElemen
     term.textContent = field.label;
     const detail = document.createElement('dd');
     // A picture is shown; any other file is named by its kind.
-    const url = field.kind === 'blob' && text.startsWith('image/') ? blobUrl(record.uri, value) : null;
-    if (url) {
-      const image = document.createElement('img');
-      image.className = 'record-image';
-      image.src = url;
-      image.alt = field.label;
+    const image = fieldPicture(field, record, 'record-image');
+    if (image) {
       detail.appendChild(image);
     } else {
       detail.textContent = text;

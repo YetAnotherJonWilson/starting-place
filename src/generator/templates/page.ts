@@ -334,6 +334,52 @@ p { margin-bottom: 8px; }
   border-radius: var(--radius-box);
 }
 
+/* A list row's or table cell's picture, small (B2). */
+.record-thumb {
+  display: block;
+  inline-size: 48px;
+  block-size: 48px;
+  object-fit: cover;
+  border-radius: var(--radius-field);
+}
+
+/* The image and gallery components (build-log entry 64). */
+.record-figure {
+  margin: 0;
+}
+
+.record-figure figcaption {
+  margin-block-start: 0.375rem;
+  font-size: 0.875rem;
+}
+
+.record-image-large {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 70vh;
+  border-radius: var(--radius-box);
+}
+
+.record-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+}
+
+.record-gallery-item {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.record-gallery-image {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-box);
+}
+
 /* Forms */
 .record-form {
   display: flex;
