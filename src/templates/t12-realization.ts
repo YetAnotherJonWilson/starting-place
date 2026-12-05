@@ -154,20 +154,30 @@ interface T12Moment {
   componentId: string;
   name: string;
   types: WorkingDataType[];
+  /**
+   * An adopted type's published fields, by type id: the fields this question's own field pick
+   * can still add, so a kind that needs a field is offered before the pick is made.
+   */
+  published: Map<string, PublishedDefinition>;
 }
 
-function momentOf({ doc, target }: RunContext): T12Moment {
+function momentOf({ doc, target, session }: RunContext): T12Moment {
   const c = doc.components.find((comp) => comp.id === target);
   const types = (c?.bindings.dataTypeIds ?? []).map((id) => findType(doc, id)).filter((t) => t !== undefined);
-  return { doc, componentId: target ?? "", name: c?.name ?? "", types };
+  const published = new Map<string, PublishedDefinition>();
+  for (const t of types) {
+    const definition = t.source === "existing-lexicon" ? session.publishedTypes.get(t.id) : undefined;
+    if (definition !== undefined) published.set(t.id, definition);
+  }
+  return { doc, componentId: target ?? "", name: c?.name ?? "", types, published };
 }
 
-/** The fields of the bound types of one field type, each name once. */
+/** The fields of the bound types of one field type, each name once: a type's own, then the published ones it can still pick. */
 function fieldsOf(m: T12Moment, accept: (f: Field) => boolean): { field: Field; type: WorkingDataType }[] {
   const seen = new Set<string>();
   const out: { field: Field; type: WorkingDataType }[] = [];
   for (const type of m.types) {
-    for (const field of type.fields) {
+    for (const field of [...type.fields, ...(m.published.get(type.id)?.fields ?? [])]) {
       if (!accept(field) || seen.has(field.name)) continue;
       seen.add(field.name);
       out.push({ field, type });
@@ -674,6 +684,32 @@ function blocksFrom(items: readonly RepeatItem[]): ContentNode[] {
 }
 
 /**
+ * The fields a checklist or picture setting names, added to the field pick when the type
+ * does not have them yet and they were not picked: a setting never names a field the
+ * finished type lacks.
+ */
+function withSettingFields(m: T12Moment, picks: LexiconFieldPick[], names: readonly (string | undefined)[]): LexiconFieldPick[] {
+  const out = picks.map((p) => ({ ...p, fields: [...p.fields] }));
+  for (const name of names) {
+    if (name === undefined) continue;
+    for (const type of m.types) {
+      if (type.fields.some((f) => f.name === name)) break;
+      const published = m.published.get(type.id);
+      const field = published?.fields.find((f) => f.name === name);
+      if (published === undefined || field === undefined) continue;
+      let pick = out.find((p) => p.dataTypeId === type.id);
+      if (pick === undefined) {
+        pick = { dataTypeId: type.id, cardinality: published.cardinality, fields: [] };
+        out.push(pick);
+      }
+      if (!pick.fields.some((f) => f.name === name)) pick.fields.push(field);
+      break;
+    }
+  }
+  return out;
+}
+
+/**
  * T12's run. A "Change it" on the confirm card starts the run again from the kinds, so the
  * card answers after the last one are the ones that count.
  */
@@ -707,7 +743,7 @@ function t12Run(ctx: RunContext, sofar: readonly CardAnswer[]): RunStep<T12Answe
   const componentType = pick.componentType as Exclude<ComponentType, "open" | "group">;
   const fields = publishedFieldPicks(ctx, m, given, 1);
   if ("card" in fields) return fields;
-  const lexiconFieldPicks = fields.picks;
+  let lexiconFieldPicks = fields.picks;
   let at = fields.at;
   let componentConfig: ComponentConfig | undefined;
   if (componentType === "checklist" && m.types.length > 0) {
@@ -738,6 +774,10 @@ function t12Run(ctx: RunContext, sofar: readonly CardAnswer[]): RunStep<T12Answe
     if (imageField !== undefined) {
       componentConfig = { imageField, ...(typeof caption === "string" && caption !== NO_CAPTION ? { captionField: caption } : {}) };
     }
+  }
+  if (componentConfig !== undefined) {
+    const named = [componentConfig.labelField, componentConfig.checkedField, componentConfig.imageField, componentConfig.captionField];
+    lexiconFieldPicks = withSettingFields(m, lexiconFieldPicks, named);
   }
   let union: UnionRender | undefined;
   if (mergesTypes(m, componentType)) {

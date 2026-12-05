@@ -140,7 +140,7 @@ async function walk(page: Page, p: Planned, at: At = async () => {}): Promise<vo
 
   // The card open is T12's, beside the new tile.
   await expectCard(page, formKinds);
-  await expect(dialog(page).getByRole('radio')).toHaveCount(12);
+  await expect(dialog(page).getByRole('radio')).toHaveCount(14);
   await at('the realization card');
   const filter = dialog(page).getByRole('searchbox');
   await tabTo(page, filter);
@@ -149,7 +149,7 @@ async function walk(page: Page, p: Planned, at: At = async () => {}): Promise<vo
   await expect(dialog(page).locator('.option.tile:visible')).toContainText(labelOf(formKinds, kind('checklist').realization));
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('Backspace');
-  await expect(dialog(page).locator('.option.tile:visible')).toHaveCount(10);
+  await expect(dialog(page).locator('.option.tile:visible')).toHaveCount(12);
   await pick(page, labelOf(formKinds, kind('form').realization));
   await press(page, formKinds.button);
   await expectCard(page, formConfirm);
