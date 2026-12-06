@@ -42,8 +42,6 @@ import { replayFixture, type ReplayStep } from "./replay";
 
 const DETAIL_DESCRIPTION =
   "a place's info plus all its reviews (an info header atop a reviews list)";
-const SEARCH_DESCRIPTION =
-  "a name input for finding an existing place before adding a new one (search-before-create)";
 
 const script: ReplayStep[] = [
   // Intake.
@@ -361,10 +359,10 @@ const script: ReplayStep[] = [
       ],
     },
   },
-  // Open, accepted as terminal: a no-data do-ui input (DQ-20).
+  // A search box: a no-data do-ui input narrowing the results list (ruled 2026-12-05).
   {
     expect: { templateId: "T12", target: "c-place-search" },
-    answer: { realization: "open", description: SEARCH_DESCRIPTION, acceptAsTerminal: true },
+    answer: { realization: "componentType", componentType: "search" },
   },
   {
     expect: { templateId: "T12", target: "c-place-results" },

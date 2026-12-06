@@ -654,6 +654,12 @@ export type ComponentType =
   | "image"
   /** Every record's picture, in a grid (ruled 2026-12-04, build-log entry 64). */
   | "gallery"
+  /**
+   * A text box that narrows the list, table, gallery or checklist its `parameterizes` edge
+   * names to the records holding every word typed. Offered at T12 for a piece that binds
+   * no data type (ruled 2026-12-05).
+   */
+  | "search"
   | "forward-back"
   | "direct"
   /**

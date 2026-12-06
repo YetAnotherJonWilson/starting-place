@@ -101,13 +101,19 @@ function drillRun(doc: WorkingAppSpec, componentId: string, sofar: readonly Card
   return { done: { species: "drill-down", open: true, detailViewName: pageName, detailComponentName: pageName } };
 }
 
+/** The kinds a search box narrows: the ones that show rows of records. */
+export const SEARCHED_KINDS: ReadonlySet<string> = new Set(["list", "table", "gallery", "checklist"]);
+
 function inputRun(doc: WorkingAppSpec, componentId: string, sofar: readonly CardAnswer[]): RunStep<T11Answer> {
   const name = nameOf(doc, componentId);
   const readComponentId = sofar[0]?.readComponentId;
   if (typeof readComponentId !== "string") {
-    const options: ChoiceOption[] = doc.components
-      .filter((c) => c.id !== componentId && showsRead(doc, c))
-      .map((c) => ({ label: c.name, value: c.id }));
+    const shows = doc.components.filter((c) => c.id !== componentId && showsRead(doc, c));
+    // A search box narrows a list, table, gallery or checklist; anything else it would leave
+    // as it is. Offered all when none is formed yet, so the question can still be answered.
+    const search = doc.components.find((c) => c.id === componentId)?.componentType === "search";
+    const searched = search ? shows.filter((c) => c.componentType !== undefined && SEARCHED_KINDS.has(c.componentType)) : [];
+    const options: ChoiceOption[] = (searched.length > 0 ? searched : shows).map((c) => ({ label: c.name, value: c.id }));
     return {
       card: t11Card(componentId, "drives", "What it drives", `When someone sets “${name}”, which component does it change?`, [
         { kind: "choice", key: "readComponentId", sections: [{ options }] },

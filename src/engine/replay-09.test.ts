@@ -48,8 +48,6 @@ import { replayFixture, type ReplayStep } from "./replay";
 
 const RATE_DESCRIPTION =
   "a kind-picker (movie/music/book) then a catalog lookup, then a score+note form; creates-or-finds an owned Media keyed by externalId and writes a Rating referencing it";
-const SEARCH_DESCRIPTION =
-  "a title input for finding an existing owned Media before viewing its ratings";
 const DETAIL_DESCRIPTION =
   "a selected media's info (kind, title) atop its ratings aggregated across everyone";
 const DETAIL_VIEW_NAME =
@@ -236,10 +234,10 @@ const script: ReplayStep[] = [
     expect: { templateId: "T12", target: "c-media-detail" },
     answer: { realization: "open", description: DETAIL_DESCRIPTION, acceptAsTerminal: true },
   },
-  // Open, accepted as terminal: a no-data do-ui input (the #5/#6 search-box pattern).
+  // A search box: a no-data do-ui input narrowing the results list (ruled 2026-12-05).
   {
     expect: { templateId: "T12", target: "c-media-search" },
-    answer: { realization: "open", description: SEARCH_DESCRIPTION, acceptAsTerminal: true },
+    answer: { realization: "componentType", componentType: "search" },
   },
   {
     expect: { templateId: "T12", target: "c-media-results" },

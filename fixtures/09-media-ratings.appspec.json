@@ -194,12 +194,11 @@
     {
       "id": "c-media-search",
       "name": "media search",
-      "openDescription": "a title input for finding an existing owned Media before viewing its ratings",
       "//bindings": "do-ui input (r6), binds no data type (a search box over Media titles). Kept as its OWN component (T15) because its value parameterizes a separate in-place results read (c-media-results) — input and results are separate, so the parameterizes edge is drawn.",
       "bindings": { "requirementIds": ["r6"] },
-      "componentType": "open",
-      "acceptedAsTerminal": true,
-      "//realization": "open, accepted as terminal (acceptedAsTerminal + openDescription, finding 11): a no-data do-ui input has no bound type to derive a form from (the #5 c-feed-viewer / #6 c-place-search pattern). No origin.",
+      "componentType": "search",
+      "origin": "first-party",
+      "//realization": "a search box (ruled 2026-12-05, the #6 c-place-search pattern): a title input whose words narrow the owned Media results list it parameterizes.",
       "//parameterizes": "COMPONENT-TARGET species (DQ-24 / #6 precedent): the search input's value parameterizes the in-place results read (c-media-results), which stays on screen — nothing navigates. Target is a COMPONENT, so the edge does not navigate.",
       "parameterizes": "c-media-results"
     },

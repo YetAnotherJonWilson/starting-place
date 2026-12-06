@@ -5,7 +5,9 @@
  *
  * `list`, `table`, `card` and `checklist` show the bound type's records; `form` adds one, or
  * edits the record its view is opened with; `detail` shows the record its view is opened
- * with; `image` shows that record's picture, large, and `gallery` every record's picture; `menu`, `forward-back` and `direct` move between views; a content component is its
+ * with; `image` shows that record's picture, large, and `gallery` every record's picture; a
+ * `search` box narrows the list, table, gallery or checklist it is linked to, and is a
+ * placeholder when it is linked to none; `menu`, `forward-back` and `direct` move between views; a content component is its
  * words; `group` shows its children in order. An Inlay component whose template compiles
  * (`./inlay.ts`) shows the record it is bound to through that template. An `open` component, an
  * Inlay component that doesn't compile or has components placed in it, and a component bound
@@ -40,6 +42,7 @@ export type ComponentKind =
   | "checklist"
   | "image"
   | "gallery"
+  | "search"
   | "form"
   | "detail"
   | "menu"
@@ -69,6 +72,10 @@ export interface ComponentPlan {
   checklist?: { labelField: string; checkedField: string; checkedValue?: string; uncheckedValue?: string };
   /** An image's or gallery's resolved fields. */
   picture?: { imageField: string; captionField?: string };
+  /** A search box's linked component: its id, which keys the words typed, and its short name. */
+  search?: { target: string; targetName: string };
+  /** A list, table, gallery or checklist a search box narrows, by the words typed into it. */
+  searched?: boolean;
   /** A navigation component's settings. */
   nav?: NavConfig;
   /** An Inlay component's compiled template. */
@@ -203,6 +210,8 @@ function planComponent(
   if (type === undefined) return placeholder(NOT_BUILT);
   if (type === "open") return placeholder(c.openDescription ?? NOT_BUILT);
   if (type === "group") return { ...base, kind: "group" };
+  // A search box is resolved once every component is planned (`linkSearches`).
+  if (type === "search") return placeholder(NOT_BUILT);
   if (type === "text") return { ...base, kind: "text" };
   if (type === "menu" || type === "forward-back" || type === "direct") {
     return c.bindings.nav ? { ...base, kind: type, nav: c.bindings.nav } : { ...base, kind: type };
@@ -250,6 +259,28 @@ function checklistFields(c: Component, type: DataType): ComponentPlan["checklist
   return { labelField: label.name, checkedField: checked.name, checkedValue: cfg.checkedValue, uncheckedValue: cfg.uncheckedValue };
 }
 
+/** The kinds a search box narrows. */
+const SEARCHED_KINDS: ReadonlySet<ComponentKind> = new Set(["list", "table", "gallery", "checklist"]);
+
+/**
+ * Each search box linked by its `parameterizes` edge to a planned list, table, gallery or
+ * checklist becomes a search box, and the component it links to is marked searched; a
+ * search box linked to nothing else stays a placeholder. In place.
+ */
+function linkSearches(components: ComponentPlan[]): void {
+  for (const p of components) {
+    const c = p.component;
+    if (c.componentType !== "search" || c.parameterizes === undefined) continue;
+    const id = typeof c.parameterizes === "string" ? c.parameterizes : c.parameterizes.target;
+    const target = components.find((t) => t.component.id === id && SEARCHED_KINDS.has(t.kind));
+    if (!target) continue;
+    target.searched = true;
+    p.kind = "search";
+    delete p.note;
+    p.search = { target: id, targetName: shortName(target.component.name) };
+  }
+}
+
 /** The view the app opens on: a navigation component's landing view, a sequence's first page, or the first view. */
 function landingOf(spec: AppSpec, components: readonly ComponentPlan[]): string {
   for (const p of components) {
@@ -292,6 +323,8 @@ export function planProject(spec: AppSpec, naming: Naming, inlay: InlayRecords =
     file: files[i]!,
     fn: `render${files[i]!}`,
   }));
+
+  linkSearches(components);
 
   // Loaded at start: every type a component shows or writes, and the types their references point at.
   const loadedIds = new Set<string>();

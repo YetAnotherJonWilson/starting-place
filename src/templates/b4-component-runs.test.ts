@@ -8,7 +8,9 @@
 
 import { assert, describe, expect, it } from "vitest";
 import { DriverSession } from "../driver/driver";
-import type { Card, CardAnswer, ChoiceControl, TilesControl } from "./cards";
+import type { Card, CardAnswer, ChoiceControl, RunContext, TilesControl } from "./cards";
+import { t11 } from "./t11-parameterizes";
+import type { WorkingAppSpec } from "./support";
 
 /** Answers whole answers in order, each one accepted. */
 function through(answers: unknown[], driver = DriverSession.start()): DriverSession {
@@ -161,6 +163,51 @@ describe("T15: forming components", () => {
     accept(driver, [{ readComponentId: "c1" }]);
     expect(driver.state().snapshot.doc.components.find((c) => c.id === "c2")?.parameterizes).toBe("c1");
   });
+
+  it("a search box is offered for the control and greyed for the data piece; T11 links it to the list", () => {
+    const driver = recipeAtGrouping();
+    accept(driver, [{ shape: "two" }]);
+    expect(driver.question()).toMatchObject({ templateId: "T12", target: "c1" });
+    const searchTile = () => tilesOf(cardAfter(driver)).tiles.find((t) => t.label === "Search box");
+    expect(searchTile()).toMatchObject({ disabled: true, secondLine: "for a piece that shows no data", value: null });
+    accept(driver, [LIST, { fit: "fits" }]);
+    if (driver.question()?.templateId === "T11" && driver.question()!.target === "c1") accept(driver, [{ open: false }]);
+    expect(driver.question()).toMatchObject({ templateId: "T12", target: "c2" });
+    const tile = searchTile();
+    expect(tile).toMatchObject({ secondLine: "type words to narrow a list", value: { realization: "componentType", componentType: "search" } });
+    expect(tile?.disabled).not.toBe(true);
+    // No settings card: the fit confirm comes next.
+    expect(cardAfter(driver, [kind("search")])).toMatchObject({ step: "confirm", prompt: "“Start its timer” will be a search box: type words to narrow a list." });
+    accept(driver, [kind("search"), { fit: "fits" }]);
+    expect(driver.question()).toMatchObject({ templateId: "T11", target: "c2" });
+    expect(labels(choiceOf(cardAfter(driver)))).toEqual(["A saved recipe"]);
+    accept(driver, [{ readComponentId: "c1" }]);
+    expect(driver.state().snapshot.doc.components.find((c) => c.id === "c2")).toMatchObject({ componentType: "search", parameterizes: "c1" });
+  });
+
+  it("T11 offers a search box only the lists, tables, galleries and checklists", () => {
+    const read = (id: string) => ({ id, type: "read", answerIds: ["a1"], description: id });
+    const shows = (id: string, componentType: string, requirementId: string) => ({
+      id,
+      name: `the ${componentType}`,
+      componentType,
+      bindings: { requirementIds: [requirementId], dataTypeIds: ["dt-item"] },
+    });
+    const doc = {
+      requirements: [read("r1"), read("r2"), read("r3"), read("r4"), read("r5"), { id: "r6", type: "do-ui", answerIds: ["a1"], description: "search" }],
+      components: [
+        shows("c1", "list", "r1"),
+        shows("c2", "detail", "r2"),
+        shows("c3", "gallery", "r3"),
+        shows("c4", "card", "r4"),
+        shows("c5", "checklist", "r5"),
+        { id: "c6", name: "search", componentType: "search", bindings: { requirementIds: ["r6"] } },
+      ],
+    } as unknown as WorkingAppSpec;
+    const step = t11.run!({ doc, target: "c6" } as RunContext, []);
+    if (!("card" in step)) assert.fail("T11 finished without a card");
+    expect(labels(choiceOf(step.card, "readComponentId"))).toEqual(["the list", "the gallery", "the checklist"]);
+  });
 });
 
 describe("T12: how a component looks and works", () => {
@@ -171,7 +218,7 @@ describe("T12: how a component looks and works", () => {
     return driver;
   }
 
-  it("opens on scenario B's wide card: the twelve built-in kinds as tiles, then the way out", () => {
+  it("opens on scenario B's wide card: the thirteen built-in kinds as tiles, then the way out", () => {
     const driver = atRealization();
     const card = cardAfter(driver);
     expect(card).toMatchObject({
@@ -182,7 +229,7 @@ describe("T12: how a component looks and works", () => {
       place: { beside: "components", item: "c1" },
     });
     const tiles = tilesOf(card);
-    expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Image", "Gallery", "Menu", "Text", "Checklist", "Forward / back", "Direct"]);
+    expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Image", "Gallery", "Menu", "Text", "Checklist", "Search box", "Forward / back", "Direct"]);
     // A component with saved information is not offered written content.
     expect(tiles.after.flatMap((s) => s.options.map((o) => o.label))).toEqual(["An Inlay component", "Something not covered yet"]);
   });

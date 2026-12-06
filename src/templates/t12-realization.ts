@@ -97,8 +97,8 @@ export type T12Answer =
       lexiconFieldPicks?: LexiconFieldPick[];
     } & WithInputs);
 
-/** The twelve building blocks, offered by name. */
-const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "forward-back", "direct"];
+/** The thirteen building blocks, offered by name. */
+const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "forward-back", "direct"];
 
 /** The choices offered: each building block, then the three other realizations. */
 const T12_CHOICES: Choice[] = [
@@ -114,7 +114,7 @@ const T12_CHOICES: Choice[] = [
 // ---------------------------------------------------------------------------
 // The run: scenario B of `mockups/ui-09-question-cards.html` (the wide card of the built-in
 // kinds as tiles, with a filter; it draws ten, image and gallery came later, build-log entry
-// 64), then a card for what the kind needs, then a fit
+// 64, and the search box after them), then a card for what the kind needs, then a fit
 // confirm; `notes/build-log.md` entry 3 for the cards scenario B does not draw. An
 // Inlay component is found on the Inlay list's card (§ 1 item 15), its slots filled on
 // scenario B's slots card. A component's own inputs are not on the cards yet.
@@ -132,6 +132,7 @@ const KIND_WORDS: Record<string, [string, string]> = {
   menu: ["Menu", "links to views"],
   text: ["Text", "a written block"],
   checklist: ["Checklist", "rows you tick off"],
+  search: ["Search box", "type words to narrow a list"],
   "forward-back": ["Forward / back", "page through views"],
   direct: ["Direct", "a link to one view"],
 };
@@ -255,6 +256,10 @@ function realizationCard(m: T12Moment): Card {
     }
     if (PICTURE_KINDS.has(componentType) && !pictured) {
       return { label, secondLine: "needs a picture field", value: null, disabled: true };
+    }
+    // A search box is a control: it binds no data type, and narrows another component's list.
+    if (componentType === "search" && m.types.length > 0) {
+      return { label, secondLine: "for a piece that shows no data", value: null, disabled: true };
     }
     return { label, secondLine, value: { realization: "componentType", componentType } };
   });
@@ -947,7 +952,7 @@ export const t12: Template<T12Answer> = {
     "An existing-lexicon type's cardinality is snapshotted here with the projection, from the consulted lexicon's record-key scheme (finding 15, 2026-07-27) — T7 never runs for these types; the lexicon owns the shape, so the wizard reads the fact rather than asking.",
     "external-media contentNode (DQ-17) is the static/fixed-literal embed only; saved/data-bound media is a normal data-bound component (componentType 'open' player, DQ-18).",
     "A local display derivation over a component's own bound data needs no method — served unset (DQ-33's surviving half); server-side/cross-repo derivations are T16's.",
-    "A no-data do-ui input realized as its own component takes componentType 'open', accepted as terminal (DQ-20); whether it is its own component at all is T15's call.",
+    "A no-data do-ui input realized as its own component takes componentType 'open', accepted as terminal (DQ-20), or 'search' when it is a search box narrowing another component's list; whether it is its own component at all is T15's call.",
     "The nav componentTypes (menu/forward-back/direct) are set by T10 under the must-match rule (DQ-45), not chosen here.",
     "componentType 'group' (DQ-57) is in the closed set but event-minted only — created by the engine's combine-components user event, never offered on this menu.",
     "A component's own typed inputs (DQ-69 + DQ-70, 2026-09-04) are declared here — `inputs:[{name, type, startsFrom?}]` on any realization but composed content — with the same typing and starting-source checks as a read's; a control's own input may start from the same saved singleton field the display it drives starts from. No later door edits them (a starting source whose singleton is modeled after the control is an honest limit of this landing).",

@@ -156,12 +156,11 @@
     {
       "id": "c-place-search",
       "name": "place search",
-      "openDescription": "a name input for finding an existing place before adding a new one (search-before-create)",
       "//bindings": "do-ui input (r5), binds NO data type (a search box over names). Kept as its OWN component (not folded into the results read) because T15's consumer-cardinality criterion: the search has an independent purpose in the write path (search-before-create dedup, DQ-22) and the user reuses the typed value to decide add-vs-open. So input and results are SEPARATE — drawing the parameterizes edge.",
       "bindings": { "requirementIds": ["r5"] },
-      "componentType": "open",
-      "acceptedAsTerminal": true,
-      "//realization": "open, accepted as terminal (acceptedAsTerminal + openDescription, finding 11): a no-data do-ui input has no bound type to derive a form from (the #5 c-feed / #3 c-timer pattern, DQ-20). No origin.",
+      "componentType": "search",
+      "origin": "first-party",
+      "//realization": "a search box (ruled 2026-12-05): a no-data do-ui input whose words narrow the results list it parameterizes — a name input for finding an existing place before adding a new one (search-before-create).",
       "//parameterizes": "COMPONENT-TARGET species (DQ-24, the #5 debt, first genuinely exercised): the search input's value parameterizes the in-place results read (c-place-results), which stays on screen — nothing navigates. Target is a COMPONENT (vs. c-place-list's VIEW target), so the edge does not navigate.",
       "parameterizes": "c-place-results"
     },

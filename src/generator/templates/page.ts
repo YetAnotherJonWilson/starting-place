@@ -380,6 +380,11 @@ p { margin-bottom: 8px; }
   border-radius: var(--radius-box);
 }
 
+/* A search box, as wide as the list it narrows. */
+.record-search {
+  inline-size: 100%;
+}
+
 /* Forms */
 .record-form {
   display: flex;

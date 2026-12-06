@@ -227,6 +227,41 @@
     border-radius: var(--pic-radius-tick);
   }
 
+  /* A search box: a rounded box, a magnifying glass at its start. */
+  .pic .sb {
+    display: flex;
+    align-items: center;
+    gap: var(--pic-gap);
+    block-size: calc(var(--pic-input-h) + var(--pic-gap));
+    padding-inline: var(--pic-pad);
+    background: var(--color-surface-2);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-pill);
+  }
+
+  /* The glass: a ring, and its handle drawn after it. */
+  .pic .sb .mg {
+    position: relative;
+    flex: none;
+    inline-size: var(--pic-tick);
+    block-size: var(--pic-tick);
+    margin-block-end: var(--pic-radius);
+    border: var(--line-thick) solid var(--color-text-3);
+    border-radius: 50%;
+  }
+
+  .pic .sb .mg::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 80%;
+    inset-inline-start: 80%;
+    inline-size: calc(var(--pic-tick) / 2);
+    block-size: var(--line-thick);
+    background: var(--color-text-3);
+    transform: rotate(45deg);
+    transform-origin: 0 50%;
+  }
+
   .pic .mn {
     display: flex;
     gap: var(--pic-gap);

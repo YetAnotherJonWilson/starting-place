@@ -72,6 +72,7 @@ const COMPONENT_TYPES = [
   "checklist",
   "image",
   "gallery",
+  "search",
   "forward-back",
   "direct",
   "group",

@@ -598,6 +598,49 @@ export function emptyNote(): HTMLElement {
   return note;
 }
 
+// ── Search ────────────────────────────────────────────────────────────
+
+/** The words typed into each search box, by the id of the component it narrows. */
+const searches = new Map<string, string[]>();
+const searchListeners = new Set<() => void>();
+
+/** Sets what a search box narrows a component by: the words typed, split on spaces, case ignored. */
+export function setSearch(target: string, text: string): void {
+  searches.set(target, text.toLowerCase().split(/\\s+/).filter((word) => word));
+  for (const listener of searchListeners) listener();
+}
+
+/** The words a component is narrowed by; none when nothing is typed. */
+export function searchWords(target: string): string[] {
+  return searches.get(target) ?? [];
+}
+
+/** Calls \`listener\` whenever a search box's words change; returns the way to stop. */
+export function subscribeSearch(listener: () => void): () => void {
+  searchListeners.add(listener);
+  return () => searchListeners.delete(listener);
+}
+
+/** Whether a record's text fields, taken together, hold every word. */
+export function matchesSearch(info: TypeInfo, record: AppRecord, words: string[]): boolean {
+  if (words.length === 0) return true;
+  const text = info.fields
+    .filter((f) => f.kind === 'text')
+    .map((f) => record.value[f.name])
+    .filter((value): value is string => typeof value === 'string')
+    .join('\\n')
+    .toLowerCase();
+  return words.every((word) => text.includes(word));
+}
+
+/** The note a searched list shows when it has records but none hold the words typed. */
+export function noMatchesNote(): HTMLElement {
+  const note = document.createElement('p');
+  note.className = 'records-empty';
+  note.textContent = 'No matches.';
+  return note;
+}
+
 /** Whether a reference, or a list of them, points at the record at \`uri\`. */
 export function refersTo(value: unknown, uri: string): boolean {
   if (Array.isArray(value)) return value.some((v) => refersTo(v, uri));

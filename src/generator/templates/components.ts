@@ -40,6 +40,8 @@ export function componentTs(plan: ProjectPlan, p: ComponentPlan): string {
       return imageTs(p);
     case "gallery":
       return galleryTs(plan, p);
+    case "search":
+      return searchTs(p);
     case "form":
       return formTs(plan, p);
     case "detail":
@@ -136,6 +138,46 @@ function usesRefersTo(plan: ProjectPlan, p: ComponentPlan): boolean {
   );
 }
 
+/**
+ * The draw's first lines: the rows shown, or the empty note in `into` when there are none.
+ * A searched component keeps only the rows holding every word typed into its search box,
+ * and says "No matches." when it has rows but none do.
+ */
+function rowsLines(p: ComponentPlan, into: string): string {
+  if (!p.searched) {
+    return `    const rows = recordsShown(ctx);
+    if (rows.length === 0) {
+      ${into}.replaceChildren(emptyNote());
+      return;
+    }`;
+  }
+  return `    const all = recordsShown(ctx);
+    if (all.length === 0) {
+      ${into}.replaceChildren(emptyNote());
+      return;
+    }
+    // Narrowed to the records whose text holds every word typed into the search box.
+    const words = searchWords(SEARCH_TARGET);
+    const rows = all.filter(({ key, record }) => matchesSearch(TYPES[key], record, words));
+    if (rows.length === 0) {
+      ${into}.replaceChildren(noMatchesNote());
+      return;
+    }`;
+}
+
+/** A searched component's names from `ui.ts`. */
+const SEARCHED_UI = ["matchesSearch", "noMatchesNote", "searchWords", "subscribeSearch"];
+
+/** A searched component's key into the search boxes' words: its own id. */
+function searchConst(p: ComponentPlan): string {
+  return p.searched ? `\n/** The id the search box narrowing this component sets its words under. */\nconst SEARCH_TARGET = ${lit(p.component.id)};\n` : "";
+}
+
+/** The redraw when the search box's words change. */
+function searchSubscribe(p: ComponentPlan): string {
+  return p.searched ? "\n  ctx.onLeave(subscribeSearch(draw));" : "";
+}
+
 function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
   const opens = p.opensView;
   const uiNames = ["emptyNote", "recordLabel"];
@@ -143,6 +185,7 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
   if (p.kind === "list") uiNames.push("recordSummary", "recordThumb");
   if (p.kind === "table") uiNames.push("fieldPicture", "shownFields", "showValue");
   if (p.kind === "card") uiNames.push("recordFields");
+  if (p.searched) uiNames.push(...SEARCHED_UI);
 
   const label = opens
     ? `    const label = document.createElement('a');
@@ -239,20 +282,16 @@ interface Row {
   record: AppRecord;
 }
 
-${p.kind === "table" ? `/** The record types shown; the table's columns are the first one's fields. */\nconst SHOWN: TypeKey[] = ${JSON.stringify(p.types.map((t) => t.key))};\n` : ""}${opens ? `\n/** The view a record opens in. */\nconst OPENS_VIEW = ${lit(opens)};\n` : ""}
+${p.kind === "table" ? `/** The record types shown; the table's columns are the first one's fields. */\nconst SHOWN: TypeKey[] = ${JSON.stringify(p.types.map((t) => t.key))};\n` : ""}${opens ? `\n/** The view a record opens in. */\nconst OPENS_VIEW = ${lit(opens)};\n` : ""}${searchConst(p)}
 ${recordsShownFn(plan, p)}
 
 export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   const draw = (): void => {
-    const rows = recordsShown(ctx);
-    if (rows.length === 0) {
-      container.replaceChildren(emptyNote());
-      return;
-    }
+${rowsLines(p, "container")}
 ${draw}
   };
   draw();
-  ctx.onLeave(storeManager.subscribe(draw));
+  ctx.onLeave(storeManager.subscribe(draw));${searchSubscribe(p)}
 }
 `;
 }
@@ -266,11 +305,12 @@ function checklistTs(plan: ProjectPlan, p: ComponentPlan): string {
   const off = c.uncheckedValue !== undefined ? lit(c.uncheckedValue) : "false";
   const uiNames = ["emptyNote", "showStatusIn"];
   if (usesRefersTo(plan, p)) uiNames.push("refersTo");
+  if (p.searched) uiNames.push(...SEARCHED_UI);
   return `${header(p, "checklist")}
 ${VIEW_CONTEXT}
 import { storeManager } from '../store.js';
 import { deleteRecord, saveRecord } from '../atproto/api.js';
-import type { AppRecord, TypeKey } from '../atproto/types.js';
+import { ${p.searched ? "TYPES, " : ""}type AppRecord, type TypeKey } from '../atproto/types.js';
 import { ${uiNames.sort().join(", ")} } from '../ui.js';
 
 interface Row {
@@ -285,7 +325,7 @@ const LABEL_FIELD = ${lit(c.labelField)};
 const CHECKED_FIELD = ${lit(c.checkedField)};
 const CHECKED: unknown = ${on};
 const UNCHECKED: unknown = ${off};
-
+${searchConst(p)}
 ${recordsShownFn(plan, p)}
 
 export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
@@ -303,11 +343,7 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   };
 
   const draw = (): void => {
-    const rows = recordsShown(ctx);
-    if (rows.length === 0) {
-      list.replaceChildren(emptyNote());
-      return;
-    }
+${rowsLines(p, "list")}
     list.replaceChildren(
       ...rows.map(({ record }, i) => {
         const checked = record.value[CHECKED_FIELD] === CHECKED;
@@ -355,7 +391,7 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
     );
   };
   draw();
-  ctx.onLeave(storeManager.subscribe(draw));
+  ctx.onLeave(storeManager.subscribe(draw));${searchSubscribe(p)}
 }
 `;
 }
@@ -568,6 +604,7 @@ function galleryTs(plan: ProjectPlan, p: ComponentPlan): string {
   const opens = p.opensView;
   const uiNames = ["emptyNote", "recordFigure"];
   if (usesRefersTo(plan, p)) uiNames.push("refersTo");
+  if (p.searched) uiNames.push(...SEARCHED_UI);
   const tile = opens
     ? `      const link = document.createElement('a');
       link.className = 'record-gallery-item';
@@ -588,22 +625,51 @@ interface Row {
 }
 
 ${pictureConsts(p)}
-${opens ? `\n/** The view a record opens in. */\nconst OPENS_VIEW = ${lit(opens)};\n` : ""}
+${opens ? `\n/** The view a record opens in. */\nconst OPENS_VIEW = ${lit(opens)};\n` : ""}${searchConst(p)}
 ${recordsShownFn(plan, p)}
 
 export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   const draw = (): void => {
-    const grid = document.createElement('div');
+${p.searched ? rowsLines(p, "container") + "\n" : ""}    const grid = document.createElement('div');
     grid.className = 'record-gallery';
-    for (const { key, record } of recordsShown(ctx)) {
+    for (const { key, record } of ${p.searched ? "rows" : "recordsShown(ctx)"}) {
       const figure = recordFigure(TYPES[key], record, IMAGE_FIELD, CAPTION_FIELD, 'record-gallery-image');
       if (!figure) continue;
 ${tile}
     }
-    container.replaceChildren(grid.childElementCount > 0 ? grid : emptyNote());
+    container.replaceChildren(grid.childElementCount > 0 ? grid : ${p.searched ? "words.length > 0 ? noMatchesNote() : emptyNote()" : "emptyNote()"});
   };
   draw();
-  ctx.onLeave(storeManager.subscribe(draw));
+  ctx.onLeave(storeManager.subscribe(draw));${searchSubscribe(p)}
+}
+`;
+}
+
+// ── Search box ────────────────────────────────────────────────────────
+
+/**
+ * A search box: a text box whose words narrow the list, table, gallery or checklist it is
+ * linked to (ruled 2026-12-05). Each visit starts with the box empty and every record shown.
+ */
+function searchTs(p: ComponentPlan): string {
+  const { target, targetName } = p.search!;
+  return `${header(p, "search box")}
+${VIEW_CONTEXT}
+import { setSearch } from '../ui.js';
+
+/** The id of the component the words narrow. */
+const TARGET = ${lit(target)};
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const box = document.createElement('input');
+  box.type = 'search';
+  box.className = 'input record-search';
+  box.placeholder = 'Search';
+  box.setAttribute('aria-label', ${lit(`Search ${targetName}`)});
+  box.addEventListener('input', () => setSearch(TARGET, box.value));
+  container.replaceChildren(box);
+  setSearch(TARGET, '');
+  ctx.onLeave(() => setSearch(TARGET, ''));
 }
 `;
 }

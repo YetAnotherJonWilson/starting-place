@@ -7,7 +7,8 @@
  *
  * ui-04 draws four pictures (form, list, badge, button); the others are drawn here in the
  * same style, from the same small bars, boxes and dots. Image and gallery (build-log entry 64):
- * a framed picture, and a 3×2 grid of squares.
+ * a framed picture, and a 3×2 grid of squares. Search box: a rounded box with a magnifying
+ * glass.
  */
 
 import type { EngineSnapshot } from "../../engine/engine";
@@ -49,6 +50,7 @@ const KIND_WORDS: Record<string, string> = {
   menu: "menu",
   text: "text",
   checklist: "checklist",
+  search: "search box",
   "forward-back": "forward and back",
   direct: "direct link",
   open: "described in your words",
@@ -92,6 +94,12 @@ function body(kind: string): HTMLElement[] {
       const gl = el("div", "gl");
       for (let i = 0; i < 6; i++) gl.append(el("i"));
       return [gl];
+    }
+    case "search": {
+      // A rounded box with a magnifying glass, and the start of the words typed.
+      const sb = el("div", "sb");
+      sb.append(el("i", "mg"), bar("", 45));
+      return [sb];
     }
     case "detail":
       return rows(3, (i) => {
