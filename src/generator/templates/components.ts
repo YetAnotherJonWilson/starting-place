@@ -42,6 +42,8 @@ export function componentTs(plan: ProjectPlan, p: ComponentPlan): string {
       return galleryTs(plan, p);
     case "search":
       return searchTs(p);
+    case "filter":
+      return filterTs(p);
     case "form":
       return formTs(plan, p);
     case "detail":
@@ -140,42 +142,69 @@ function usesRefersTo(plan: ProjectPlan, p: ComponentPlan): boolean {
 
 /**
  * The draw's first lines: the rows shown, or the empty note in `into` when there are none.
- * A searched component keeps only the rows holding every word typed into its search box,
- * and says "No matches." when it has rows but none do.
+ * A searched component keeps only the rows holding every word typed into its search box; a
+ * filtered one only the rows holding the value picked in its filter. Narrowed, it says
+ * "No matches." when it has rows but none match.
  */
 function rowsLines(p: ComponentPlan, into: string): string {
-  if (!p.searched) {
+  if (!p.searched && !p.filtered) {
     return `    const rows = recordsShown(ctx);
     if (rows.length === 0) {
       ${into}.replaceChildren(emptyNote());
       return;
     }`;
   }
+  const lines: string[] = [];
+  const tests: string[] = [];
+  if (p.searched) {
+    lines.push("    // Narrowed to the records whose text holds every word typed into the search box.", "    const words = searchWords(SEARCH_TARGET);");
+    tests.push("matchesSearch(TYPES[key], record, words)");
+  }
+  if (p.filtered) {
+    lines.push("    // Narrowed to the records holding the value picked in the filter.", "    const value = filterValue(FILTER_TARGET);");
+    tests.push("matchesFilter(record, FILTER_FIELD, value)");
+  }
+  const params = p.searched ? "{ key, record }" : "{ record }";
   return `    const all = recordsShown(ctx);
     if (all.length === 0) {
       ${into}.replaceChildren(emptyNote());
       return;
     }
-    // Narrowed to the records whose text holds every word typed into the search box.
-    const words = searchWords(SEARCH_TARGET);
-    const rows = all.filter(({ key, record }) => matchesSearch(TYPES[key], record, words));
+${lines.join("\n")}
+    const rows = all.filter((${params}) => ${tests.join(" && ")});
     if (rows.length === 0) {
       ${into}.replaceChildren(noMatchesNote());
       return;
     }`;
 }
 
-/** A searched component's names from `ui.ts`. */
-const SEARCHED_UI = ["matchesSearch", "noMatchesNote", "searchWords", "subscribeSearch"];
-
-/** A searched component's key into the search boxes' words: its own id. */
-function searchConst(p: ComponentPlan): string {
-  return p.searched ? `\n/** The id the search box narrowing this component sets its words under. */\nconst SEARCH_TARGET = ${lit(p.component.id)};\n` : "";
+/** Whether the rows are narrowed now: words typed, or a value picked. */
+function narrowedNow(p: ComponentPlan): string {
+  return [p.searched ? "words.length > 0" : "", p.filtered ? "value !== null" : ""].filter((t) => t).join(" || ");
 }
 
-/** The redraw when the search box's words change. */
+/** A narrowed component's names from `ui.ts`. */
+function narrowedUi(p: ComponentPlan): string[] {
+  return [
+    ...(p.searched || p.filtered ? ["noMatchesNote"] : []),
+    ...(p.searched ? ["matchesSearch", "searchWords", "subscribeSearch"] : []),
+    ...(p.filtered ? ["filterValue", "matchesFilter", "subscribeFilter"] : []),
+  ];
+}
+
+/** A narrowed component's keys into the search boxes' words and the filters' values: its own id; and the field a filter narrows by. */
+function searchConst(p: ComponentPlan): string {
+  let out = "";
+  if (p.searched) out += `\n/** The id the search box narrowing this component sets its words under. */\nconst SEARCH_TARGET = ${lit(p.component.id)};\n`;
+  if (p.filtered) {
+    out += `\n/** The id the filter narrowing this component sets its value under, and the choice field it narrows by. */\nconst FILTER_TARGET = ${lit(p.component.id)};\nconst FILTER_FIELD = ${lit(p.filtered.field)};\n`;
+  }
+  return out;
+}
+
+/** The redraw when the search box's words or the filter's value change. */
 function searchSubscribe(p: ComponentPlan): string {
-  return p.searched ? "\n  ctx.onLeave(subscribeSearch(draw));" : "";
+  return (p.searched ? "\n  ctx.onLeave(subscribeSearch(draw));" : "") + (p.filtered ? "\n  ctx.onLeave(subscribeFilter(draw));" : "");
 }
 
 function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
@@ -185,7 +214,7 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
   if (p.kind === "list") uiNames.push("recordSummary", "recordThumb");
   if (p.kind === "table") uiNames.push("fieldPicture", "shownFields", "showValue");
   if (p.kind === "card") uiNames.push("recordFields");
-  if (p.searched) uiNames.push(...SEARCHED_UI);
+  uiNames.push(...narrowedUi(p));
 
   const label = opens
     ? `    const label = document.createElement('a');
@@ -305,7 +334,7 @@ function checklistTs(plan: ProjectPlan, p: ComponentPlan): string {
   const off = c.uncheckedValue !== undefined ? lit(c.uncheckedValue) : "false";
   const uiNames = ["emptyNote", "showStatusIn"];
   if (usesRefersTo(plan, p)) uiNames.push("refersTo");
-  if (p.searched) uiNames.push(...SEARCHED_UI);
+  uiNames.push(...narrowedUi(p));
   return `${header(p, "checklist")}
 ${VIEW_CONTEXT}
 import { storeManager } from '../store.js';
@@ -604,7 +633,7 @@ function galleryTs(plan: ProjectPlan, p: ComponentPlan): string {
   const opens = p.opensView;
   const uiNames = ["emptyNote", "recordFigure"];
   if (usesRefersTo(plan, p)) uiNames.push("refersTo");
-  if (p.searched) uiNames.push(...SEARCHED_UI);
+  uiNames.push(...narrowedUi(p));
   const tile = opens
     ? `      const link = document.createElement('a');
       link.className = 'record-gallery-item';
@@ -630,14 +659,14 @@ ${recordsShownFn(plan, p)}
 
 export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   const draw = (): void => {
-${p.searched ? rowsLines(p, "container") + "\n" : ""}    const grid = document.createElement('div');
+${p.searched || p.filtered ? rowsLines(p, "container") + "\n" : ""}    const grid = document.createElement('div');
     grid.className = 'record-gallery';
-    for (const { key, record } of ${p.searched ? "rows" : "recordsShown(ctx)"}) {
+    for (const { key, record } of ${p.searched || p.filtered ? "rows" : "recordsShown(ctx)"}) {
       const figure = recordFigure(TYPES[key], record, IMAGE_FIELD, CAPTION_FIELD, 'record-gallery-image');
       if (!figure) continue;
 ${tile}
     }
-    container.replaceChildren(grid.childElementCount > 0 ? grid : ${p.searched ? "words.length > 0 ? noMatchesNote() : emptyNote()" : "emptyNote()"});
+    container.replaceChildren(grid.childElementCount > 0 ? grid : ${p.searched || p.filtered ? `${narrowedNow(p)} ? noMatchesNote() : emptyNote()` : "emptyNote()"});
   };
   draw();
   ctx.onLeave(storeManager.subscribe(draw));${searchSubscribe(p)}
@@ -930,5 +959,54 @@ ${hasChildren ? `\n/** The components placed in it, in order. */\nconst CHILDREN
 export function ${p.fn}(container: HTMLElement, ${hasChildren ? "ctx" : "_ctx"}: ViewContext): void {
   renderPlaceholder(container, ${lit(shortName(p.component.name))}, ${lit(p.note ?? "")});
 ${hasChildren ? "  for (const render of CHILDREN) renderPart(container, render, ctx);\n" : ""}}
+`;
+}
+
+// ── Filter ────────────────────────────────────────────────────────────
+
+/**
+ * A filter: a row of buttons, "All" and then each value of a choice field, that narrows the
+ * list, table, gallery or checklist it is linked to (ruled 2026-12-06). Each visit starts on
+ * "All", every record shown.
+ */
+function filterTs(p: ComponentPlan): string {
+  const { target, targetName, field, values } = p.filter!;
+  return `${header(p, "filter")}
+${VIEW_CONTEXT}
+import { setFilter } from '../ui.js';
+
+/** The id of the component the value picked narrows. */
+const TARGET = ${lit(target)};
+
+/** The values to pick from: the choice field's, in order. */
+const VALUES: string[] = ${json(values)};
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const group = document.createElement('div');
+  group.className = 'record-filter';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', ${lit(`Filter ${targetName} by ${field}`)});
+  const buttons: HTMLButtonElement[] = [];
+  const pick = (value: string | null, picked: HTMLButtonElement): void => {
+    for (const button of buttons) {
+      const on = button === picked;
+      button.setAttribute('aria-pressed', String(on));
+      button.classList.toggle('btn-primary', on);
+    }
+    setFilter(TARGET, value);
+  };
+  for (const value of [null, ...VALUES]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm';
+    button.textContent = value ?? 'All';
+    button.addEventListener('click', () => pick(value, button));
+    buttons.push(button);
+  }
+  group.replaceChildren(...buttons);
+  container.replaceChildren(group);
+  pick(null, buttons[0]!);
+  ctx.onLeave(() => setFilter(TARGET, null));
+}
 `;
 }

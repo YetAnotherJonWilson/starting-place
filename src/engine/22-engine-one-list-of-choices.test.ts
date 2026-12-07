@@ -395,7 +395,7 @@ interface Offered {
   secondLine?: string;
 }
 
-const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "forward-back", "direct"];
+const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "filter", "forward-back", "direct"];
 
 interface Row {
   /** The question, and the place it is asked from. */

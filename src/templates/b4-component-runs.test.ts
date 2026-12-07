@@ -117,7 +117,7 @@ describe("T15: forming components", () => {
   });
 
   /** An answer that is both a read and a control on the screen, at T15. */
-  function recipeAtGrouping(): DriverSession {
+  function recipeAtGrouping(fields: unknown[] = [{ fieldName: "title", required: true, fieldType: "text" }]): DriverSession {
     return through([
       ...OPENING,
       { id: "a1", text: "Pick a saved recipe and start its timer" },
@@ -125,7 +125,7 @@ describe("T15: forming components", () => {
       { mode: "keep-as-one", requirements: [{}, {}] },
       { description: "a saved recipe" },
       { description: "start its timer" },
-      ...newType("dt-recipe", "Recipe", [{ fieldName: "title", required: true, fieldType: "text" }]),
+      ...newType("dt-recipe", "Recipe", fields),
       { choice: "nothing-else", readFrom: "self" },
       { done: true },
     ]);
@@ -185,6 +185,75 @@ describe("T15: forming components", () => {
     expect(driver.state().snapshot.doc.components.find((c) => c.id === "c2")).toMatchObject({ componentType: "search", parameterizes: "c1" });
   });
 
+  it("the filter tile is greyed for the data piece, and with no choice field", () => {
+    const driver = recipeAtGrouping();
+    accept(driver, [{ shape: "two" }]);
+    const filterTile = () => tilesOf(cardAfter(driver)).tiles.find((t) => t.label === "Filter");
+    expect(filterTile()).toMatchObject({ disabled: true, secondLine: "for a piece that shows no data", value: null });
+    accept(driver, [LIST, { fit: "fits" }]);
+    if (driver.question()?.templateId === "T11" && driver.question()!.target === "c1") accept(driver, [{ open: false }]);
+    expect(filterTile()).toMatchObject({ disabled: true, secondLine: "needs a choice field", value: null });
+  });
+
+  it("a filter asks which choice it filters by; T11 links it to the list, which gets the same input", () => {
+    const driver = recipeAtGrouping([
+      { fieldName: "title", required: true, fieldType: "text" },
+      { fieldName: "course", required: true, fieldType: "enum" },
+      { values: ["starter", "main", "dessert"] },
+      { fieldName: "effort", required: false, fieldType: "enum" },
+      { values: ["quick", "slow"] },
+    ]);
+    accept(driver, [{ shape: "two" }]);
+    accept(driver, [LIST, { fit: "fits" }]);
+    if (driver.question()?.templateId === "T11" && driver.question()!.target === "c1") accept(driver, [{ open: false }]);
+    expect(driver.question()).toMatchObject({ templateId: "T12", target: "c2" });
+    const tile = tilesOf(cardAfter(driver)).tiles.find((t) => t.label === "Filter");
+    expect(tile).toMatchObject({ secondLine: "pick a value to narrow a list", value: { realization: "componentType", componentType: "filter" } });
+    const fields = cardAfter(driver, [kind("filter")]);
+    expect(fields).toMatchObject({ step: "filter", prompt: "Which choice does “Start its timer” filter by?" });
+    expect(labels(choiceOf(fields, "filterField"))).toEqual(["Recipe · course", "Recipe · effort"]);
+    const course = { filterField: { dataTypeId: "dt-recipe", field: "course" } };
+    expect(cardAfter(driver, [kind("filter"), course])).toMatchObject({ step: "confirm", prompt: "“Start its timer” will be a filter: pick a value to narrow a list." });
+    accept(driver, [kind("filter"), course, { fit: "fits" }]);
+    const input = { name: "course", type: { field: { dataTypeId: "dt-recipe", field: "course" } } };
+    expect(driver.state().snapshot.doc.components.find((c) => c.id === "c2")).toMatchObject({ componentType: "filter", inputs: [input] });
+    expect(driver.question()).toMatchObject({ templateId: "T11", target: "c2" });
+    expect(labels(choiceOf(cardAfter(driver)))).toEqual(["A saved recipe"]);
+    // The list has no input yet: the link adds one, with no card of its own.
+    accept(driver, [{ readComponentId: "c1" }]);
+    const doc = driver.state().snapshot.doc;
+    expect(doc.components.find((c) => c.id === "c2")?.parameterizes).toEqual({ target: "c1", input: "course" });
+    expect(doc.components.find((c) => c.id === "c1")?.inputs).toEqual([input]);
+  });
+
+  it("T11 offers a filter the lists that show its choice field's type", () => {
+    const read = (id: string) => ({ id, type: "read", answerIds: ["a1"], description: id });
+    const shows = (id: string, componentType: string, requirementId: string, dataTypeId: string) => ({
+      id,
+      name: `the ${componentType} of ${dataTypeId}`,
+      componentType,
+      bindings: { requirementIds: [requirementId], dataTypeIds: [dataTypeId] },
+    });
+    const doc = {
+      requirements: [read("r1"), read("r2"), read("r3"), { id: "r4", type: "do-ui", answerIds: ["a1"], description: "filter" }],
+      components: [
+        shows("c1", "list", "r1", "dt-item"),
+        shows("c2", "table", "r2", "dt-other"),
+        shows("c3", "detail", "r3", "dt-item"),
+        {
+          id: "c4",
+          name: "filter",
+          componentType: "filter",
+          inputs: [{ name: "status", type: { field: { dataTypeId: "dt-item", field: "status" } } }],
+          bindings: { requirementIds: ["r4"] },
+        },
+      ],
+    } as unknown as WorkingAppSpec;
+    const step = t11.run!({ doc, target: "c4" } as RunContext, []);
+    if (!("card" in step)) assert.fail("T11 finished without a card");
+    expect(labels(choiceOf(step.card, "readComponentId"))).toEqual(["the list of dt-item"]);
+  });
+
   it("T11 offers a search box only the lists, tables, galleries and checklists", () => {
     const read = (id: string) => ({ id, type: "read", answerIds: ["a1"], description: id });
     const shows = (id: string, componentType: string, requirementId: string) => ({
@@ -218,7 +287,7 @@ describe("T12: how a component looks and works", () => {
     return driver;
   }
 
-  it("opens on scenario B's wide card: the thirteen built-in kinds as tiles, then the way out", () => {
+  it("opens on scenario B's wide card: the fourteen built-in kinds as tiles, then the way out", () => {
     const driver = atRealization();
     const card = cardAfter(driver);
     expect(card).toMatchObject({
@@ -229,7 +298,7 @@ describe("T12: how a component looks and works", () => {
       place: { beside: "components", item: "c1" },
     });
     const tiles = tilesOf(card);
-    expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Image", "Gallery", "Menu", "Text", "Checklist", "Search box", "Forward / back", "Direct"]);
+    expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Image", "Gallery", "Menu", "Text", "Checklist", "Search box", "Filter", "Forward / back", "Direct"]);
     // A component with saved information is not offered written content.
     expect(tiles.after.flatMap((s) => s.options.map((o) => o.label))).toEqual(["An Inlay component", "Something not covered yet"]);
   });

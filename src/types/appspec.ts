@@ -660,6 +660,13 @@ export type ComponentType =
    * no data type (ruled 2026-12-05).
    */
   | "search"
+  /**
+   * A row of buttons, one per value of a choice field and "All", that narrows the list,
+   * table, gallery or checklist its `parameterizes` edge names to the records holding the
+   * value picked. Its own input is one value of that field; the edge fills the same input
+   * on the component it narrows (ruled 2026-12-06).
+   */
+  | "filter"
   | "forward-back"
   | "direct"
   /**

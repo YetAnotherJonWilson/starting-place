@@ -73,6 +73,7 @@ const COMPONENT_TYPES = [
   "image",
   "gallery",
   "search",
+  "filter",
   "forward-back",
   "direct",
   "group",

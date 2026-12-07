@@ -97,8 +97,8 @@ export type T12Answer =
       lexiconFieldPicks?: LexiconFieldPick[];
     } & WithInputs);
 
-/** The thirteen building blocks, offered by name. */
-const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "forward-back", "direct"];
+/** The fourteen building blocks, offered by name. */
+const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "filter", "forward-back", "direct"];
 
 /** The choices offered: each building block, then the three other realizations. */
 const T12_CHOICES: Choice[] = [
@@ -114,7 +114,7 @@ const T12_CHOICES: Choice[] = [
 // ---------------------------------------------------------------------------
 // The run: scenario B of `mockups/ui-09-question-cards.html` (the wide card of the built-in
 // kinds as tiles, with a filter; it draws ten, image and gallery came later, build-log entry
-// 64, and the search box after them), then a card for what the kind needs, then a fit
+// 64, the search box and the filter after them), then a card for what the kind needs, then a fit
 // confirm; `notes/build-log.md` entry 3 for the cards scenario B does not draw. An
 // Inlay component is found on the Inlay list's card (§ 1 item 15), its slots filled on
 // scenario B's slots card. A component's own inputs are not on the cards yet.
@@ -133,6 +133,7 @@ const KIND_WORDS: Record<string, [string, string]> = {
   text: ["Text", "a written block"],
   checklist: ["Checklist", "rows you tick off"],
   search: ["Search box", "type words to narrow a list"],
+  filter: ["Filter", "pick a value to narrow a list"],
   "forward-back": ["Forward / back", "page through views"],
   direct: ["Direct", "a link to one view"],
 };
@@ -261,6 +262,11 @@ function realizationCard(m: T12Moment): Card {
     if (componentType === "search" && m.types.length > 0) {
       return { label, secondLine: "for a piece that shows no data", value: null, disabled: true };
     }
+    // So is a filter, and it narrows by a choice field of a data type of the app.
+    if (componentType === "filter") {
+      if (m.types.length > 0) return { label, secondLine: "for a piece that shows no data", value: null, disabled: true };
+      if (choiceFields(m).length === 0) return { label, secondLine: "needs a choice field", value: null, disabled: true };
+    }
     return { label, secondLine, value: { realization: "componentType", componentType } };
   });
   // Composed content is for a piece that shows no saved information (DQ-46).
@@ -314,6 +320,27 @@ function checklistCard(m: T12Moment): Card {
     ],
     { explanation: "Each row shows one field as its text, and ticking the row sets another. Pick a field for both to go on." },
   );
+}
+
+/** Every choice field of the app's data types, which a filter can narrow by, each with its type. */
+function choiceFields(m: T12Moment): { field: Field & { type: "enum" }; type: WorkingDataType }[] {
+  return (m.doc.dataTypes ?? []).flatMap((type) =>
+    type.fields.filter((f): f is Field & { type: "enum" } => f.type === "enum").map((field) => ({ field, type })),
+  );
+}
+
+/** The value of a filter's field choice: the type's id and the field's name. */
+const filterValue = (type: WorkingDataType, field: Field): { dataTypeId: string; field: string } => ({ dataTypeId: type.id, field: field.name });
+
+/** A filter's card: which choice field it narrows by, asked only when there is more than one. */
+function filterCard(m: T12Moment): Card {
+  return card(m, "filter", "Filter", `Which choice does “${m.name}” filter by?`, [
+    {
+      kind: "choice",
+      key: "filterField",
+      sections: [{ options: choiceFields(m).map(({ field, type }) => ({ label: `${type.name} · ${field.name}`, secondLine: `one of: ${field.values.join(", ")}`, value: filterValue(type, field) })) }],
+    },
+  ], { explanation: "The filter shows a button for each value of the field, and one for All. Picking one narrows a list to the records holding that value." });
 }
 
 /** The value of the caption choice that means no caption. */
@@ -780,6 +807,16 @@ function t12Run(ctx: RunContext, sofar: readonly CardAnswer[]): RunStep<T12Answe
       componentConfig = { imageField, ...(typeof caption === "string" && caption !== NO_CAPTION ? { captionField: caption } : {}) };
     }
   }
+  let inputs: TypedInput[] | undefined;
+  if (componentType === "filter" && m.types.length === 0) {
+    const fields = choiceFields(m);
+    const asked = fields.length > 1;
+    const picked = (asked ? given[at]?.filterField : fields[0] && filterValue(fields[0].type, fields[0].field)) as { dataTypeId?: unknown; field?: unknown } | undefined;
+    if (picked === undefined) return { card: filterCard(m) };
+    if (asked) at++;
+    const chosen = fields.find(({ field, type }) => type.id === picked.dataTypeId && field.name === picked.field);
+    if (chosen !== undefined) inputs = [{ name: chosen.field.name, type: { field: { dataTypeId: chosen.type.id, field: chosen.field.name } } }];
+  }
   if (componentConfig !== undefined) {
     const named = [componentConfig.labelField, componentConfig.checkedField, componentConfig.imageField, componentConfig.captionField];
     lexiconFieldPicks = withSettingFields(m, lexiconFieldPicks, named);
@@ -808,6 +845,7 @@ function t12Run(ctx: RunContext, sofar: readonly CardAnswer[]): RunStep<T12Answe
       realization: "componentType",
       componentType,
       ...(componentConfig !== undefined ? { componentConfig } : {}),
+      ...(inputs !== undefined ? { inputs } : {}),
       ...(union !== undefined ? { union } : {}),
       ...(lexiconFieldPicks.length > 0 ? { lexiconFieldPicks } : {}),
     },
@@ -952,7 +990,7 @@ export const t12: Template<T12Answer> = {
     "An existing-lexicon type's cardinality is snapshotted here with the projection, from the consulted lexicon's record-key scheme (finding 15, 2026-07-27) — T7 never runs for these types; the lexicon owns the shape, so the wizard reads the fact rather than asking.",
     "external-media contentNode (DQ-17) is the static/fixed-literal embed only; saved/data-bound media is a normal data-bound component (componentType 'open' player, DQ-18).",
     "A local display derivation over a component's own bound data needs no method — served unset (DQ-33's surviving half); server-side/cross-repo derivations are T16's.",
-    "A no-data do-ui input realized as its own component takes componentType 'open', accepted as terminal (DQ-20), or 'search' when it is a search box narrowing another component's list; whether it is its own component at all is T15's call.",
+    "A no-data do-ui input realized as its own component takes componentType 'open', accepted as terminal (DQ-20), or 'search' when it is a search box narrowing another component's list, or 'filter' when it narrows one to a value of a choice field (its own input is one value of that field); whether it is its own component at all is T15's call.",
     "The nav componentTypes (menu/forward-back/direct) are set by T10 under the must-match rule (DQ-45), not chosen here.",
     "componentType 'group' (DQ-57) is in the closed set but event-minted only — created by the engine's combine-components user event, never offered on this menu.",
     "A component's own typed inputs (DQ-69 + DQ-70, 2026-09-04) are declared here — `inputs:[{name, type, startsFrom?}]` on any realization but composed content — with the same typing and starting-source checks as a read's; a control's own input may start from the same saved singleton field the display it drives starts from. No later door edits them (a starting source whose singleton is modeled after the control is an honest limit of this landing).",

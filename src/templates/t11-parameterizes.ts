@@ -1,6 +1,7 @@
 import { checkAnswer } from "../engine/answer-checks";
 import { newId, takenIdProblems } from "../engine/ids";
 import { assertDoUiPiece, componentInputs, inputTypeEquals } from "./inputs";
+import type { TypedInput } from "../types/appspec";
 import type { Card, CardAnswer, ChoiceOption, ChoiceSection, RunContext, RunStep } from "./cards";
 import { askedKey, findType, labelsOnly, refusal, type Template, type WorkingAppSpec } from "./support";
 
@@ -101,8 +102,21 @@ function drillRun(doc: WorkingAppSpec, componentId: string, sofar: readonly Card
   return { done: { species: "drill-down", open: true, detailViewName: pageName, detailComponentName: pageName } };
 }
 
-/** The kinds a search box narrows: the ones that show rows of records. */
+/** The kinds a search box or a filter narrows: the ones that show rows of records. */
 export const SEARCHED_KINDS: ReadonlySet<string> = new Set(["list", "table", "gallery", "checklist"]);
+
+type Comp = WorkingAppSpec["components"][number];
+
+/** A filter's own input: one value of a choice field, which the component it narrows must show. */
+function filterInput(c: Comp | undefined): (TypedInput & { type: { field: { dataTypeId: string; field: string } } }) | undefined {
+  if (c?.componentType !== "filter") return undefined;
+  return (c.inputs ?? []).find((i): i is TypedInput & { type: { field: { dataTypeId: string; field: string } } } => "field" in i.type);
+}
+
+/** Whether a filter can narrow `c`: it shows the type of the filter's choice field. */
+function filterNarrows(own: ReturnType<typeof filterInput>, c: Comp): boolean {
+  return own !== undefined && (c.bindings.dataTypeIds ?? []).includes(own.type.field.dataTypeId);
+}
 
 function inputRun(doc: WorkingAppSpec, componentId: string, sofar: readonly CardAnswer[]): RunStep<T11Answer> {
   const name = nameOf(doc, componentId);
@@ -111,8 +125,12 @@ function inputRun(doc: WorkingAppSpec, componentId: string, sofar: readonly Card
     const shows = doc.components.filter((c) => c.id !== componentId && showsRead(doc, c));
     // A search box narrows a list, table, gallery or checklist; anything else it would leave
     // as it is. Offered all when none is formed yet, so the question can still be answered.
-    const search = doc.components.find((c) => c.id === componentId)?.componentType === "search";
-    const searched = search ? shows.filter((c) => c.componentType !== undefined && SEARCHED_KINDS.has(c.componentType)) : [];
+    // A filter, the ones of these that show its choice field's type.
+    const self = doc.components.find((c) => c.id === componentId);
+    const narrows = self?.componentType === "search" || self?.componentType === "filter";
+    let searched = narrows ? shows.filter((c) => c.componentType !== undefined && SEARCHED_KINDS.has(c.componentType)) : [];
+    const own = filterInput(self);
+    if (own !== undefined && searched.some((c) => filterNarrows(own, c))) searched = searched.filter((c) => filterNarrows(own, c));
     const options: ChoiceOption[] = (searched.length > 0 ? searched : shows).map((c) => ({ label: c.name, value: c.id }));
     return {
       card: t11Card(componentId, "drives", "What it drives", `When someone sets “${name}”, which component does it change?`, [
@@ -122,6 +140,13 @@ function inputRun(doc: WorkingAppSpec, componentId: string, sofar: readonly Card
   }
   const consumer = doc.components.find((c) => c.id === readComponentId);
   const declared = consumer === undefined ? [] : componentInputs(doc, consumer);
+  // A filter fills the input of its own type, which it adds when the component has none.
+  const own = filterInput(doc.components.find((c) => c.id === componentId));
+  if (own !== undefined && consumer !== undefined && filterNarrows(own, consumer)) {
+    const same = declared.filter((i) => inputTypeEquals(i.type, own.type));
+    if (same.length === 1) return { done: { species: "input-to-read", readComponentId, input: same[0]!.name } };
+    if (same.length === 0) return { done: { species: "input-to-read", readComponentId } };
+  }
   if (declared.length === 0) return { done: { species: "input-to-read", readComponentId } };
   const input = sofar[1]?.input;
   if (typeof input !== "string") {
@@ -233,17 +258,29 @@ export const t11: Template<T11Answer> = {
       assertDoUiPiece(doc, c.id, c.bindings.requirementIds ?? [], "the live source", []);
       const consumer = doc.components.find((comp) => comp.id === a.readComponentId);
       if (consumer === undefined) throw refusal(["readComponentId"], `input-to-read: no component ${a.readComponentId}`);
-      const declared = componentInputs(doc, consumer);
-      if (a.input === undefined) {
+      let declared = componentInputs(doc, consumer);
+      // A filter narrowing a component that shows its choice field's type, with no input of
+      // that type yet: the component gets one, named as the filter's own (numbered on a clash),
+      // and the filter fills it (ruled 2026-12-06).
+      const filterOwn = filterInput(c);
+      let input = a.input;
+      if (input === undefined && filterOwn !== undefined && filterNarrows(filterOwn, consumer) && !declared.some((i) => inputTypeEquals(i.type, filterOwn.type))) {
+        let name = filterOwn.name;
+        for (let n = 2; declared.some((i) => i.name === name); n++) name = `${filterOwn.name}${n}`;
+        consumer.inputs = [...(consumer.inputs ?? []), { name, type: structuredClone(filterOwn.type) }];
+        declared = componentInputs(doc, consumer);
+        input = name;
+      }
+      if (input === undefined) {
         if (declared.length > 0) {
           throw refusal(["input"], `${consumer.id} declares typed inputs (${declared.map((i) => i.name).join(", ")}) — the live source must name the input it fills: {species:"input-to-read", readComponentId, input}`);
         }
         c.parameterizes = a.readComponentId; // the consumer stays on screen; nothing navigates — the bare edge, a search over a plain self read
         return;
       }
-      const filled = declared.find((i) => i.name === a.input);
+      const filled = declared.find((i) => i.name === input);
       if (filled === undefined) {
-        throw refusal(["input"], `${consumer.id} declares no input ${a.input}${declared.length > 0 ? ` (it declares ${declared.map((i) => i.name).join(", ")})` : " (it declares none — leave input out for a search over a plain self read)"}`);
+        throw refusal(["input"], `${consumer.id} declares no input ${input}${declared.length > 0 ? ` (it declares ${declared.map((i) => i.name).join(", ")})` : " (it declares none — leave input out for a search over a plain self read)"}`);
       }
       // A control that declares its own typed input passes that value along: the types must agree.
       const own = c.inputs ?? [];
@@ -259,6 +296,7 @@ export const t11: Template<T11Answer> = {
     "A directly-created detail view lands in views[] and is renameable at T20; reaching ≥2 views unlocks T10.",
     "With detailComponentName (the card path), the new detail view gets its one component: a `detail` bound as the list is, so the page is never left empty.",
     "The edge is not a requirement and not chrome.",
+    "A filter (componentType 'filter', ruled 2026-12-06) is offered the lists, tables, galleries and checklists that show its choice field's type; one with no input of that type gets one, named as the filter's own, and the filter fills it.",
     "Species B is the LIVE source of a typed input (DQ-69 + DQ-70, 2026-09-04): its source must be a do-ui piece — one that realizes no do-data requirement (a settings form is refused by name; a saved value a display should START from is the input's startsFrom, declared at the read question); it names the input it fills whenever the target declares one; a control with its own typed input must pass a value of the same type.",
   ],
 };

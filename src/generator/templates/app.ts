@@ -633,7 +633,36 @@ export function matchesSearch(info: TypeInfo, record: AppRecord, words: string[]
   return words.every((word) => text.includes(word));
 }
 
-/** The note a searched list shows when it has records but none hold the words typed. */
+// ── Filter ────────────────────────────────────────────────────────────
+
+/** The value picked in each filter, by the id of the component it narrows; none when "All" is picked. */
+const filters = new Map<string, string>();
+const filterListeners = new Set<() => void>();
+
+/** Sets the value a filter narrows a component to; null for "All". */
+export function setFilter(target: string, value: string | null): void {
+  if (value === null) filters.delete(target);
+  else filters.set(target, value);
+  for (const listener of filterListeners) listener();
+}
+
+/** The value a component is narrowed to; null when "All" is picked. */
+export function filterValue(target: string): string | null {
+  return filters.get(target) ?? null;
+}
+
+/** Calls \`listener\` whenever a filter's value changes; returns the way to stop. */
+export function subscribeFilter(listener: () => void): () => void {
+  filterListeners.add(listener);
+  return () => filterListeners.delete(listener);
+}
+
+/** Whether a record's choice field holds the value picked; every record does when "All" is picked. */
+export function matchesFilter(record: AppRecord, field: string, value: string | null): boolean {
+  return value === null || record.value[field] === value;
+}
+
+/** The note a narrowed list shows when it has records but none match the words typed or the value picked. */
 export function noMatchesNote(): HTMLElement {
   const note = document.createElement('p');
   note.className = 'records-empty';

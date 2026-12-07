@@ -7,7 +7,9 @@
  * edits the record its view is opened with; `detail` shows the record its view is opened
  * with; `image` shows that record's picture, large, and `gallery` every record's picture; a
  * `search` box narrows the list, table, gallery or checklist it is linked to, and is a
- * placeholder when it is linked to none; `menu`, `forward-back` and `direct` move between views; a content component is its
+ * placeholder when it is linked to none; a `filter` narrows one to the records holding the
+ * value picked of a choice field, and is a placeholder unless the component it is linked to
+ * shows that field's type; `menu`, `forward-back` and `direct` move between views; a content component is its
  * words; `group` shows its children in order. An Inlay component whose template compiles
  * (`./inlay.ts`) shows the record it is bound to through that template. An `open` component, an
  * Inlay component that doesn't compile or has components placed in it, and a component bound
@@ -43,6 +45,7 @@ export type ComponentKind =
   | "image"
   | "gallery"
   | "search"
+  | "filter"
   | "form"
   | "detail"
   | "menu"
@@ -76,6 +79,10 @@ export interface ComponentPlan {
   search?: { target: string; targetName: string };
   /** A list, table, gallery or checklist a search box narrows, by the words typed into it. */
   searched?: boolean;
+  /** A filter's linked component, its short name, and the choice field it narrows by with that field's values. */
+  filter?: { target: string; targetName: string; field: string; values: string[] };
+  /** A list, table, gallery or checklist a filter narrows: the choice field it narrows by. */
+  filtered?: { field: string };
   /** A navigation component's settings. */
   nav?: NavConfig;
   /** An Inlay component's compiled template. */
@@ -212,6 +219,8 @@ function planComponent(
   if (type === "group") return { ...base, kind: "group" };
   // A search box is resolved once every component is planned (`linkSearches`).
   if (type === "search") return placeholder(NOT_BUILT);
+  // So is a filter (`linkFilters`).
+  if (type === "filter") return placeholder(NOT_BUILT);
   if (type === "text") return { ...base, kind: "text" };
   if (type === "menu" || type === "forward-back" || type === "direct") {
     return c.bindings.nav ? { ...base, kind: type, nav: c.bindings.nav } : { ...base, kind: type };
@@ -281,6 +290,32 @@ function linkSearches(components: ComponentPlan[]): void {
   }
 }
 
+/**
+ * Each filter linked by its `parameterizes` edge to an input of a planned list, table,
+ * gallery or checklist becomes a filter, when that input, and the filter's own, is one value
+ * of a choice field of a type the component shows; the component it links to is marked
+ * filtered by that field. Any other filter stays a placeholder. In place.
+ */
+function linkFilters(spec: AppSpec, components: ComponentPlan[]): void {
+  for (const p of components) {
+    const c = p.component;
+    const edge = c.parameterizes;
+    if (c.componentType !== "filter" || edge === undefined || typeof edge === "string") continue;
+    const target = components.find((t) => t.component.id === edge.target && SEARCHED_KINDS.has(t.kind));
+    const input = target?.component.inputs?.find((i) => i.name === edge.input);
+    if (!target || !input || !("field" in input.type)) continue;
+    const { dataTypeId, field: name } = input.type.field;
+    if (!(c.inputs ?? []).some((i) => "field" in i.type && i.type.field.dataTypeId === dataTypeId && i.type.field.field === name)) continue;
+    if (!target.types.some((t) => t.type.id === dataTypeId)) continue;
+    const field = (spec.dataTypes ?? []).find((t) => t.id === dataTypeId)?.fields.find((f) => f.name === name);
+    if (field?.type !== "enum") continue;
+    target.filtered = { field: name };
+    p.kind = "filter";
+    delete p.note;
+    p.filter = { target: target.component.id, targetName: shortName(target.component.name), field: name, values: [...field.values] };
+  }
+}
+
 /** The view the app opens on: a navigation component's landing view, a sequence's first page, or the first view. */
 function landingOf(spec: AppSpec, components: readonly ComponentPlan[]): string {
   for (const p of components) {
@@ -325,6 +360,7 @@ export function planProject(spec: AppSpec, naming: Naming, inlay: InlayRecords =
   }));
 
   linkSearches(components);
+  linkFilters(spec, components);
 
   // Loaded at start: every type a component shows or writes, and the types their references point at.
   const loadedIds = new Set<string>();

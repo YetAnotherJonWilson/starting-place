@@ -385,6 +385,13 @@ p { margin-bottom: 8px; }
   inline-size: 100%;
 }
 
+/* A filter: its buttons in a row, wrapping when they run out of room. */
+.record-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Forms */
 .record-form {
   display: flex;

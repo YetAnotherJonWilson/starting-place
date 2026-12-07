@@ -262,6 +262,24 @@
     transform-origin: 0 50%;
   }
 
+  /* A filter: a row of pills, the picked one filled. */
+  .pic .fl {
+    display: flex;
+    gap: var(--pic-gap);
+  }
+
+  .pic .fl i {
+    flex: 1;
+    block-size: calc(var(--pic-input-h) + var(--pic-gap));
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--radius-pill);
+  }
+
+  .pic .fl i.on {
+    background: var(--color-text-3);
+    border-color: var(--color-text-3);
+  }
+
   .pic .mn {
     display: flex;
     gap: var(--pic-gap);
