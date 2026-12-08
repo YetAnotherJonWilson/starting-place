@@ -10,7 +10,26 @@
  * a slug shorter than 3 characters gets `-app` added ("go" becomes `go-app--alice`). When the
  * label is held by another account, the worker adds `-` and characters derived from the
  * author's DID (`didSuffix`).
+ *
+ * The staging copy (build-log entry 69) puts its test apps beside the live ones, under
+ * `starting.place`, each label ending in `--stg`: `recipes--alice--stg.starting.place`. Each
+ * copy serves only its own labels, and the live one never hands out a label ending that way.
  */
+
+/** Which copy of the website: the live one at starting.place, or the staging one. */
+export type Stage = "live" | "staging";
+
+/** The stage a setting names: `staging`, or live for anything else, an unset setting included. */
+export const stageOf = (setting: string | undefined): Stage => (setting === "staging" ? "staging" : "live");
+
+/** The tail every staging app label ends in. */
+export const STAGING_TAIL = "--stg";
+
+/** The staging wizard's own subdomain of `starting.place`. */
+const STAGING_WIZARD = "staging";
+
+/** True when a label belongs to `stage`: staging's end in `--stg`, the live site's never do. */
+export const labelOfStage = (label: string, stage: Stage): boolean => label.endsWith(STAGING_TAIL) === (stage === "staging");
 
 /** The parent domains whose subdomains are apps: the wizard's own, and `localhost` for development. */
 export const APP_DOMAINS = ["starting.place", "localhost"] as const;
@@ -33,10 +52,12 @@ const trimHyphens = (s: string): string => s.replace(/-+$/, "");
 
 /**
  * The label for an app with `slug` by the author with `handle`, with `-{suffix}` when one is
- * given: `grocery-test--aliceexample`, or `grocery-test--aliceexample-k3f9`.
+ * given: `grocery-test--aliceexample`, or `grocery-test--aliceexample-k3f9`; on staging,
+ * `--stg` after both.
  */
-export function appLabel(slug: string, handle: string, suffix = ""): string {
-  const tail = suffix === "" ? "" : `-${suffix}`;
+export function appLabel(slug: string, handle: string, suffix = "", stage: Stage = "live"): string {
+  const stageTail = stage === "staging" ? STAGING_TAIL : "";
+  const tail = (suffix === "" ? "" : `-${suffix}`) + stageTail;
   const room = MAX_LABEL - "--".length - tail.length;
   let slugPart = slug.length < MIN_SLUG ? `${slug}-app` : slug;
   let handlePart = handleLabel(handle);
@@ -69,20 +90,28 @@ export async function didSuffix(did: string, length = 4): Promise<string> {
 /**
  * The app's host beside the wizard at `wizardHost` (host and port): `grocery-test--alice.starting.place`.
  * A wizard on a loopback address (`npm run dev` serves 127.0.0.1:8080) puts its apps under
- * `localhost`, whose subdomains browsers send to this computer.
+ * `localhost`, whose subdomains browsers send to this computer. The staging wizard, at
+ * `staging.starting.place`, puts its apps under `starting.place` too.
  */
 export function appHost(label: string, wizardHost: string): string {
-  const parent = wizardHost.replace(/^(?:127\.0\.0\.1|\[::1\])(?=:|$)/, "localhost");
+  const parent = wizardHost
+    .replace(/^(?:127\.0\.0\.1|\[::1\])(?=:|$)/, "localhost")
+    .replace(/^staging\.(?=starting\.place(?::|$))/, "");
   return `${label}.${parent}`;
 }
 
-/** The app label a hostname names, when it is one subdomain of an app domain; otherwise undefined. */
-export function appLabelOfHost(hostname: string): string | undefined {
+/**
+ * The app label a hostname names, when it is one subdomain of an app domain; otherwise
+ * undefined. "" (not found) for a host shaped wrong or holding the other stage's label. On
+ * staging, `staging.starting.place` is the wizard, not an app.
+ */
+export function appLabelOfHost(hostname: string, stage: Stage = "live"): string | undefined {
   const host = hostname.toLowerCase();
   for (const domain of APP_DOMAINS) {
     if (!host.endsWith(`.${domain}`)) continue;
     const label = host.slice(0, -domain.length - 1);
-    return LABEL.test(label) ? label : "";
+    if (stage === "staging" && label === STAGING_WIZARD) return undefined;
+    return LABEL.test(label) && labelOfStage(label, stage) ? label : "";
   }
   return undefined;
 }

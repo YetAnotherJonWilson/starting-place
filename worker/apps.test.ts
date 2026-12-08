@@ -245,6 +245,38 @@ describe("an app's own host", () => {
   });
 });
 
+describe("the staging copy (build-log entry 69)", () => {
+  const STG_APP = "https://recipe-box--alice--stg.starting.place";
+  const stagingEnv = (): TestEnv => ({ ...anEnv(), STAGE: "staging" });
+
+  async function deployOnStaging(person: Person, env: TestEnv, appId: string, slug: string) {
+    fakeNetwork(identityRoutes(person));
+    const token = aToken(person, { aud: "did:web:staging.starting.place#wizard", lxm: "place.starting.deployApp" });
+    const body = JSON.stringify({ appId, slug, scope: SCOPE, files });
+    return (await worker.fetch(new Request("https://staging.starting.place/api/deploy", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body }), env)).json();
+  }
+
+  it("gives an app a label ending in --stg under starting.place, and serves it there", async () => {
+    const env = stagingEnv();
+    expect(await deployOnStaging(aPerson(), env, "3kabc", "recipe-box")).toEqual({ address: `${STG_APP}/` });
+    expect(env.APPS.store.has("sites/recipe-box--alice--stg.json")).toBe(true);
+    expect(await (await get(env, `${STG_APP}/`)).text()).toContain("Recipes");
+  });
+
+  it("is the wizard on staging.starting.place, and serves no live app's host", async () => {
+    const env = stagingEnv();
+    expect(await (await get(env, "https://staging.starting.place/build/x")).text()).toBe("the page");
+    expect((await get(env, `${APP}/`)).status).toBe(404);
+  });
+
+  it("is never served by the live site, which gives a handle starting stg a suffix instead", async () => {
+    const env = anEnv();
+    expect((await get(env, `${STG_APP}/`)).status).toBe(404);
+    const stg = aPerson("stg.example.com", "p256", BOB_DID);
+    expect(await deployAs(stg, env, "3kstg", "recipe-box")).toEqual({ address: `https://recipe-box--stg-${await didSuffix(BOB_DID)}.starting.place/` });
+  });
+});
+
 describe("an address of the first kind, /apps/{handle}/{slug}/", () => {
   it("is sent on to the app's own host when the owner list knows it, path and query kept", async () => {
     const env = anEnv();

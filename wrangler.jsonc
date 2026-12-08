@@ -30,5 +30,22 @@
   ],
   "compatibility_flags": [
     "nodejs_compat"
-  ]
+  ],
+  // The staging copy (build-log entry 69): its own worker, bucket and address, built with
+  // `CLOUDFLARE_ENV=staging npm run build` from the `staging` branch. Its test apps sit beside
+  // the live ones, each label ending in `--stg`, reached through the more specific route below.
+  // Its three secrets are the live worker's, set again on this worker.
+  "env": {
+    "staging": {
+      "name": "appspec-wizard-staging",
+      "vars": { "STAGE": "staging" },
+      "r2_buckets": [
+        { "binding": "APPS", "bucket_name": "appspec-apps-staging" }
+      ],
+      "routes": [
+        { "pattern": "staging.starting.place", "custom_domain": true },
+        { "pattern": "*--stg.starting.place/*", "zone_name": "starting.place" }
+      ]
+    }
+  }
 }

@@ -9,6 +9,8 @@ export interface Env {
   CF_DNS_API_TOKEN: string;
   /** Secret: the starting.place zone's id in Cloudflare. */
   CF_ZONE_ID: string;
+  /** `staging` on the staging copy (`wrangler.jsonc`'s `env.staging`, build-log entry 69); unset on the live site. */
+  STAGE?: string;
 }
 
 /** A JSON answer. */

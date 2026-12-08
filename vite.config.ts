@@ -16,8 +16,14 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 // sign-in is not found on return. The browser tests pass their own host and port.
 const withWorker = !process.env.VITEST && !process.env.WIZARD_NO_WORKER;
 
+// `CLOUDFLARE_ENV=staging npm run build` builds the staging copy (build-log entry 69): the
+// Cloudflare plugin takes `wrangler.jsonc`'s `env.staging`, whose `STAGE` setting the worker
+// reads, and the page learns the same stage here (`src/net/environment.ts`).
+const stage = process.env.CLOUDFLARE_ENV === 'staging' ? 'staging' : '';
+
 export default defineConfig({
   plugins: withWorker ? [cloudflare()] : [],
+  define: { 'import.meta.env.VITE_STAGE': JSON.stringify(stage) },
   // Generate's libraries load only at Generate; listed here so the dev server prepares them at
   // start, not with a page reload the first time a page imports one.
   optimizeDeps: { include: ['jszip', 'sucrase'] },

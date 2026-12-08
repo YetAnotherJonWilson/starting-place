@@ -10,7 +10,14 @@
  * page's origin: the redirect address is the origin, the client id the worker's metadata route.
  */
 
+import { stageOf, type Stage } from "./app-address";
 import { BROAD_SCOPE, narrowScope } from "./scopes";
+
+/**
+ * Which copy of the website this page was built for: `CLOUDFLARE_ENV=staging` at build makes
+ * it the staging one (`vite.config.ts`, build-log entry 69), the worker's `STAGE` setting too.
+ */
+export const PAGE_STAGE: Stage = stageOf(import.meta.env.VITE_STAGE);
 
 export const DEV_ORIGIN = "http://127.0.0.1:8080";
 export const HANDLE_RESOLVER = "https://bsky.social";

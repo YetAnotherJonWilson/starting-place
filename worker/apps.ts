@@ -18,7 +18,7 @@
  * Another of the author's apps holding the label is refused.
  */
 
-import { appHost, appLabel, didSuffix, LABEL } from "../src/net/app-address";
+import { appHost, appLabel, didSuffix, LABEL, labelOfStage, stageOf } from "../src/net/app-address";
 import { DEPLOY_METHOD, wizardAudience } from "../src/net/scopes";
 import { json, refuse, type Env } from "./env";
 import { isHandle } from "./identity";
@@ -115,7 +115,8 @@ function validRequest(body: unknown): DeployRequest | undefined {
 /**
  * The label an app deploys to: the one it already took; else its natural label if free; else,
  * the natural label being another account's, the label with characters from the author's DID
- * added. A label held by another of the author's apps is refused.
+ * added. A label held by another of the author's apps is refused. The live site counts a
+ * label ending in `--stg`, the staging copy's, as held (build-log entry 69).
  */
 export async function labelFor(
   env: Env,
@@ -125,9 +126,11 @@ export async function labelFor(
 ): Promise<{ label: string } | { refused: "slug-taken" | "slug-taken-elsewhere" }> {
   const owned = await readJson<{ label: string }>(env, ownerKey(caller.did, appId));
   if (owned && (await readSite(env, owned.label))?.did === caller.did) return { label: owned.label };
-  const candidates = [appLabel(slug, caller.handle)];
-  for (const length of SUFFIX_LENGTHS) candidates.push(appLabel(slug, caller.handle, await didSuffix(caller.did, length)));
+  const stage = stageOf(env.STAGE);
+  const candidates = [appLabel(slug, caller.handle, "", stage)];
+  for (const length of SUFFIX_LENGTHS) candidates.push(appLabel(slug, caller.handle, await didSuffix(caller.did, length), stage));
   for (const label of candidates) {
+    if (!labelOfStage(label, stage)) continue;
     const held = await readSite(env, label);
     if (!held) return { label };
     if (held.did === caller.did) return held.appId === appId ? { label } : { refused: "slug-taken" };

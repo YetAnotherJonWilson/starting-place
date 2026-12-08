@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appHost, appLabel, appLabelOfHost, currentAddress, didSuffix, handleLabel, LABEL } from "./app-address";
+import { appHost, appLabel, appLabelOfHost, currentAddress, didSuffix, handleLabel, LABEL, stageOf } from "./app-address";
 
 /** True when a label has `--` in its third and fourth places, kept for international names. */
 const idnShaped = (label: string): boolean => label.slice(2, 4) === "--";
@@ -66,6 +66,37 @@ describe("an app's address", () => {
     expect(appLabelOfHost("wizard.example")).toBeUndefined();
     expect(appLabelOfHost("notstarting.place")).toBeUndefined();
     expect(appLabelOfHost("a.b.starting.place")).toBe("");
+  });
+
+  it("on staging, ends in --stg after any suffix, and still fits in 63 characters", () => {
+    expect(appLabel("recipes", "alice.example.com", "", "staging")).toBe("recipes--alice--stg");
+    expect(appLabel("recipes", "alice.example.com", "k3f9", "staging")).toBe("recipes--alice-k3f9--stg");
+    expect(appLabel("go", "alice.example.com", "", "staging")).toBe("go-app--alice--stg");
+    const label = appLabel("a-very-long-app-name-that-goes-on-and-on-well-past-what-fits-he", `${"h".repeat(40)}.example.com`, "k3f9", "staging");
+    expect(label.length, label).toBeLessThanOrEqual(63);
+    expect(LABEL.test(label), label).toBe(true);
+    expect(label.endsWith("-k3f9--stg"), label).toBe(true);
+  });
+
+  it("from the staging wizard, sits under starting.place beside the live apps", () => {
+    expect(appHost("recipes--alice--stg", "staging.starting.place")).toBe("recipes--alice--stg.starting.place");
+    expect(appHost("recipes--alice", "starting.place")).toBe("recipes--alice.starting.place");
+    expect(appHost("recipes--alice", "staging.example.com")).toBe("recipes--alice.staging.example.com");
+  });
+
+  it("is read back by each copy only from its own labels: --stg ones on staging, never on the live site", () => {
+    expect(appLabelOfHost("recipes--alice--stg.starting.place")).toBe("");
+    expect(appLabelOfHost("recipes--alice--stg.starting.place", "staging")).toBe("recipes--alice--stg");
+    expect(appLabelOfHost("recipes--alice.starting.place", "staging")).toBe("");
+    expect(appLabelOfHost("staging.starting.place", "staging")).toBeUndefined();
+    expect(appLabelOfHost("a.b.starting.place", "staging")).toBe("");
+  });
+
+  it("takes its stage from a setting: staging, or live for anything else", () => {
+    expect(stageOf("staging")).toBe("staging");
+    expect(stageOf(undefined)).toBe("live");
+    expect(stageOf("")).toBe("live");
+    expect(stageOf("production")).toBe("live");
   });
 
   it("is shown only in its current kind; an address of the first kind is no longer the app's", () => {

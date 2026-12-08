@@ -25,6 +25,7 @@ import { GENERATE_DIALOG_WORDS as W } from "../templates/generate-words";
 import type { AppSpec } from "../types/appspec";
 import { fakeDeployer, fakeInstalled, fakeLimitMs, fakePublisher } from "../net/fake";
 import { appHost, appLabel, currentAddress } from "../net/app-address";
+import { PAGE_STAGE } from "../net/environment";
 import { createDeployer, createPublisher, type Deployer, type Publisher, type StepResult } from "../net/generate";
 import { breakingChanges } from "../generator/breaking";
 import type { GeneratedFile } from "../generator/files";
@@ -200,7 +201,7 @@ export class GenerateDialog {
       already: signedIn ? lexicons.filter(isAlready).map((l) => l.nsid) : [],
       placeholders: signedIn ? [] : lexicons.map((l) => l.nsid),
       // The address the worker gives a first deploy, unless the name is another account's (entry 54).
-      address: address ?? appHost(appLabel(slug, account?.handle ?? ""), location.host),
+      address: address ?? appHost(appLabel(slug, account?.handle ?? "", "", PAGE_STAGE), location.host),
       replacing: address !== undefined,
       breaking: last === undefined ? [] : breakingChanges(spec, last.spec, naming, lastNaming).map((b) => b.sentence),
     };

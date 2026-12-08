@@ -15,7 +15,7 @@
  * the page.
  */
 
-import { appLabelOfHost } from "../src/net/app-address";
+import { appLabelOfHost, stageOf } from "../src/net/app-address";
 import { BROAD_SCOPE, narrowScope, wizardDid } from "../src/net/scopes";
 import { handleDeploy, notFound, redirectOldAddress, serveApp } from "./apps";
 import type { Env } from "./env";
@@ -96,7 +96,7 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     // An app's own host: its files alone (build-log entry 54).
-    const label = appLabelOfHost(url.hostname);
+    const label = appLabelOfHost(url.hostname, stageOf(env.STAGE));
     if (label === "") return notFound();
     if (label !== undefined) return serveApp(request, env, url, label);
     if (url.pathname === "/client-metadata.json") return metadataResponse(url, narrowScope(url.host));
