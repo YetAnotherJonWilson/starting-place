@@ -33,7 +33,9 @@
   ],
   // The staging copy (build-log entry 69): its own worker, bucket and address, built with
   // `CLOUDFLARE_ENV=staging npm run build` from the `staging` branch. Its test apps sit beside
-  // the live ones, each label ending in `--stg`, reached through the more specific route below.
+  // the live ones, each label ending in `--stg`. Both its addresses are routes: a route naming
+  // the host beats the live wildcard route, and a custom domain for staging.starting.place did
+  // not (the live worker kept answering it).
   // Its three secrets are the live worker's, set again on this worker.
   "env": {
     "staging": {
@@ -43,7 +45,7 @@
         { "binding": "APPS", "bucket_name": "appspec-apps-staging" }
       ],
       "routes": [
-        { "pattern": "staging.starting.place", "custom_domain": true },
+        { "pattern": "staging.starting.place/*", "zone_name": "starting.place" },
         { "pattern": "*--stg.starting.place/*", "zone_name": "starting.place" }
       ]
     }
