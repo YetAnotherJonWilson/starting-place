@@ -655,18 +655,23 @@ export type ComponentType =
   /** Every record's picture, in a grid (ruled 2026-12-04, build-log entry 64). */
   | "gallery"
   /**
-   * A text box that narrows the list, table, gallery or checklist its `parameterizes` edge
+   * A text box that narrows the list, table, gallery, checklist or calendar its `parameterizes` edge
    * names to the records holding every word typed. Offered at T12 for a piece that binds
    * no data type (ruled 2026-12-05).
    */
   | "search"
   /**
    * A row of buttons, one per value of a choice field and "All", that narrows the list,
-   * table, gallery or checklist its `parameterizes` edge names to the records holding the
+   * table, gallery, checklist or calendar its `parameterizes` edge names to the records holding the
    * value picked. Its own input is one value of that field; the edge fills the same input
    * on the component it narrows (ruled 2026-12-06).
    */
   | "filter"
+  /**
+   * The records of one data type on a month grid, each on the day of a date field (ruled
+   * 2026-12-07, build-log entry 68).
+   */
+  | "calendar"
   | "forward-back"
   | "direct"
   /**
@@ -760,7 +765,7 @@ export type ComponentConfig = {
   mode?: "reconcile";
   /** The record-snapshot field read as the per-field "source value" candidate. */
   snapshotField?: string;
-  /** Checklist: the field shown as each row's label. */
+  /** Checklist: the field shown as each row's label. Calendar, optional: the text field shown as each entry. */
   labelField?: string;
   /** Checklist: the field the checkbox reads and writes. */
   checkedField?: string;
@@ -772,6 +777,8 @@ export type ComponentConfig = {
   imageField?: string;
   /** Image and gallery, optional: a text field shown under the picture, also its description for screen readers. */
   captionField?: string;
+  /** Calendar: the date field that puts each record on a day. */
+  dateField?: string;
 } & Record<string, unknown>;
 
 // Chrome nav — discriminated by navControlType (DQ-37). Closed set (inherited navType).

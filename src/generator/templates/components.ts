@@ -44,6 +44,8 @@ export function componentTs(plan: ProjectPlan, p: ComponentPlan): string {
       return searchTs(p);
     case "filter":
       return filterTs(p);
+    case "calendar":
+      return calendarTs(plan, p);
     case "form":
       return formTs(plan, p);
     case "detail":
@@ -674,10 +676,217 @@ ${tile}
 `;
 }
 
+// ── Calendar ──────────────────────────────────────────────────────────
+
+/**
+ * A calendar: the records of one data type on a month grid, each on the day of its date
+ * field by the viewer's local time (build-log entry 68). It opens on the current month, with
+ * Previous, Next and Today; a day lists its entries' labels, the first few then "+ N more",
+ * which shows the rest. A month with no records says "Nothing this month."; on a narrow
+ * screen the grid becomes a list of the days with records (`page.ts`).
+ */
+function calendarTs(plan: ProjectPlan, p: ComponentPlan): string {
+  const opens = p.opensView;
+  const { dateField, labelField } = p.calendar!;
+  const uiNames = ["recordLabel"];
+  if (usesRefersTo(plan, p)) uiNames.push("refersTo");
+  uiNames.push(...narrowedUi(p));
+  const narrowed = p.searched || p.filtered;
+  const entry = opens
+    ? `        const link = document.createElement('a');
+        link.className = 'link link-primary';
+        link.href = ctx.router.href(OPENS_VIEW, record);
+        link.textContent = labelOf(key, record);
+        item.appendChild(link);`
+    : `        item.textContent = labelOf(key, record);`;
+  const narrowing = narrowed
+    ? `
+${[
+  p.searched ? "    const words = searchWords(SEARCH_TARGET);" : "",
+  p.filtered ? "    const value = filterValue(FILTER_TARGET);" : "",
+].filter((l) => l).join("\n")}
+    const rows = inMonth.filter(({ ${p.searched ? "key, record" : "record"} }) => ${[
+      p.searched ? "matchesSearch(TYPES[key], record, words)" : "",
+      p.filtered ? "matchesFilter(record, FILTER_FIELD, value)" : "",
+    ].filter((t) => t).join(" && ")});`
+    : `
+    const rows = inMonth;`;
+  const empty = narrowed
+    ? `inMonth.length > 0 ? noMatchesNote() : nothingNote()`
+    : `nothingNote()`;
+  return `${header(p, "calendar")}
+${VIEW_CONTEXT}
+import { storeManager } from '../store.js';
+import { TYPES, type AppRecord, type TypeKey } from '../atproto/types.js';
+import { ${uiNames.sort().join(", ")} } from '../ui.js';
+
+interface Row {
+  key: TypeKey;
+  record: AppRecord;
+}
+
+/** The date field that puts each record on a day. */
+const DATE_FIELD = ${lit(dateField)};
+/** The text field each entry shows; null for the record's name. */
+const LABEL_FIELD: string | null = ${labelField !== undefined ? lit(labelField) : "null"};
+/** How many entries a day shows before "+ N more". */
+const SHOWN_PER_DAY = 3;
+${opens ? `\n/** The view a record opens in. */\nconst OPENS_VIEW = ${lit(opens)};\n` : ""}${searchConst(p)}
+${recordsShownFn(plan, p)}
+
+/** A record's date, or null when it has none. */
+function dateOf(record: AppRecord): Date | null {
+  const value = record.value[DATE_FIELD];
+  if (typeof value !== 'string') return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** What an entry says: the label field, or the record's name. */
+function labelOf(key: TypeKey, record: AppRecord): string {
+  const value = LABEL_FIELD === null ? undefined : record.value[LABEL_FIELD];
+  return typeof value === 'string' && value.trim() ? value : recordLabel(TYPES[key], record);
+}
+
+function nothingNote(): HTMLElement {
+  const note = document.createElement('p');
+  note.className = 'records-empty';
+  note.textContent = 'Nothing this month.';
+  return note;
+}
+
+function navButton(text: string, onClick: () => void): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-sm';
+  button.textContent = text;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
+  const today = new Date();
+  let year = today.getFullYear();
+  let month = today.getMonth();
+  /** The days, as "year-month-day", whose "+ N more" was pressed. */
+  const expanded = new Set<string>();
+
+  const title = document.createElement('h3');
+  title.className = 'record-calendar-title';
+  title.setAttribute('aria-live', 'polite');
+  const go = (y: number, m: number): void => {
+    const first = new Date(y, m, 1);
+    year = first.getFullYear();
+    month = first.getMonth();
+    expanded.clear();
+    draw();
+  };
+  const nav = document.createElement('div');
+  nav.className = 'record-calendar-nav';
+  nav.append(
+    navButton('Previous', () => go(year, month - 1)),
+    title,
+    navButton('Next', () => go(year, month + 1)),
+    navButton('Today', () => go(today.getFullYear(), today.getMonth())),
+  );
+  const body = document.createElement('div');
+  container.replaceChildren(nav, body);
+
+  const draw = (): void => {
+    title.textContent = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const dated: (Row & { at: Date })[] = [];
+    for (const row of recordsShown(ctx)) {
+      const at = dateOf(row.record);
+      if (at && at.getFullYear() === year && at.getMonth() === month) dated.push({ ...row, at });
+    }
+    const inMonth = dated.sort((a, b) => a.at.getTime() - b.at.getTime());${narrowing}
+
+    // The month's entries, by day of the month.
+    const byDay = new Map<number, (Row & { at: Date })[]>();
+    for (const row of rows) {
+      const day = row.at.getDate();
+      byDay.set(day, [...(byDay.get(day) ?? []), row]);
+    }
+
+    const weekdays = document.createElement('div');
+    weekdays.className = 'record-calendar-weekdays';
+    weekdays.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 7; i++) {
+      const name = document.createElement('span');
+      // 4 January 1970 was a Sunday.
+      name.textContent = new Date(1970, 0, 4 + i).toLocaleDateString('en-US', { weekday: 'short' });
+      weekdays.appendChild(name);
+    }
+
+    const grid = document.createElement('ol');
+    grid.className = 'record-calendar-grid';
+    for (let i = new Date(year, month, 1).getDay(); i > 0; i--) {
+      const pad = document.createElement('li');
+      pad.className = 'record-calendar-pad';
+      pad.setAttribute('aria-hidden', 'true');
+      grid.appendChild(pad);
+    }
+    const days = new Date(year, month + 1, 0).getDate();
+    for (let day = 1; day <= days; day++) {
+      const date = new Date(year, month, day);
+      const cell = document.createElement('li');
+      cell.className = 'record-calendar-day';
+      if (date.toDateString() === today.toDateString()) {
+        cell.classList.add('is-today');
+        cell.setAttribute('aria-current', 'date');
+      }
+      const number = document.createElement('span');
+      number.className = 'record-calendar-number';
+      number.setAttribute('aria-hidden', 'true');
+      number.textContent = String(day);
+      const full = document.createElement('span');
+      full.className = 'record-calendar-full';
+      full.textContent = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      cell.append(number, full);
+
+      const entries = byDay.get(day) ?? [];
+      if (entries.length > 0) {
+        cell.classList.add('has-entries');
+        const dayKey = \`\${year}-\${month}-\${day}\`;
+        const shown = expanded.has(dayKey) || entries.length <= SHOWN_PER_DAY ? entries : entries.slice(0, SHOWN_PER_DAY);
+        const list = document.createElement('ul');
+        list.className = 'record-calendar-entries';
+        for (const { key, record } of shown) {
+          const item = document.createElement('li');
+${entry}
+          list.appendChild(item);
+        }
+        if (shown.length < entries.length) {
+          const item = document.createElement('li');
+          const more = document.createElement('button');
+          more.type = 'button';
+          more.className = 'record-calendar-more';
+          more.textContent = \`+ \${entries.length - shown.length} more\`;
+          more.addEventListener('click', () => {
+            expanded.add(dayKey);
+            draw();
+          });
+          item.appendChild(more);
+          list.appendChild(item);
+        }
+        cell.appendChild(list);
+      }
+      grid.appendChild(cell);
+    }
+
+    if (rows.length === 0) body.replaceChildren(${empty}, weekdays, grid);
+    else body.replaceChildren(weekdays, grid);
+  };
+  draw();
+  ctx.onLeave(storeManager.subscribe(draw));${searchSubscribe(p)}
+}
+`;
+}
+
 // ── Search box ────────────────────────────────────────────────────────
 
 /**
- * A search box: a text box whose words narrow the list, table, gallery or checklist it is
+ * A search box: a text box whose words narrow the list, table, gallery, checklist or calendar it is
  * linked to (ruled 2026-12-05). Each visit starts with the box empty and every record shown.
  */
 function searchTs(p: ComponentPlan): string {
@@ -966,7 +1175,7 @@ ${hasChildren ? "  for (const render of CHILDREN) renderPart(container, render, 
 
 /**
  * A filter: a row of buttons, "All" and then each value of a choice field, that narrows the
- * list, table, gallery or checklist it is linked to (ruled 2026-12-06). Each visit starts on
+ * list, table, gallery, checklist or calendar it is linked to (ruled 2026-12-06). Each visit starts on
  * "All", every record shown.
  */
 function filterTs(p: ComponentPlan): string {

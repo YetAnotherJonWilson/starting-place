@@ -5,7 +5,7 @@
  *
  * - T15 asks whether the write and the read, both on Grocery item, share one component;
  *   One each forms the first answer's component (the write);
- * - T12, scenario B's wide card: the filter, the fourteen built-in kinds as tiles; Form, then the
+ * - T12, scenario B's wide card: the filter, the fifteen built-in kinds as tiles; Form, then the
  *   fit confirm;
  * - T15 again, silent, for the read, then T12: List, then the fit confirm;
  * - T11: selecting an item opens a page, named on a second card;
@@ -140,7 +140,7 @@ async function walk(page: Page, p: Planned, at: At = async () => {}): Promise<vo
 
   // The card open is T12's, beside the new tile.
   await expectCard(page, formKinds);
-  await expect(dialog(page).getByRole('radio')).toHaveCount(16);
+  await expect(dialog(page).getByRole('radio')).toHaveCount(17);
   await at('the realization card');
   const filter = dialog(page).getByRole('searchbox');
   await tabTo(page, filter);
@@ -149,7 +149,7 @@ async function walk(page: Page, p: Planned, at: At = async () => {}): Promise<vo
   await expect(dialog(page).locator('.option.tile:visible')).toContainText(labelOf(formKinds, kind('checklist').realization));
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('Backspace');
-  await expect(dialog(page).locator('.option.tile:visible')).toHaveCount(14);
+  await expect(dialog(page).locator('.option.tile:visible')).toHaveCount(15);
   await pick(page, labelOf(formKinds, kind('form').realization));
   await press(page, formKinds.button);
   await expectCard(page, formConfirm);

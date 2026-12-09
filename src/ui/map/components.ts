@@ -8,7 +8,8 @@
  * ui-04 draws four pictures (form, list, badge, button); the others are drawn here in the
  * same style, from the same small bars, boxes and dots. Image and gallery (build-log entry 64):
  * a framed picture, and a 3×2 grid of squares. Search box: a rounded box with a magnifying
- * glass. Filter: a row of three pills, the first filled.
+ * glass. Filter: a row of three pills, the first filled. Calendar: a small month grid, a bar
+ * for its title over five weeks of days, two of them marked.
  */
 
 import type { EngineSnapshot } from "../../engine/engine";
@@ -52,6 +53,7 @@ const KIND_WORDS: Record<string, string> = {
   checklist: "checklist",
   search: "search box",
   filter: "filter",
+  calendar: "calendar",
   "forward-back": "forward and back",
   direct: "direct link",
   open: "described in your words",
@@ -107,6 +109,12 @@ function body(kind: string): HTMLElement[] {
       const fl = el("div", "fl");
       fl.append(el("i", "on"), el("i"), el("i"));
       return [fl];
+    }
+    case "calendar": {
+      // A month: five weeks of seven days, two of them marked.
+      const cl = el("div", "cl");
+      for (let i = 0; i < 35; i++) cl.append(el("i", i === 9 || i === 23 ? "on" : undefined));
+      return [bar("", 40), cl];
     }
     case "detail":
       return rows(3, (i) => {

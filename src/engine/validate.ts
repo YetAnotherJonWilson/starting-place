@@ -74,6 +74,7 @@ const COMPONENT_TYPES = [
   "gallery",
   "search",
   "filter",
+  "calendar",
   "forward-back",
   "direct",
   "group",
@@ -240,6 +241,8 @@ export function validate(doc: unknown, known: { inlayDefinitions?: ReadonlyMap<s
   const typeOf = (id: unknown): Obj | undefined => (typeof id === "string" ? byId.dataTypes.get(id) : undefined);
   const fieldsOf = (type: Obj): Obj[] => listOf(type.fields).filter(isObj);
   const fieldOf = (type: Obj, name: unknown): Obj | undefined => fieldsOf(type).find((f) => f.name === name);
+  /** Whether a field type holds a date: a date the person enters, or the created date. */
+  const isDate = (type: unknown): boolean => type === "date" || type === "created";
   const isReferenceField = (f: Obj): boolean => f.type === "reference" || f.type === "list-of-reference";
 
   /** The ids a read returns, in either form of `returns`. */
@@ -1174,6 +1177,33 @@ export function validate(doc: unknown, known: { inlayDefinitions?: ReadonlyMap<s
         const captioned = (pictured.length > 0 ? pictured : types).some((t) => fieldOf(t, config.captionField)?.type === "text");
         if (has(config, "captionField") && !captioned && !gone(config.captionField)) {
           bad([...cp, "captionField"], `${who} shows the field ${quote(config.captionField)} under its picture, which is not a text field of its data type.`);
+        }
+      }
+    }
+
+    // A calendar's setting: the `componentConfig` of a component whose `componentType` is
+    // `"calendar"`, when present.
+    if (componentType === "calendar" && has(component, "componentConfig")) {
+      const config = isObj(component.componentConfig) ? component.componentConfig : {};
+      const cp = [...p, "componentConfig"];
+      // Rule 117: it holds `dateField`.
+      need(config, cp, ["dateField"], `${who}: its calendar setting`);
+      const types = strings(bindings.dataTypeIds)
+        .map((id) => byId.dataTypes.get(id))
+        .filter((t): t is Obj => t !== undefined);
+      if (types.length > 0) {
+        // Rules 118 and 119 accept a field no bound type has, in a working document: a gone
+        // field (rule 61's note).
+        const gone = (name: unknown): boolean => types.every((t) => fieldOf(t, name) === undefined);
+        // Rule 118: `dateField` names a `date` or `created` field of a data type the component binds.
+        const dated = types.filter((t) => isDate(fieldOf(t, config.dateField)?.type));
+        if (has(config, "dateField") && dated.length === 0 && !gone(config.dateField)) {
+          bad([...cp, "dateField"], `${who} puts records on the calendar by the field ${quote(config.dateField)}, which is not a date field of its data type.`);
+        }
+        // Rule 119: `labelField`, when present, names a `text` field of the same data type.
+        const labeled = (dated.length > 0 ? dated : types).some((t) => fieldOf(t, config.labelField)?.type === "text");
+        if (has(config, "labelField") && !labeled && !gone(config.labelField)) {
+          bad([...cp, "labelField"], `${who} shows the field ${quote(config.labelField)} as each entry, which is not a text field of its data type.`);
         }
       }
     }

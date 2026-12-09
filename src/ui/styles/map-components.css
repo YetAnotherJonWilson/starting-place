@@ -227,6 +227,25 @@
     border-radius: var(--pic-radius-tick);
   }
 
+  /* A calendar: a 7×5 grid of small days, two filled. */
+  .pic .cl {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: var(--pic-radius);
+    margin-block-start: var(--pic-gap);
+  }
+
+  .pic .cl i {
+    block-size: var(--pic-tick);
+    border: var(--line-thin) solid var(--color-border-2);
+    border-radius: var(--pic-radius-tick);
+  }
+
+  .pic .cl i.on {
+    background: var(--color-text-3);
+    border-color: var(--color-text-3);
+  }
+
   /* A search box: a rounded box, a magnifying glass at its start. */
   .pic .sb {
     display: flex;

@@ -195,6 +195,15 @@ describe("T15: forming components", () => {
     expect(filterTile()).toMatchObject({ disabled: true, secondLine: "needs a choice field", value: null });
   });
 
+  it("the calendar tile is greyed for a piece with no date field", () => {
+    const driver = recipeAtGrouping();
+    accept(driver, [{ shape: "two" }]);
+    accept(driver, [LIST, { fit: "fits" }]);
+    if (driver.question()?.templateId === "T11" && driver.question()!.target === "c1") accept(driver, [{ open: false }]);
+    expect(driver.question()).toMatchObject({ templateId: "T12", target: "c2" });
+    expect(tilesOf(cardAfter(driver)).tiles.find((t) => t.label === "Calendar")).toMatchObject({ disabled: true, secondLine: "needs a date field", value: null });
+  });
+
   it("a filter asks which choice it filters by; T11 links it to the list, which gets the same input", () => {
     const driver = recipeAtGrouping([
       { fieldName: "title", required: true, fieldType: "text" },
@@ -287,7 +296,7 @@ describe("T12: how a component looks and works", () => {
     return driver;
   }
 
-  it("opens on scenario B's wide card: the fourteen built-in kinds as tiles, then the way out", () => {
+  it("opens on scenario B's wide card: the fifteen built-in kinds as tiles, then the way out", () => {
     const driver = atRealization();
     const card = cardAfter(driver);
     expect(card).toMatchObject({
@@ -298,7 +307,7 @@ describe("T12: how a component looks and works", () => {
       place: { beside: "components", item: "c1" },
     });
     const tiles = tilesOf(card);
-    expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Image", "Gallery", "Menu", "Text", "Checklist", "Search box", "Filter", "Forward / back", "Direct"]);
+    expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Image", "Gallery", "Menu", "Text", "Checklist", "Search box", "Filter", "Calendar", "Forward / back", "Direct"]);
     // A component with saved information is not offered written content.
     expect(tiles.after.flatMap((s) => s.options.map((o) => o.label))).toEqual(["An Inlay component", "Something not covered yet"]);
   });
@@ -382,6 +391,40 @@ describe("T12: how a component looks and works", () => {
     expect(cardAfter(driver, [kind("image")]).step).toBe("confirm");
     accept(driver, [kind("image"), { fit: "fits" }]);
     expect(driver.state().snapshot.doc.components[0]?.componentConfig).toEqual({ imageField: "photo" });
+  });
+
+  it("a calendar on a type with only its created date and one text field asks nothing more", () => {
+    const driver = atRealization();
+    expect(tilesOf(cardAfter(driver)).tiles.find((t) => t.label === "Calendar")).toMatchObject({ secondLine: "records on a month grid" });
+    expect(cardAfter(driver, [kind("calendar")])).toMatchObject({ step: "confirm", prompt: "“My grocery list” will be a calendar: records on a month grid." });
+    accept(driver, [kind("calendar"), { fit: "fits" }]);
+    expect(driver.state().snapshot.doc.components[0]).toMatchObject({ componentType: "calendar", componentConfig: { dateField: "createdAt" } });
+    expect(driver.state().snapshot.doc.components[0]?.componentConfig).toEqual({ dateField: "createdAt" });
+  });
+
+  it("a calendar with two dates and two text fields asks which date and which text labels each entry", () => {
+    const driver = atRealization([
+      { fieldName: "name", required: true, fieldType: "text" },
+      { fieldName: "note", required: false, fieldType: "text" },
+      { fieldName: "due", required: true, fieldType: "date" },
+    ]);
+    const card = cardAfter(driver, [kind("calendar")]);
+    expect(card).toMatchObject({ step: "calendar", prompt: "Which date puts each Grocery item on the calendar?" });
+    expect(labels(choiceOf(card, "dateField"))).toEqual(["due", "createdAt"]);
+    expect(choiceOf(card, "dateField").sections[0]!.options.map((o) => o.secondLine)).toEqual(["date", "the date it was created"]);
+    expect(labels(choiceOf(card, "labelField"))).toEqual(["name", "note"]);
+    accept(driver, [kind("calendar"), { dateField: "due", labelField: "note" }, { fit: "fits" }]);
+    expect(driver.state().snapshot.doc.components[0]?.componentConfig).toEqual({ dateField: "due", labelField: "note" });
+  });
+
+  it("a calendar with one date and two text fields asks only which text labels each entry", () => {
+    const driver = atRealization([
+      { fieldName: "name", required: true, fieldType: "text" },
+      { fieldName: "note", required: false, fieldType: "text" },
+    ]);
+    const card = cardAfter(driver, [kind("calendar")]);
+    expect(card.prompt).toBe("Which field labels each entry on “My grocery list”?");
+    expect(card.controls.map((c) => ("key" in c ? c.key : undefined))).toEqual(["labelField"]);
   });
 
   it("something not covered yet: a description, then accepting it as it is", () => {

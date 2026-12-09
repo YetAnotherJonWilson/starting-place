@@ -6,10 +6,11 @@
  * `list`, `table`, `card` and `checklist` show the bound type's records; `form` adds one, or
  * edits the record its view is opened with; `detail` shows the record its view is opened
  * with; `image` shows that record's picture, large, and `gallery` every record's picture; a
- * `search` box narrows the list, table, gallery or checklist it is linked to, and is a
+ * `search` box narrows the list, table, gallery, checklist or calendar it is linked to, and is a
  * placeholder when it is linked to none; a `filter` narrows one to the records holding the
  * value picked of a choice field, and is a placeholder unless the component it is linked to
- * shows that field's type; `menu`, `forward-back` and `direct` move between views; a content component is its
+ * shows that field's type; a `calendar` puts each record on a month grid by a date field;
+ * `menu`, `forward-back` and `direct` move between views; a content component is its
  * words; `group` shows its children in order. An Inlay component whose template compiles
  * (`./inlay.ts`) shows the record it is bound to through that template. An `open` component, an
  * Inlay component that doesn't compile or has components placed in it, and a component bound
@@ -46,6 +47,7 @@ export type ComponentKind =
   | "gallery"
   | "search"
   | "filter"
+  | "calendar"
   | "form"
   | "detail"
   | "menu"
@@ -77,11 +79,13 @@ export interface ComponentPlan {
   picture?: { imageField: string; captionField?: string };
   /** A search box's linked component: its id, which keys the words typed, and its short name. */
   search?: { target: string; targetName: string };
-  /** A list, table, gallery or checklist a search box narrows, by the words typed into it. */
+  /** A calendar's resolved fields: the date that puts each record on a day, and the text field labeling it, if not the record's name. */
+  calendar?: { dateField: string; labelField?: string };
+  /** A list, table, gallery, checklist or calendar a search box narrows, by the words typed into it. */
   searched?: boolean;
   /** A filter's linked component, its short name, and the choice field it narrows by with that field's values. */
   filter?: { target: string; targetName: string; field: string; values: string[] };
-  /** A list, table, gallery or checklist a filter narrows: the choice field it narrows by. */
+  /** A list, table, gallery, checklist or calendar a filter narrows: the choice field it narrows by. */
   filtered?: { field: string };
   /** A navigation component's settings. */
   nav?: NavConfig;
@@ -245,7 +249,21 @@ function planComponent(
     const picture = c.bindings.union ? undefined : pictureFields(c, types[0]!.type);
     return picture ? { ...withTypes, kind: type, picture } : placeholder(NOT_BUILT);
   }
+  if (type === "calendar") {
+    const calendar = c.bindings.union ? undefined : calendarFields(c, types[0]!.type);
+    return calendar ? { ...withTypes, kind: "calendar", calendar } : placeholder(NOT_BUILT);
+  }
   return { ...withTypes, kind: type };
+}
+
+/** A calendar's date and label fields: its settings, or the type's first date field (build-log entry 68). */
+function calendarFields(c: Component, type: DataType): ComponentPlan["calendar"] {
+  const cfg = c.componentConfig ?? {};
+  const isDate = (f: DataType["fields"][number]): boolean => f.type === "date" || f.type === "created";
+  const date = type.fields.find((f) => isDate(f) && (cfg.dateField === undefined || f.name === cfg.dateField));
+  if (!date) return undefined;
+  const label = type.fields.find((f) => f.type === "text" && f.name === cfg.labelField);
+  return { dateField: date.name, ...(label ? { labelField: label.name } : {}) };
 }
 
 /** An image's or gallery's picture and caption fields: its settings, or the type's first field that can hold a picture. */
@@ -269,11 +287,11 @@ function checklistFields(c: Component, type: DataType): ComponentPlan["checklist
 }
 
 /** The kinds a search box narrows. */
-const SEARCHED_KINDS: ReadonlySet<ComponentKind> = new Set(["list", "table", "gallery", "checklist"]);
+const SEARCHED_KINDS: ReadonlySet<ComponentKind> = new Set(["list", "table", "gallery", "checklist", "calendar"]);
 
 /**
- * Each search box linked by its `parameterizes` edge to a planned list, table, gallery or
- * checklist becomes a search box, and the component it links to is marked searched; a
+ * Each search box linked by its `parameterizes` edge to a planned list, table, gallery,
+ * checklist or calendar becomes a search box, and the component it links to is marked searched; a
  * search box linked to nothing else stays a placeholder. In place.
  */
 function linkSearches(components: ComponentPlan[]): void {
@@ -292,7 +310,7 @@ function linkSearches(components: ComponentPlan[]): void {
 
 /**
  * Each filter linked by its `parameterizes` edge to an input of a planned list, table,
- * gallery or checklist becomes a filter, when that input, and the filter's own, is one value
+ * gallery, checklist or calendar becomes a filter, when that input, and the filter's own, is one value
  * of a choice field of a type the component shows; the component it links to is marked
  * filtered by that field. Any other filter stays a placeholder. In place.
  */

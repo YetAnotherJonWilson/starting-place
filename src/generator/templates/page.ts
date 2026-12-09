@@ -392,6 +392,124 @@ p { margin-bottom: 8px; }
   gap: 8px;
 }
 
+/* A calendar (build-log entry 68): a month grid; on a narrow screen, a list of the days with records. */
+.record-calendar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+
+.record-calendar-title {
+  margin: 0 8px;
+  min-inline-size: 10em;
+  text-align: center;
+}
+
+.record-calendar-weekdays,
+.record-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.record-calendar-weekdays {
+  margin-block-end: 4px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.record-calendar-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.record-calendar-day {
+  min-block-size: 5.5rem;
+  padding: 4px;
+  border: var(--border) solid var(--color-base-300);
+  border-radius: var(--radius-field);
+  font-size: 0.8125rem;
+  overflow: hidden;
+}
+
+.record-calendar-day.is-today {
+  border-color: var(--color-primary);
+}
+
+.record-calendar-day.is-today .record-calendar-number {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.record-calendar-full {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.record-calendar-entries {
+  list-style: none;
+  padding: 0;
+  margin: 2px 0 0;
+}
+
+.record-calendar-entries li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-calendar-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+@media (max-width: 639px) {
+  .record-calendar-weekdays,
+  .record-calendar-pad,
+  .record-calendar-day:not(.has-entries),
+  .record-calendar-number {
+    display: none;
+  }
+
+  .record-calendar-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .record-calendar-day {
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1rem;
+  }
+
+  .record-calendar-full {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    font-weight: 600;
+  }
+
+  .record-calendar-entries li {
+    white-space: normal;
+  }
+}
+
 /* Forms */
 .record-form {
   display: flex;

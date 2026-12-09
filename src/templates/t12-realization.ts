@@ -97,8 +97,8 @@ export type T12Answer =
       lexiconFieldPicks?: LexiconFieldPick[];
     } & WithInputs);
 
-/** The fourteen building blocks, offered by name. */
-const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "filter", "forward-back", "direct"];
+/** The fifteen building blocks, offered by name. */
+const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "filter", "calendar", "forward-back", "direct"];
 
 /** The choices offered: each building block, then the three other realizations. */
 const T12_CHOICES: Choice[] = [
@@ -114,7 +114,7 @@ const T12_CHOICES: Choice[] = [
 // ---------------------------------------------------------------------------
 // The run: scenario B of `mockups/ui-09-question-cards.html` (the wide card of the built-in
 // kinds as tiles, with a filter; it draws ten, image and gallery came later, build-log entry
-// 64, the search box and the filter after them), then a card for what the kind needs, then a fit
+// 64, the search box, the filter and the calendar after them), then a card for what the kind needs, then a fit
 // confirm; `notes/build-log.md` entry 3 for the cards scenario B does not draw. An
 // Inlay component is found on the Inlay list's card (§ 1 item 15), its slots filled on
 // scenario B's slots card. A component's own inputs are not on the cards yet.
@@ -134,6 +134,7 @@ const KIND_WORDS: Record<string, [string, string]> = {
   checklist: ["Checklist", "rows you tick off"],
   search: ["Search box", "type words to narrow a list"],
   filter: ["Filter", "pick a value to narrow a list"],
+  calendar: ["Calendar", "records on a month grid"],
   "forward-back": ["Forward / back", "page through views"],
   direct: ["Direct", "a link to one view"],
 };
@@ -199,6 +200,13 @@ function pictureFits(m: T12Moment): boolean {
   return fieldsOf(m, holdsPicture).length > 0;
 }
 
+const isDate = (f: Field): boolean => f.type === "date" || f.type === "created";
+
+/** Whether a calendar has a date field to put each record on a day by (`notes/build-log.md` entry 68). */
+function calendarFits(m: T12Moment): boolean {
+  return fieldsOf(m, isDate).length > 0;
+}
+
 /** Whether a checklist can say which field is each row's text and which its checkbox sets. */
 function checklistFits(m: T12Moment): boolean {
   return fieldsOf(m, isText).length > 0 && fieldsOf(m, isTick).length > 0;
@@ -250,6 +258,7 @@ function card(m: T12Moment, step: string, counter: string, prompt: string, contr
 function realizationCard(m: T12Moment): Card {
   const fits = checklistFits(m);
   const pictured = pictureFits(m);
+  const dated = calendarFits(m);
   const tiles: ChoiceOption[] = BUILDING_BLOCKS.map((componentType) => {
     const [label, secondLine] = KIND_WORDS[componentType] ?? [componentType, ""];
     if (componentType === "checklist" && !fits) {
@@ -257,6 +266,9 @@ function realizationCard(m: T12Moment): Card {
     }
     if (PICTURE_KINDS.has(componentType) && !pictured) {
       return { label, secondLine: "needs a picture field", value: null, disabled: true };
+    }
+    if (componentType === "calendar" && !dated) {
+      return { label, secondLine: "needs a date field", value: null, disabled: true };
     }
     // A search box is a control: it binds no data type, and narrows another component's list.
     if (componentType === "search" && m.types.length > 0) {
@@ -384,6 +396,48 @@ function pictureCard(m: T12Moment, kind: string): Card | undefined {
   return card(m, "picture", label, pictures.length > 1 ? `Which picture does “${m.name}” show?` : `Does “${m.name}” show a caption?`, controls, {
     explanation: "A caption is a text field shown under the picture; it also describes the picture to people using a screen reader.",
   });
+}
+
+/**
+ * A calendar's card: which date puts each record on a day, asked only when there is more than
+ * one, and which text field labels each entry, asked only when there is more than one (the
+ * record's name otherwise, as a list row's). Undefined when there is nothing to ask.
+ */
+function calendarCard(m: T12Moment): Card | undefined {
+  const many = m.types.length > 1;
+  // The created date last: a date the person added is the likelier pick.
+  const dates = fieldsOf(m, isDate).sort((a, b) => Number(a.field.type === "created") - Number(b.field.type === "created"));
+  const texts = fieldsOf(m, isText);
+  const controls: Control[] = [];
+  const line = (f: Field, t: WorkingDataType): string => {
+    const kind = f.type === "created" ? "the date it was created" : "date";
+    return many ? `${t.name} · ${kind}` : kind;
+  };
+  if (dates.length > 1) {
+    controls.push({
+      kind: "choice",
+      key: "dateField",
+      label: "The date",
+      sections: [{ options: dates.map(({ field, type }) => ({ label: field.name, secondLine: line(field, type), value: field.name })) }],
+    });
+  }
+  if (texts.length > 1) {
+    controls.push({
+      kind: "choice",
+      key: "labelField",
+      label: "Each entry’s text",
+      sections: [{ options: texts.map(({ field, type }) => ({ label: field.name, secondLine: many ? `${type.name} · text` : "text", value: field.name })) }],
+    });
+  }
+  if (controls.length === 0) return undefined;
+  return card(
+    m,
+    "calendar",
+    "Calendar",
+    dates.length > 1 ? `Which date puts each ${dates[0]!.type.name} on the calendar?` : `Which field labels each entry on “${m.name}”?`,
+    controls,
+    { explanation: "Each record shows on the day of its date, in the viewer’s own time zone, labeled by a text field." },
+  );
 }
 
 function enumValueCard(m: T12Moment, field: Field & { type: "enum" }, key: "checkedValue" | "uncheckedValue", taken?: string): Card {
@@ -807,6 +861,15 @@ function t12Run(ctx: RunContext, sofar: readonly CardAnswer[]): RunStep<T12Answe
       componentConfig = { imageField, ...(typeof caption === "string" && caption !== NO_CAPTION ? { captionField: caption } : {}) };
     }
   }
+  if (componentType === "calendar" && m.types.length > 0) {
+    const asked = calendarCard(m);
+    const picked = asked === undefined ? {} : given[at];
+    if (picked === undefined) return { card: asked! };
+    if (asked !== undefined) at++;
+    const dateField = typeof picked.dateField === "string" ? picked.dateField : fieldsOf(m, isDate)[0]?.field.name;
+    const label = picked.labelField;
+    if (dateField !== undefined) componentConfig = { dateField, ...(typeof label === "string" ? { labelField: label } : {}) };
+  }
   let inputs: TypedInput[] | undefined;
   if (componentType === "filter" && m.types.length === 0) {
     const fields = choiceFields(m);
@@ -818,7 +881,7 @@ function t12Run(ctx: RunContext, sofar: readonly CardAnswer[]): RunStep<T12Answe
     if (chosen !== undefined) inputs = [{ name: chosen.field.name, type: { field: { dataTypeId: chosen.type.id, field: chosen.field.name } } }];
   }
   if (componentConfig !== undefined) {
-    const named = [componentConfig.labelField, componentConfig.checkedField, componentConfig.imageField, componentConfig.captionField];
+    const named = [componentConfig.labelField, componentConfig.checkedField, componentConfig.imageField, componentConfig.captionField, componentConfig.dateField];
     lexiconFieldPicks = withSettingFields(m, lexiconFieldPicks, named);
   }
   let union: UnionRender | undefined;

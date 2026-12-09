@@ -103,7 +103,7 @@ function drillRun(doc: WorkingAppSpec, componentId: string, sofar: readonly Card
 }
 
 /** The kinds a search box or a filter narrows: the ones that show rows of records. */
-export const SEARCHED_KINDS: ReadonlySet<string> = new Set(["list", "table", "gallery", "checklist"]);
+export const SEARCHED_KINDS: ReadonlySet<string> = new Set(["list", "table", "gallery", "checklist", "calendar"]);
 
 type Comp = WorkingAppSpec["components"][number];
 
@@ -123,7 +123,7 @@ function inputRun(doc: WorkingAppSpec, componentId: string, sofar: readonly Card
   const readComponentId = sofar[0]?.readComponentId;
   if (typeof readComponentId !== "string") {
     const shows = doc.components.filter((c) => c.id !== componentId && showsRead(doc, c));
-    // A search box narrows a list, table, gallery or checklist; anything else it would leave
+    // A search box narrows a list, table, gallery, checklist or calendar; anything else it would leave
     // as it is. Offered all when none is formed yet, so the question can still be answered.
     // A filter, the ones of these that show its choice field's type.
     const self = doc.components.find((c) => c.id === componentId);
@@ -296,7 +296,7 @@ export const t11: Template<T11Answer> = {
     "A directly-created detail view lands in views[] and is renameable at T20; reaching ≥2 views unlocks T10.",
     "With detailComponentName (the card path), the new detail view gets its one component: a `detail` bound as the list is, so the page is never left empty.",
     "The edge is not a requirement and not chrome.",
-    "A filter (componentType 'filter', ruled 2026-12-06) is offered the lists, tables, galleries and checklists that show its choice field's type; one with no input of that type gets one, named as the filter's own, and the filter fills it.",
+    "A filter (componentType 'filter', ruled 2026-12-06) is offered the lists, tables, galleries, checklists and calendars that show its choice field's type; one with no input of that type gets one, named as the filter's own, and the filter fills it.",
     "Species B is the LIVE source of a typed input (DQ-69 + DQ-70, 2026-09-04): its source must be a do-ui piece — one that realizes no do-data requirement (a settings form is refused by name; a saved value a display should START from is the input's startsFrom, declared at the read question); it names the input it fills whenever the target declares one; a control with its own typed input must pass a value of the same type.",
   ],
 };
