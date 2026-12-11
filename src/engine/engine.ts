@@ -812,9 +812,9 @@ export class Engine {
           );
         }
       });
-      // 11.
+      // 10.
       if (t.fields.length === 0) hole(["dataTypes", i, "fields"], "This data type has no fields yet.");
-      // 12.
+      // 11.
       if (t.origin?.onConflict === "ask-user" && !reviewed.has(t.id)) {
         hole(
           ["dataTypes", i, "origin"],
@@ -828,28 +828,14 @@ export class Engine {
       if (c.componentType === undefined && c.inlayComponentRef === undefined && c.contentNodes === undefined) {
         hole(["components", i], "This component does not say yet what it shows or how.");
       }
-      // 8: a bare edge to a component that declares an input, its own or a bound read's.
-      if (typeof c.parameterizes === "string") {
-        const target = findComponent(doc, c.parameterizes);
-        const declaresInput =
-          target !== undefined &&
-          ((target.inputs ?? []).length > 0 ||
-            (target.bindings.readIds ?? []).some((id) => ((doc.reads ?? []).find((r) => r.id === id)?.inputs ?? []).length > 0));
-        if (declaresInput) {
-          hole(
-            ["components", i, "parameterizes"],
-            "This component passes the selected item to another component, and it does not say yet which of that component's inputs the item fills.",
-          );
-        }
-      }
-      // 9.
+      // 8.
       if (c.componentType === "open" && c.acceptedAsTerminal === undefined) {
         hole(
           ["components", i, "acceptedAsTerminal"],
           "This component is described in words only, and you have not accepted it as it stands yet.",
         );
       }
-      // 13.
+      // 12.
       if (c.componentType === "checklist" && c.componentConfig === undefined) {
         hole(
           ["components", i, "componentConfig"],
@@ -858,7 +844,7 @@ export class Engine {
       }
     });
 
-    // 10.
+    // 9.
     doc.requirements.forEach((r, i) => {
       if (
         (r.type === "do-data" || r.type === "read") &&
@@ -870,12 +856,12 @@ export class Engine {
       }
     });
 
-    // 14.
+    // 13.
     doc.views.forEach((v, i) => {
       if (v.componentIds.length === 0) hole(["views", i, "componentIds"], "This page has no components yet.");
     });
 
-    // 15.
+    // 14.
     if (doc.answers.length === 0) hole(["answers"], "The app has no answers yet.");
 
     return holes;

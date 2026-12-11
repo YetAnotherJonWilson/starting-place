@@ -17,7 +17,7 @@
  * holes, makes the one change the condition names, and holds the whole list of holes to the
  * one record expected. So a test also fails if the change trips a second hole.
  *
- * The sentences. `SENTENCES` copies the fifteen sentences of the schema's list word for word
+ * The sentences. `SENTENCES` copies the fourteen sentences of the schema's list word for word
  * (the design repo is not read from this one). If a sentence there is changed by a ruling,
  * it is changed here.
  */
@@ -28,7 +28,7 @@ import { describe, expect, it } from "vitest";
 import type { WorkingAppSpec } from "../templates";
 import { Engine, Refusal } from "./engine";
 
-/** The fifteen sentences of `schema/v0.md` § Validity, "The finished AppSpec", by number. */
+/** The fourteen sentences of `schema/v0.md` § Validity, "The finished AppSpec", by number. */
 const SENTENCES: Record<number, string> = {
   1: "The app has no name yet.",
   2: "The app has no kind yet.",
@@ -37,14 +37,13 @@ const SENTENCES: Record<number, string> = {
   5: "This component does not say yet what it shows or how.",
   6: "This field offers a choice, and it has no choices yet.",
   7: "This field holds a list of smaller records, and they have no fields yet.",
-  8: "This component passes the selected item to another component, and it does not say yet which of that component's inputs the item fills.",
-  9: "This component is described in words only, and you have not accepted it as it stands yet.",
-  10: "This requirement changes or shows data, and no data is attached to it yet.",
-  11: "This data type has no fields yet.",
-  12: "This data type is set to ask you about each conflict when it is imported again, and no review has been set up for it yet.",
-  13: "This checklist does not say yet which field is each row's text and which field its checkbox sets.",
-  14: "This page has no components yet.",
-  15: "The app has no answers yet.",
+  8: "This component is described in words only, and you have not accepted it as it stands yet.",
+  9: "This requirement changes or shows data, and no data is attached to it yet.",
+  10: "This data type has no fields yet.",
+  11: "This data type is set to ask you about each conflict when it is imported again, and no review has been set up for it yet.",
+  12: "This checklist does not say yet which field is each row's text and which field its checkbox sets.",
+  13: "This page has no components yet.",
+  14: "The app has no answers yet.",
 };
 
 /** The record the schema's line `n` gives for the item at `path`. */
@@ -99,7 +98,7 @@ describe("task 11: each hole is a record with its path and the schema's sentence
   it("a fresh engine reports three holes, at app, archetype and answers", () => {
     const holes: readonly unknown[] = Engine.start().holes();
     expect(holes).toHaveLength(3);
-    expect(holes).toEqual(expect.arrayContaining([hole(1, ["app"]), hole(2, ["archetype"]), hole(15, ["answers"])]));
+    expect(holes).toEqual(expect.arrayContaining([hole(1, ["app"]), hole(2, ["archetype"]), hole(14, ["answers"])]));
   });
 
   it("a data type without cardinality gives one hole at that type's cardinality", () => {
@@ -160,21 +159,21 @@ describe("task 11: each hole is a record with its path and the schema's sentence
     }
     const noteInput = [{ name: "note", type: { dataTypeId: "dt-note" } }];
 
-    it("to a component that declares its own input gives one hole at the edge", () => {
+    it("to a component that declares its own input gives none", () => {
       const doc = withEdge("c-detail", (d) => {
         d.components.push({ id: "c-detail", name: "detail", bindings: {}, componentType: "detail", inputs: noteInput });
         d.views[0]!.componentIds.push("c-detail");
       });
-      expect(holesOf(doc)).toEqual([hole(8, ["components", 1, "parameterizes"])]);
+      expect(holesOf(doc)).toEqual([]);
     });
 
-    it("to a component whose bound read declares an input gives one hole at the edge", () => {
+    it("to a component whose bound read declares an input gives none", () => {
       const doc = withEdge("c-detail", (d) => {
         d.reads = [{ id: "read-note", returns: { dataTypeId: "dt-note", list: false }, inputs: noteInput }];
         d.components.push({ id: "c-detail", name: "detail", bindings: { readIds: ["read-note"] }, componentType: "detail" });
         d.views[0]!.componentIds.push("c-detail");
       });
-      expect(holesOf(doc)).toEqual([hole(8, ["components", 1, "parameterizes"])]);
+      expect(holesOf(doc)).toEqual([]);
     });
 
     it("to a component with no input gives none", () => {
@@ -198,7 +197,7 @@ describe("task 11: each hole is a record with its path and the schema's sentence
     const doc = complete();
     doc.components.push({ id: "c-timer", name: "timer", bindings: {}, componentType: "open", openDescription: "a countdown timer" });
     doc.views[0]!.componentIds.push("c-timer");
-    expect(holesOf(doc)).toEqual([hole(9, ["components", 1, "acceptedAsTerminal"])]);
+    expect(holesOf(doc)).toEqual([hole(8, ["components", 1, "acceptedAsTerminal"])]);
     doc.components[1]!.acceptedAsTerminal = true;
     expect(holesOf(doc)).toEqual([]);
   });
@@ -214,7 +213,7 @@ describe("task 11: each hole is a record with its path and the schema's sentence
     }
 
     it("each gives one hole at that requirement", () => {
-      expect(holesOf(withRequirements({}, {}))).toEqual([hole(10, ["requirements", 1]), hole(10, ["requirements", 2])]);
+      expect(holesOf(withRequirements({}, {}))).toEqual([hole(9, ["requirements", 1]), hole(9, ["requirements", 2])]);
     });
 
     it("with dataTypeIds, with readIds, or marked implicit, gives none", () => {
@@ -238,13 +237,13 @@ describe("task 11: each hole is a record with its path and the schema's sentence
   it("a data type whose fields is an empty list gives one hole at its fields, new or adopted; one field gives none", () => {
     const newType = complete();
     newType.dataTypes = [plainType("dt-other"), { id: "dt-empty", name: "Empty", cardinality: "collection", source: "new", fields: [] }];
-    expect(holesOf(newType)).toEqual([hole(11, ["dataTypes", 1, "fields"])]);
+    expect(holesOf(newType)).toEqual([hole(10, ["dataTypes", 1, "fields"])]);
     const adopted = complete();
     adopted.dataTypes = [
       plainType("dt-other"),
       { id: "dt-post", name: "Post", cardinality: "collection", source: "existing-lexicon", lexicon: { nsid: "app.bsky.feed.post" }, fields: [] },
     ];
-    expect(holesOf(adopted)).toEqual([hole(11, ["dataTypes", 1, "fields"])]);
+    expect(holesOf(adopted)).toEqual([hole(10, ["dataTypes", 1, "fields"])]);
     adopted.dataTypes[1]!.fields.push({ name: "text", type: "text", required: true });
     expect(holesOf(adopted)).toEqual([]);
   });
@@ -264,7 +263,7 @@ describe("task 11: each hole is a record with its path and the schema's sentence
 
     it("gives one hole at the type's origin while no record-snapshot field names it, and none once one does", () => {
       const doc = seeded("ask-user");
-      expect(holesOf(doc)).toEqual([hole(12, ["dataTypes", 1, "origin"])]);
+      expect(holesOf(doc)).toEqual([hole(11, ["dataTypes", 1, "origin"])]);
       doc.dataTypes!.push({
         ...plainType("dt-review"),
         fields: [
@@ -285,7 +284,7 @@ describe("task 11: each hole is a record with its path and the schema's sentence
     const doc = complete();
     doc.components.push({ id: "c-list", name: "checklist", bindings: { dataTypeIds: ["dt-note"] }, componentType: "checklist" });
     doc.views[0]!.componentIds.push("c-list");
-    expect(holesOf(doc)).toEqual([hole(13, ["components", 1, "componentConfig"])]);
+    expect(holesOf(doc)).toEqual([hole(12, ["components", 1, "componentConfig"])]);
     doc.components[1]!.componentConfig = { labelField: "title", checkedField: "title" };
     expect(holesOf(doc)).toEqual([]);
   });
@@ -293,18 +292,18 @@ describe("task 11: each hole is a record with its path and the schema's sentence
   it("a view whose componentIds is an empty list gives one hole at that list", () => {
     const doc = complete();
     doc.views.push({ id: "v-empty", name: "empty", componentIds: [] });
-    expect(holesOf(doc)).toEqual([hole(14, ["views", 1, "componentIds"])]);
+    expect(holesOf(doc)).toEqual([hole(13, ["views", 1, "componentIds"])]);
   });
 
   it("an empty answers list gives one hole at answers, beside app and archetype on a fresh engine", () => {
     const doc = complete();
     doc.answers = [];
-    expect(holesOf(doc)).toEqual([hole(15, ["answers"])]);
+    expect(holesOf(doc)).toEqual([hole(14, ["answers"])]);
     const fresh: readonly unknown[] = Engine.start().holes();
-    expect(fresh).toEqual(expect.arrayContaining([hole(15, ["answers"]), hole(1, ["app"]), hole(2, ["archetype"])]));
+    expect(fresh).toEqual(expect.arrayContaining([hole(14, ["answers"]), hole(1, ["app"]), hole(2, ["archetype"])]));
   });
 
-  it("every hole's sentence is the one on its line of the schema: all fifteen in one document", () => {
+  it("every hole's sentence is the one on its line of the schema: all fourteen in one document", () => {
     const doc: WorkingAppSpec = {
       appspec: "0",
       answers: [],
@@ -343,17 +342,16 @@ describe("task 11: each hole is a record with its path and the schema's sentence
       hole(5, ["components", 0]),
       hole(6, ["dataTypes", 0, "fields", 0, "values"]),
       hole(7, ["dataTypes", 0, "fields", 1, "fields"]),
-      hole(8, ["components", 1, "parameterizes"]),
-      hole(9, ["components", 3, "acceptedAsTerminal"]),
-      hole(10, ["requirements", 0]),
-      hole(11, ["dataTypes", 1, "fields"]),
-      hole(12, ["dataTypes", 0, "origin"]),
-      hole(13, ["components", 4, "componentConfig"]),
-      hole(14, ["views", 0, "componentIds"]),
-      hole(15, ["answers"]),
+      hole(8, ["components", 3, "acceptedAsTerminal"]),
+      hole(9, ["requirements", 0]),
+      hole(10, ["dataTypes", 1, "fields"]),
+      hole(11, ["dataTypes", 0, "origin"]),
+      hole(12, ["components", 4, "componentConfig"]),
+      hole(13, ["views", 0, "componentIds"]),
+      hole(14, ["answers"]),
     ];
     const holes = holesOf(doc);
-    expect(holes).toHaveLength(15);
+    expect(holes).toHaveLength(14);
     expect(holes).toEqual(expect.arrayContaining(expected));
   });
 

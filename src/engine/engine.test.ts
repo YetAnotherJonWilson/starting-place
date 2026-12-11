@@ -1966,18 +1966,22 @@ describe("typed inputs (DQ-69 + DQ-70, ruled together 2026-09-04): two sources, 
     expect(single.doc.reads![0]!.orderBy).toEqual({ field: "title", direction: "asc" });
   });
 
-  it("the live source (T11 species B) names the input it fills, refuses a bare edge where the target declares one, and type-checks a control's own input", () => {
+  it("the live source (T11 species B) names the input it fills, leaves a bare edge where it names none, and type-checks a control's own input", () => {
     // The picker's own input starts from the same saved field (setting → picker's start → feed's live value).
     const pickerInputs = [{ ...divisionInput, startsFrom: startsFromSettings }];
     const { engine } = declare(feed);
     const t11 = drainUntil(engine, "T11", "c-picker", { "c-picker": pickerInputs });
     expect(t11.note).toBeUndefined(); // species B, routed at the do-ui group (DQ-58(b))
     expect(engine.doc.components.find((c) => c.id === "c-picker")?.inputs).toEqual(pickerInputs);
-    expect(() => engine.answer({ species: "input-to-read", readComponentId: "c-feed" })).toThrow(/declares typed inputs \(division\) — the live source must name the input it fills/);
     expect(() => engine.answer({ species: "input-to-read", readComponentId: "c-feed", input: "kind" })).toThrow(/declares no input kind \(it declares division\)/);
     expect(() => engine.answer({ species: "input-to-read", readComponentId: "c-nope", input: "division" })).toThrow(/no component c-nope/);
     engine.answer({ species: "input-to-read", readComponentId: "c-feed", input: "division" });
     expect(engine.doc.components.find((c) => c.id === "c-picker")?.parameterizes).toEqual({ target: "c-feed", input: "division" });
+    // Naming none leaves the bare edge, a narrowing on screen, though the target declares an input (ruled 2026-12-11).
+    const bare = declare(feed).engine;
+    drainUntil(bare, "T11", "c-picker", { "c-picker": pickerInputs });
+    bare.answer({ species: "input-to-read", readComponentId: "c-feed" });
+    expect(bare.doc.components.find((c) => c.id === "c-picker")?.parameterizes).toBe("c-feed");
     // A control whose own input is a DIFFERENT type cannot fill this one.
     const other = declare(feed).engine;
     drainUntil(other, "T11", "c-picker", { "c-picker": [{ name: "division", type: { field: { dataTypeId: "dt-idea", field: "division" } } }] });

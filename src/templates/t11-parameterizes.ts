@@ -20,10 +20,10 @@ export type T11Answer =
   | { species: "drill-down"; open: true; detailViewId?: string; detailViewName?: string; detailComponentName?: string }
   /**
    * Species B (typed 2026-09-04, DQ-69 + DQ-70): this do-ui piece's value is the LIVE
-   * source of `input` on the read component — required when the target declares any
-   * input (its own or a bound read's), absent when it declares none (a search narrowing
-   * a plain self read, DQ-24 / rider 4). The source must be a do-ui piece: a form that
-   * stores something is refused (DQ-70's bug, fixed).
+   * source of `input` on the read component, when it names one. Without `input` the edge is
+   * bare: the piece narrows what the component shows on screen (a search box, DQ-24 / rider 4),
+   * complete whatever inputs the component declares (ruled 2026-12-11). The source must be a
+   * do-ui piece: a form that stores something is refused (DQ-70's bug, fixed).
    */
   | { species: "input-to-read"; readComponentId: string; input?: string };
 
@@ -147,7 +147,9 @@ function inputRun(doc: WorkingAppSpec, componentId: string, sofar: readonly Card
     if (same.length === 1) return { done: { species: "input-to-read", readComponentId, input: same[0]!.name } };
     if (same.length === 0) return { done: { species: "input-to-read", readComponentId } };
   }
-  if (declared.length === 0) return { done: { species: "input-to-read", readComponentId } };
+  // A search box fills no input: its words narrow what the component shows on screen (ruled 2026-12-11).
+  const self = doc.components.find((c) => c.id === componentId);
+  if (declared.length === 0 || self?.componentType === "search") return { done: { species: "input-to-read", readComponentId } };
   const input = sofar[1]?.input;
   if (typeof input !== "string") {
     return {
@@ -272,10 +274,7 @@ export const t11: Template<T11Answer> = {
         input = name;
       }
       if (input === undefined) {
-        if (declared.length > 0) {
-          throw refusal(["input"], `${consumer.id} declares typed inputs (${declared.map((i) => i.name).join(", ")}) — the live source must name the input it fills: {species:"input-to-read", readComponentId, input}`);
-        }
-        c.parameterizes = a.readComponentId; // the consumer stays on screen; nothing navigates — the bare edge, a search over a plain self read
+        c.parameterizes = a.readComponentId; // the consumer stays on screen; nothing navigates — the bare edge, a narrowing on screen
         return;
       }
       const filled = declared.find((i) => i.name === input);
@@ -297,6 +296,6 @@ export const t11: Template<T11Answer> = {
     "With detailComponentName (the card path), the new detail view gets its one component: a `detail` bound as the list is, so the page is never left empty.",
     "The edge is not a requirement and not chrome.",
     "A filter (componentType 'filter', ruled 2026-12-06) is offered the lists, tables, galleries, checklists and calendars that show its choice field's type; one with no input of that type gets one, named as the filter's own, and the filter fills it.",
-    "Species B is the LIVE source of a typed input (DQ-69 + DQ-70, 2026-09-04): its source must be a do-ui piece — one that realizes no do-data requirement (a settings form is refused by name; a saved value a display should START from is the input's startsFrom, declared at the read question); it names the input it fills whenever the target declares one; a control with its own typed input must pass a value of the same type.",
+    "Species B is the LIVE source of a typed input (DQ-69 + DQ-70, 2026-09-04): its source must be a do-ui piece — one that realizes no do-data requirement (a settings form is refused by name; a saved value a display should START from is the input's startsFrom, declared at the read question); it may name an input the target declares, and without one its edge is bare, a narrowing on screen, complete whatever the target declares (ruled 2026-12-11); a control with its own typed input must pass a value of the same type.",
   ],
 };
