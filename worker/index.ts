@@ -7,8 +7,8 @@
  * metadata and nothing of the wizard (`apps.ts`). The wizard's host serves the two
  * client-metadata documents, built from the request's origin so any deployment is
  * self-consistent; the did:web document naming the worker's `#wizard` service, the audience
- * of the tokens its two routes take; publishing a lexicon (`publish.ts`) and deploying an app
- * (`apps.ts`); sends an app's address of the first kind, `/apps/{handle}/{slug}/`, on to its
+ * of the tokens its two routes take; publishing a lexicon (`publish.ts`), deploying an app and
+ * taking one down (`apps.ts`); sends an app's address of the first kind, `/apps/{handle}/{slug}/`, on to its
  * own host; proxies Lexicon Garden, which sends no cross-origin headers; serves the packed
  * libraries the apps load (`/gen-libs/`) to any origin; and hands everything else to the
  * page's files, whose single-page fallback (`wrangler.jsonc`) answers a path no file has with
@@ -17,7 +17,7 @@
 
 import { appLabelOfHost, stageOf } from "../src/net/app-address";
 import { BROAD_SCOPE, narrowScope, wizardDid } from "../src/net/scopes";
-import { handleDeploy, notFound, redirectOldAddress, serveApp } from "./apps";
+import { handleDeploy, handleUndeploy, notFound, redirectOldAddress, serveApp } from "./apps";
 import type { Env } from "./env";
 import { handlePublish } from "./publish";
 
@@ -108,6 +108,7 @@ export default {
     if (url.pathname === "/.well-known/did.json") return Response.json(didDocument(url));
     if (url.pathname === "/api/publish" && request.method === "POST") return handlePublish(request, env, url);
     if (url.pathname === "/api/deploy" && request.method === "POST") return handleDeploy(request, env, url);
+    if (url.pathname === "/api/undeploy" && request.method === "POST") return handleUndeploy(request, env, url);
     if (url.pathname.startsWith("/apps/")) return redirectOldAddress(env, url);
     if (url.pathname.startsWith("/gen-libs/")) return packedLibrary(request, env);
     return env.ASSETS.fetch(request);

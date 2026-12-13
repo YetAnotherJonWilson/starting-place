@@ -13,7 +13,7 @@
 import type { SavedRecord } from "../engine/record";
 import type { Account, Auth } from "./auth";
 import { appHost, appLabel } from "./app-address";
-import type { Deployer, Publisher } from "./generate";
+import type { Deployer, Publisher, Undeployer } from "./generate";
 import { RepoFailure, WORDS, openStored, recordValue, tooLarge, type AppSummary, type Repo, type StoredApp } from "./repo";
 
 /** The failure switches, one per failure the page shows. */
@@ -28,6 +28,8 @@ export interface FakeFailures {
   publishName?: string;
   /** Generate's deploy: refused, or never answered. */
   deploy?: "refused" | "hang";
+  /** Taking a deployed app down before deleting it: refused, or never answered. */
+  undeploy?: "refused" | "hang";
 }
 
 export interface FakeRepoConfig {
@@ -49,7 +51,7 @@ export interface FakeRepoConfig {
 
 /** One logged call. */
 export interface FakeCall {
-  call: "restore" | "signIn" | "signOut" | "list" | "get" | "create" | "put" | "delete" | "publish" | "deploy";
+  call: "restore" | "signIn" | "signOut" | "list" | "get" | "create" | "put" | "delete" | "publish" | "deploy" | "undeploy";
   key?: string;
   swapCid?: string;
   handle?: string;
@@ -351,6 +353,20 @@ export function fakeDeployer(): Deployer {
       if (switched === "refused") return { ok: false, reason: FAKE_WORDS.refused };
       deployedFiles = files.map((f) => ({ path: f.path, content: typeof f.content === "string" ? f.content : "" }));
       return { ok: true, value: { address: appHost(appLabel(slug, config().handle), location.host) } };
+    },
+  };
+}
+
+/** The fake take-down: logged, and "removed" unless switched to fail. */
+export function fakeUndeployer(): Undeployer {
+  return {
+    async undeploy(appId) {
+      await wait();
+      const switched = fail().undeploy;
+      log({ call: "undeploy", key: appId, outcome: switched ?? "ok" });
+      if (switched === "hang") return new Promise<never>(() => {});
+      if (switched === "refused") return { ok: false, reason: FAKE_WORDS.refused };
+      return { ok: true, value: { removed: true } };
     },
   };
 }

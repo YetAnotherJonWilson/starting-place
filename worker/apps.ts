@@ -15,13 +15,19 @@
  * `POST /api/deploy`, with a service-auth token naming `place.starting.deployApp`, finds the
  * app's label (its own if it has one; the natural one if free; else the natural one with
  * characters from the author's DID added), writes the files and deletes those no longer listed.
- * Another of the author's apps holding the label is refused.
+ * Another of the author's apps holding the label is refused, unless that app's design is gone
+ * from the author's repo: then the old app is taken down and the label is the new app's
+ * (triage B10, ruled 2026-12-12).
+ *
+ * `POST /api/undeploy`, with the same token, takes an app down: its files, its claim and its
+ * lookups, so its address stops serving and its name is free (`builder/ui-spec.md` § 7 item 13
+ * point 5). The dashboard sends it before deleting the app's design.
  */
 
 import { appHost, appLabel, didSuffix, LABEL, labelOfStage, stageOf } from "../src/net/app-address";
-import { DEPLOY_METHOD, wizardAudience } from "../src/net/scopes";
+import { APP_COLLECTION, DEPLOY_METHOD, wizardAudience } from "../src/net/scopes";
 import { json, refuse, type Env } from "./env";
-import { isHandle } from "./identity";
+import { isHandle, pdsOf, resolveDid } from "./identity";
 import { bearerOf, checkCaller } from "./service-auth";
 
 /** Who owns an address, and the app's sign-in scope: `sites/{label}.json`. */
@@ -113,9 +119,50 @@ function validRequest(body: unknown): DeployRequest | undefined {
 }
 
 /**
+ * Whether the app's design is known to be gone from the author's repo: their PDS answers that
+ * it has no such record. Any other answer, or none, counts as still there.
+ */
+export async function designGone(did: string, appId: string): Promise<boolean> {
+  try {
+    const doc = await resolveDid(did);
+    const pds = doc && pdsOf(doc);
+    if (!pds) return false;
+    const q = new URLSearchParams({ repo: did, collection: APP_COLLECTION, rkey: appId });
+    const res = await fetch(`${pds}/xrpc/com.atproto.repo.getRecord?${q}`, { headers: { Accept: "application/json" } });
+    if (res.ok) return false;
+    const answer = (await res.json().catch(() => ({}))) as { error?: unknown };
+    return res.status === 400 && answer.error === "RecordNotFound";
+  } catch {
+    return false;
+  }
+}
+
+/** Deletes every key under `prefix`: the whole list first, since deleting while paging can skip keys; then at most 1000 a call, R2's limit. */
+async function deletePrefix(env: Env, prefix: string): Promise<void> {
+  const keys: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await env.APPS.list(cursor === undefined ? { prefix } : { prefix, cursor });
+    for (const object of page.objects) keys.push(object.key);
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor !== undefined);
+  for (let i = 0; i < keys.length; i += 1000) await env.APPS.delete(keys.slice(i, i + 1000));
+}
+
+/** Takes the app at `label` down: its files, its old-style address, its claim and its owner lookup. */
+export async function takeDown(env: Env, label: string, site: Site): Promise<void> {
+  await deletePrefix(env, filesPrefix(label));
+  const path = pathKey(site.handle, site.slug);
+  if ((await readJson<{ label: string }>(env, path))?.label === label) await env.APPS.delete(path);
+  await env.APPS.delete(ownerKey(site.did, site.appId));
+  await env.APPS.delete(siteKey(label));
+}
+
+/**
  * The label an app deploys to: the one it already took; else its natural label if free; else,
  * the natural label being another account's, the label with characters from the author's DID
- * added. A label held by another of the author's apps is refused. The live site counts a
+ * added. A label held by another of the author's apps is refused, unless that app's design is
+ * gone, when the old app is taken down and the label given to this one. The live site counts a
  * label ending in `--stg`, the staging copy's, as held (build-log entry 69).
  */
 export async function labelFor(
@@ -133,7 +180,11 @@ export async function labelFor(
     if (!labelOfStage(label, stage)) continue;
     const held = await readSite(env, label);
     if (!held) return { label };
-    if (held.did === caller.did) return held.appId === appId ? { label } : { refused: "slug-taken" };
+    if (held.did !== caller.did) continue;
+    if (held.appId === appId) return { label };
+    if (!(await designGone(caller.did, held.appId))) return { refused: "slug-taken" };
+    await takeDown(env, label, held);
+    return { label };
   }
   return { refused: "slug-taken-elsewhere" };
 }
@@ -186,6 +237,35 @@ export async function handleDeploy(request: Request, env: Env, url: URL): Promis
     return refuse("storage-failed", 502);
   }
   return json({ address: `${url.protocol}//${appHost(label, url.host)}/` });
+}
+
+/** Takes the caller's app down, if it has a deployed copy; answers `{ removed }` either way. */
+export async function handleUndeploy(request: Request, env: Env, url: URL): Promise<Response> {
+  const checked = await checkCaller(bearerOf(request), wizardAudience(url.host), DEPLOY_METHOD);
+  if (!checked.ok) return refuse(checked.why, 401);
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return refuse("bad-request", 400);
+  }
+  const appId = (body as { appId?: unknown } | null)?.appId;
+  if (typeof appId !== "string" || !/^[A-Za-z0-9._:~-]{1,512}$/.test(appId)) return refuse("bad-request", 400);
+  const { did } = checked.caller;
+  try {
+    const owned = await readJson<{ label: string }>(env, ownerKey(did, appId));
+    if (!owned) return json({ removed: false });
+    const site = await readSite(env, owned.label);
+    if (site?.did === did && site.appId === appId) {
+      await takeDown(env, owned.label, site);
+      return json({ removed: true });
+    }
+    await env.APPS.delete(ownerKey(did, appId));
+    return json({ removed: false });
+  } catch (err) {
+    console.error("undeploy: storage failed", appId, err);
+    return refuse("storage-failed", 502);
+  }
 }
 
 /** The deployed app's OAuth client metadata: a public browser client at the root of its own origin. */

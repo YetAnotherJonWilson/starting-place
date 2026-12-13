@@ -31,6 +31,19 @@ async function deployAs(person: Person, env: TestEnv, appId: string, slug: strin
   return (await deploy(person, env, { appId, slug, scope: SCOPE, files, ...body })).json();
 }
 
+/** The person's PDS (`aPerson`'s DID document) asked for an app's design. */
+const GET_RECORD = "https://pds.example/xrpc/com.atproto.repo.getRecord";
+/** A PDS's answer for a record it doesn't have. */
+const recordNotFound = () => Response.json({ error: "RecordNotFound", message: "Could not locate record" }, { status: 400 });
+
+function undeploy(person: Person, env: TestEnv, body: unknown, claims: Record<string, unknown> = {}) {
+  const token = aToken(person, { aud: "did:web:starting.place#wizard", lxm: "place.starting.deployApp", ...claims });
+  return worker.fetch(
+    new Request("https://starting.place/api/undeploy", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(body) }),
+    env,
+  );
+}
+
 const get = (env: TestEnv, url: string, init: RequestInit = {}) => worker.fetch(new Request(url, init), env);
 const bodyOf = (env: TestEnv, key: string) => JSON.parse(new TextDecoder().decode(env.APPS.store.get(key)!.body));
 
@@ -72,16 +85,51 @@ describe("POST /api/deploy", () => {
     expect([...env.APPS.store.keys()].some((k) => k.startsWith("sites/recipe-binder"))).toBe(false);
   });
 
-  it("refuses a name another of the author's apps holds, and leaves its files", async () => {
+  it("refuses a name another of the author's apps holds while that app's design is in their repo, and leaves its files", async () => {
     const alice = aPerson();
     const env = anEnv();
     await deployAs(alice, env, "3kabc", "recipe-box");
-    fakeNetwork(identityRoutes(alice));
+    const log = fakeNetwork({ ...identityRoutes(alice), [GET_RECORD]: () => Response.json({ uri: "at://x", value: {} }) });
     const res = await deploy(alice, env, { appId: "3kxyz", slug: "recipe-box", scope: SCOPE, files: [{ path: "index.html", text: "other" }] });
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ error: "slug-taken" });
     expect(await (await get(env, `${APP}/`)).text()).toContain("Recipes");
     expect(env.APPS.store.has(`owners/${alice.did}/3kxyz.json`)).toBe(false);
+    const asked = new URL(log.find((r) => r.url.startsWith(GET_RECORD))!.url).searchParams;
+    expect(Object.fromEntries(asked)).toEqual({ repo: alice.did, collection: "place.starting.appDesign", rkey: "3kabc" });
+  });
+
+  it("gives the name to the new app when the app holding it has been deleted, taking the old one down (triage B10)", async () => {
+    const alice = aPerson();
+    const env = anEnv();
+    await deployAs(alice, env, "3kabc", "recipe-box");
+    fakeNetwork({ ...identityRoutes(alice), [GET_RECORD]: recordNotFound });
+    const res = await deploy(alice, env, { appId: "3kxyz", slug: "recipe-box", scope: SCOPE, files: [{ path: "index.html", text: "the new one" }] });
+    expect(await res.json()).toEqual({ address: `${APP}/` });
+    expect([...env.APPS.store.keys()].sort()).toEqual([
+      "files/recipe-box--alice/index.html",
+      `owners/${alice.did}/3kxyz.json`,
+      "paths/alice.example.com/recipe-box.json",
+      "sites/recipe-box--alice.json",
+    ]);
+    expect(bodyOf(env, "sites/recipe-box--alice.json").appId).toBe("3kxyz");
+    expect(await (await get(env, `${APP}/`)).text()).toBe("the new one");
+  });
+
+  it("keeps the name for the app holding it when its PDS can't be asked or gives any other answer", async () => {
+    const alice = aPerson();
+    for (const answer of [
+      () => new Response("down", { status: 500 }),
+      () => Response.json({ error: "InvalidRequest" }, { status: 400 }),
+      () => Promise.reject(new TypeError("unreachable")),
+    ]) {
+      const env = anEnv();
+      await deployAs(alice, env, "3kabc", "recipe-box");
+      fakeNetwork({ ...identityRoutes(alice), [GET_RECORD]: answer });
+      const res = await deploy(alice, env, { appId: "3kxyz", slug: "recipe-box", scope: SCOPE, files });
+      expect(await res.json()).toEqual({ error: "slug-taken" });
+      expect(bodyOf(env, "sites/recipe-box--alice.json").appId).toBe("3kabc");
+    }
   });
 
   it("first come, first served: a label held by another account gets four characters from the author's DID", async () => {
@@ -164,6 +212,60 @@ describe("POST /api/deploy", () => {
     fakeNetwork(identityRoutes(alice));
     const res = await deploy(alice, anEnv(), { appId: "3kabc", slug: "recipe-box", scope: SCOPE, files }, { lxm: "place.starting.publishLexicons" });
     expect(res.status).toBe(401);
+  });
+});
+
+describe("POST /api/undeploy (triage B10)", () => {
+  it("takes the app down: its files, its address, its old-style address and its claim", async () => {
+    const alice = aPerson();
+    const env = anEnv();
+    await deployAs(alice, env, "3kabc", "recipe-box");
+    const res = await undeploy(alice, env, { appId: "3kabc" });
+    expect(await res.json()).toEqual({ removed: true });
+    expect(env.APPS.store.size).toBe(0);
+    expect((await get(env, `${APP}/`)).status).toBe(404);
+    expect((await get(env, "https://starting.place/apps/alice.example.com/recipe-box/")).status).toBe(404);
+  });
+
+  it("frees the name, so a new app of the same name deploys to the same address", async () => {
+    const alice = aPerson();
+    const env = anEnv();
+    await deployAs(alice, env, "3kabc", "recipe-box");
+    await undeploy(alice, env, { appId: "3kabc" });
+    expect(await deployAs(alice, env, "3kxyz", "recipe-box")).toEqual({ address: `${APP}/` });
+  });
+
+  it("leaves the author's other apps, and answers removed: false for an app never deployed", async () => {
+    const alice = aPerson();
+    const env = anEnv();
+    await deployAs(alice, env, "3kabc", "recipe-box");
+    await deployAs(alice, env, "3kdef", "plans");
+    const before = [...env.APPS.store.keys()].sort();
+    expect(await (await undeploy(alice, env, { appId: "3knever" })).json()).toEqual({ removed: false });
+    expect([...env.APPS.store.keys()].sort()).toEqual(before);
+    await undeploy(alice, env, { appId: "3kdef" });
+    expect([...env.APPS.store.keys()].some((k) => k.includes("plans"))).toBe(false);
+    expect(await (await get(env, `${APP}/`)).text()).toContain("Recipes");
+  });
+
+  it("never takes down another account's app, even given its id", async () => {
+    const alice = aPerson();
+    const bob = aPerson("bob.example.com", "secp256k1", BOB_DID);
+    const env = anEnv();
+    await deployAs(alice, env, "3kabc", "recipe-box");
+    fakeNetwork(identityRoutes(bob));
+    expect(await (await undeploy(bob, env, { appId: "3kabc" })).json()).toEqual({ removed: false });
+    expect(await (await get(env, `${APP}/`)).text()).toContain("Recipes");
+  });
+
+  it("refuses a bad request and a token for the publish method", async () => {
+    const alice = aPerson();
+    fakeNetwork(identityRoutes(alice));
+    const env = anEnv();
+    for (const body of [{}, { appId: "" }, { appId: "../x" }, { appId: 3 }, null]) {
+      expect((await undeploy(alice, env, body)).status, JSON.stringify(body)).toBe(400);
+    }
+    expect((await undeploy(alice, env, { appId: "3kabc" }, { lxm: "place.starting.publishLexicons" })).status).toBe(401);
   });
 });
 

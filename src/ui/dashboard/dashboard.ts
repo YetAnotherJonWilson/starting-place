@@ -9,7 +9,9 @@
  * The shelf holds New app first, Open a file second, then one tile per app, most recently
  * changed first, as the repo lists them. A tile, or its button, opens the builder at the app's
  * address; its × asks the inline confirm of § 7 item 14 point 5 in the tile's place, the app's
- * name typed to confirm. A record that will not open shows its reason in place with Download
+ * name typed to confirm. Delete first asks the server to take the app's deployed copy down, so
+ * its address stops serving and its name is free (triage B10); only then is the design
+ * deleted, and if the take-down fails nothing is. A record that will not open shows its reason in place with Download
  * as-is, and its × still deletes (§ 1 item 13).
  *
  * The header is the landing's (`../sheet.ts`), the tool's name where the app's name sits, with
@@ -18,6 +20,8 @@
 
 import { FILE_WORDS } from "../../templates/file-words";
 import type { Account } from "../../net/auth";
+import { fakeInstalled, fakeUndeployer } from "../../net/fake";
+import { createUndeployer, GENERATE_WORDS, type Undeployer } from "../../net/generate";
 import type { AppSummary } from "../../net/repo";
 import { element, newId } from "../controls/dom";
 import { openFileInRepo, openNewApp } from "../new-app";
@@ -50,7 +54,15 @@ function download(name: string, value: unknown): void {
 
 const reasonOf = (e: unknown): string => (e instanceof Error && e.message !== "" ? e.message : String(e));
 
+/** The fake take-down in the browser tests; the worker's route on a real sign-in. */
+function undeployerOf(account: Account): Undeployer {
+  if (fakeInstalled()) return fakeUndeployer();
+  if (account.tokens === undefined) return { undeploy: async () => ({ ok: false, reason: GENERATE_WORDS.notConfirmed }) };
+  return createUndeployer(account.tokens, location.origin);
+}
+
 export function openDashboard(account: Account): void {
+  const undeployer = undeployerOf(account);
   const section = element("section", "dashboard");
   const head = section.appendChild(element("div", "shelf-head"));
   const heading = head.appendChild(element("h2", "shelf-heading", W.shelfHeading));
@@ -171,18 +183,23 @@ export function openDashboard(account: Account): void {
       slot.querySelector<HTMLElement>(".tile-x")?.focus();
     };
     const matches = (): boolean => typed.value.trim() === tile.name;
+    const failed = (text: string): void => {
+      reason.textContent = text;
+      reason.hidden = false;
+      for (const el of [typed, keepButton]) el.disabled = false;
+      del.disabled = !matches();
+      typed.focus();
+    };
     const remove = async (): Promise<void> => {
-      if (!matches()) return;
+      if (!matches() || del.disabled) return;
       for (const el of [typed, del, keepButton]) el.disabled = true;
+      // The deployed copy first: with the design gone, nothing could free its address later.
+      const down = await undeployer.undeploy(tile.key);
+      if (!down.ok) return failed(W.notDeleted(down.reason));
       try {
         await account.repo.delete(tile.key);
       } catch (e) {
-        reason.textContent = reasonOf(e);
-        reason.hidden = false;
-        for (const el of [typed, keepButton]) el.disabled = false;
-        del.disabled = !matches();
-        typed.focus();
-        return;
+        return failed(reasonOf(e));
       }
       const next = slot.nextElementSibling ?? slot.previousElementSibling;
       slot.remove();

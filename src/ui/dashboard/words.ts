@@ -43,4 +43,6 @@ export const DASHBOARD_WORDS = {
   typeToConfirm: (name: string): string => `Type ${name} to confirm`,
   delete: "Delete",
   keep: "Keep",
+  /** Taking the app's deployed copy down failed, so the design was kept (triage B10). */
+  notDeleted: (reason: string): string => `Nothing was deleted. ${reason}`,
 } as const;

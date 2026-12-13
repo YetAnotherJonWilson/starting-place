@@ -3,6 +3,8 @@
  * appspec-design): publishing a new record type's lexicon and deploying the built app, each one
  * POST to the worker with a service-auth token from the person's own PDS as the proof. Every
  * refusal comes back as a plain sentence for the generate dialog to show; nothing throws.
+ * Taking a deployed app down, which the dashboard asks before deleting an app (triage B10),
+ * goes the same way with the deploy token.
  */
 
 import type { Agent } from "@atproto/api";
@@ -12,6 +14,8 @@ import { DEPLOY_METHOD, PUBLISH_METHOD } from "./scopes";
 export type StepResult<T> = { ok: true; value: T } | { ok: false; reason: string };
 export interface Publisher { publish(nsid: string, doc: object): Promise<StepResult<{ uri: string }>> }
 export interface Deployer { deploy(appId: string, slug: string, files: GeneratedFile[], scope: string): Promise<StepResult<{ address: string }>> }
+/** Takes an app's deployed copy down, if it has one, freeing its address. */
+export interface Undeployer { undeploy(appId: string): Promise<StepResult<{ removed: boolean }>> }
 
 /** A short-lived token from the person's PDS for the worker, naming `method`. */
 export type ServiceToken = (method: string) => Promise<string>;
@@ -38,6 +42,7 @@ export const GENERATE_WORDS = {
   slugTaken: "Another of your apps already uses this name.",
   slugTakenElsewhere: "Apps by other accounts already hold every address this name could have. Rename the app, then retry.",
   storageFailed: "The wizard's server couldn't store the app's files. Retry in a moment.",
+  takeDownFailed: "The wizard's server couldn't take the app's address down. Retry in a moment.",
   refused: (status: number) => `The wizard's server refused this (error ${status}).`,
 } as const;
 
@@ -74,7 +79,14 @@ function base64(bytes: Uint8Array): string {
 }
 
 /** One call to a worker route: the token, the POST, the answer or the refusal in words. */
-async function call<T>(token: ServiceToken, method: string, address: string, body: unknown, pick: (answer: Record<string, unknown>) => T | undefined): Promise<StepResult<T>> {
+async function call<T>(
+  token: ServiceToken,
+  method: string,
+  address: string,
+  body: unknown,
+  pick: (answer: Record<string, unknown>) => T | undefined,
+  refusals: Record<string, string> = REFUSALS,
+): Promise<StepResult<T>> {
   let bearer: string;
   try {
     bearer = await token(method);
@@ -99,7 +111,7 @@ async function call<T>(token: ServiceToken, method: string, address: string, bod
   }
   if (!res.ok) {
     const code = typeof answer.error === "string" ? answer.error : "";
-    return { ok: false, reason: REFUSALS[code] ?? GENERATE_WORDS.refused(res.status) };
+    return { ok: false, reason: refusals[code] ?? GENERATE_WORDS.refused(res.status) };
   }
   const value = pick(answer);
   return value === undefined ? { ok: false, reason: GENERATE_WORDS.refused(res.status) } : { ok: true, value };
@@ -125,6 +137,25 @@ export function createDeployer(token: ServiceToken, origin: string): Deployer {
       );
       return call(token, DEPLOY_METHOD, `${origin}/api/deploy`, { appId, slug, scope, files: sent }, (a) =>
         typeof a.address === "string" ? { address: a.address } : undefined,
+      );
+    },
+  };
+}
+
+/** The take-down's refusals: the deploy route's, its storage failure worded for taking down. */
+const UNDEPLOY_REFUSALS: Record<string, string> = { ...REFUSALS, "storage-failed": GENERATE_WORDS.takeDownFailed };
+
+/** Takes apps down through the worker at `origin`. */
+export function createUndeployer(token: ServiceToken, origin: string): Undeployer {
+  return {
+    undeploy(appId) {
+      return call(
+        token,
+        DEPLOY_METHOD,
+        `${origin}/api/undeploy`,
+        { appId },
+        (a) => (typeof a.removed === "boolean" ? { removed: a.removed } : undefined),
+        UNDEPLOY_REFUSALS,
       );
     },
   };

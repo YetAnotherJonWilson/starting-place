@@ -1,7 +1,7 @@
 /**
  * Task N6: the dashboard, as little as sign-in needs (`builder/ui-spec.md` § 7 item 1 point 5,
  * § 1 item 3, § 1 item 13 and § 7 item 14 point 5, in appspec-design; `notes/stage3-inventory.md`
- * N6 and `notes/build-log.md` entry 31 in appspec-design). The shelf alone under the
+ * N6 and `notes/build-log.md` entries 31 and 71 in appspec-design). The shelf alone under the
  * header, with the fake account of `src/net/fake.ts`. By keys alone, with an axe scan at each
  * state, at both widths.
  *
@@ -13,7 +13,7 @@ import type { SavedRecord } from '../src/engine/record';
 import { FILE_WORDS } from '../src/templates/file-words';
 import { DASHBOARD_WORDS as W } from '../src/ui/dashboard/words';
 import { atEachWidth, expectNoAxeFindings } from './support/helpers';
-import { FAKE_HANDLE, fakeRepoConfig, fakeRepoLog, installFakeRepo, savedRecordOf } from './support/fake-repo';
+import { FAKE_HANDLE, fakeRepoConfig, fakeRepoLog, installFakeRepo, savedRecordOf, setFakeFailures } from './support/fake-repo';
 
 function named(state: string, name: string): SavedRecord {
   const record = structuredClone(savedRecordOf(state));
@@ -140,8 +140,37 @@ atEachWidth((width) => {
     await expect(confirm).toHaveCount(0);
     await expect(tile(page, 'kfinished')).toHaveCount(0);
     expect(await tileNames(page)).toEqual([W.newApp, W.openFile, 'Reading log', W.untitled]);
-    expect((await fakeRepoLog(page)).filter((c) => c.call === 'delete').map((c) => c.key)).toEqual(['kfinished']);
+    // The deployed copy is taken down first, then the design deleted (triage B10).
+    expect((await fakeRepoLog(page)).filter((c) => c.call === 'undeploy' || c.call === 'delete').map((c) => `${c.call} ${c.key}`)).toEqual([
+      'undeploy kfinished',
+      'delete kfinished',
+    ]);
     await expectNoAxeFindings(page);
+  });
+
+  test('the ×: when the app’s address can’t be taken down, nothing is deleted, the reason shows, and Delete retries', async ({ page }) => {
+    await openDashboard(page);
+    await setFakeFailures(page, { undeploy: 'refused' });
+    await press(page, tile(page, 'kfinished').getByRole('button', { name: 'Delete Grocery list' }));
+    await page.keyboard.type('Grocery list');
+    await page.keyboard.press('Enter');
+    const confirm = shelf(page).locator('.shelf-tile.is-confirm');
+    await expect(confirm.getByRole('alert')).toHaveText(W.notDeleted('The fake server refused this request.'));
+    const typed = confirm.getByRole('textbox', { name: 'Type Grocery list to confirm' });
+    await expect(typed).toBeFocused();
+    await expect(typed).toHaveValue('Grocery list');
+    expect((await fakeRepoLog(page)).filter((c) => c.call === 'delete')).toEqual([]);
+    await expectNoAxeFindings(page);
+
+    await setFakeFailures(page, {});
+    await press(page, confirm.getByRole('button', { name: W.delete, exact: true }));
+    await expect(confirm).toHaveCount(0);
+    expect(await tileNames(page)).toEqual([W.newApp, W.openFile, 'Reading log', W.untitled]);
+    expect((await fakeRepoLog(page)).filter((c) => c.call === 'undeploy' || c.call === 'delete').map((c) => `${c.call} ${c.key} ${c.outcome}`)).toEqual([
+      'undeploy kfinished refused',
+      'undeploy kfinished ok',
+      'delete kfinished ok',
+    ]);
   });
 
   test('a record that will not open: its reason in place, Download as-is, and its × still deletes', async ({ page }) => {
@@ -167,7 +196,10 @@ atEachWidth((width) => {
     await page.keyboard.press('Enter');
     await expect(shelf(page).locator('.shelf-tile.is-confirm')).toHaveCount(0);
     await expect(tile(page, 'kbad')).toHaveCount(0);
-    expect((await fakeRepoLog(page)).filter((c) => c.call === 'delete').map((c) => c.key)).toEqual(['kbad']);
+    expect((await fakeRepoLog(page)).filter((c) => c.call === 'undeploy' || c.call === 'delete').map((c) => `${c.call} ${c.key}`)).toEqual([
+      'undeploy kbad',
+      'delete kbad',
+    ]);
   });
 
   test('New app opens the builder on a new app, its framing card first', async ({ page }) => {
