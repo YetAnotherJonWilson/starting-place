@@ -5,16 +5,22 @@
  * and no app and the wizard, share an origin, and with it the sign-in library's stored sessions.
  *
  * The bucket holds, for each address's label:
- * - `sites/{label}.json`, who owns it: the author's DID, handle, the app's slug and id, and its
- *   sign-in scope. First come, first served; an app keeps its label for good.
- * - `files/{label}/…`, the app's files.
+ * - `sites/{label}.json`, who owns it: the author's DID, handle, the app's slug and id, its
+ *   sign-in scope, and the folder its files are served from. First come, first served; an app
+ *   keeps its label for good.
+ * - `files/{label}/@{version}/…`, the app's files, one folder for each deploy (triage B3). An
+ *   app deployed before folders were kept has its files straight under `files/{label}/` and no
+ *   folder in its claim, until its next deploy.
  * and two lookups: `owners/{did}/{appId}.json`, the label an app took, and
  * `paths/{handle}/{slug}.json`, the label for an address of the first kind,
  * `/apps/{handle}/{slug}/`, which is sent on to the app's own address.
  *
  * `POST /api/deploy`, with a service-auth token naming `place.starting.deployApp`, finds the
  * app's label (its own if it has one; the natural one if free; else the natural one with
- * characters from the author's DID added), writes the files and deletes those no longer listed.
+ * characters from the author's DID added) and writes the files into a new folder. Only then does
+ * it switch the claim to that folder, in one write, and delete the folder it replaced: a
+ * visitor gets the whole old version or the whole new one, whether a deploy fails partway or
+ * two deploys of the same app overlap.
  * Another of the author's apps holding the label is refused, unless that app's design is gone
  * from the author's repo: then the old app is taken down and the label is the new app's
  * (triage B10, ruled 2026-12-12).
@@ -30,8 +36,8 @@ import { json, refuse, type Env } from "./env";
 import { isHandle, pdsOf, resolveDid } from "./identity";
 import { bearerOf, checkCaller } from "./service-auth";
 
-/** Who owns an address, and the app's sign-in scope: `sites/{label}.json`. */
-export interface Site { did: string; handle: string; slug: string; appId: string; scope: string }
+/** Who owns an address, the app's sign-in scope, and the folder its files are served from: `sites/{label}.json`. */
+export interface Site { did: string; handle: string; slug: string; appId: string; scope: string; version?: string }
 
 /** One file in a deploy request: text as given, or bytes in base64. */
 export interface DeployFile { path: string; text?: string; base64?: string }
@@ -72,6 +78,15 @@ export function contentTypeOf(path: string): string {
 
 export const siteKey = (label: string): string => `sites/${label}.json`;
 export const filesPrefix = (label: string): string => `files/${label}/`;
+/** One deploy's folder. `@` begins no app file's path (`PATH`), so a folder never meets an old app's own files. */
+export const versionPrefix = (label: string, version: string): string => `files/${label}/@${version}/`;
+/** Where a site's files are served from: its folder, or straight under its label if it has none yet. */
+const servedPrefix = (label: string, site: Site): string =>
+  site.version === undefined ? filesPrefix(label) : versionPrefix(label, site.version);
+/** A new deploy's folder name: when it began, then random characters, so two deploys never share one. */
+const newVersion = (): string => `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+/** A folder neither served nor replaced is a deploy's that never switched, once it is this old. */
+const ABANDONED_MS = 60 * 60 * 1000;
 const ownerKey = (did: string, appId: string): string => `owners/${did}/${appId}.json`;
 const pathKey = (handle: string, slug: string): string => `paths/${handle.toLowerCase()}/${slug}.json`;
 
@@ -189,23 +204,38 @@ export async function labelFor(
   return { refused: "slug-taken-elsewhere" };
 }
 
-/** Writes an app's files under its label, then deletes the ones no longer listed. */
-export async function storeFiles(env: Env, label: string, files: { path: string; bytes: Uint8Array | string }[]): Promise<void> {
-  const prefix = filesPrefix(label);
-  const keep = new Set<string>();
+/** Writes files under `prefix`. */
+export async function writeFiles(env: Env, prefix: string, files: { path: string; bytes: Uint8Array | string }[]): Promise<void> {
   for (const file of files) {
-    const key = prefix + file.path;
-    keep.add(key);
-    await env.APPS.put(key, file.bytes, { httpMetadata: { contentType: contentTypeOf(file.path) } });
+    await env.APPS.put(prefix + file.path, file.bytes, { httpMetadata: { contentType: contentTypeOf(file.path) } });
   }
+}
+
+/**
+ * After a switch to `served`: deletes the folder it replaced, files kept from before folders, and
+ * any folder older than an hour, a deploy's that failed or stopped before its switch. A newer
+ * folder is left alone: another deploy may still be writing it.
+ */
+async function clearOld(env: Env, label: string, served: string, replaced: string | undefined): Promise<void> {
+  const prefix = filesPrefix(label);
   const stale: string[] = [];
   let cursor: string | undefined;
   do {
     const page = await env.APPS.list(cursor === undefined ? { prefix } : { prefix, cursor });
-    for (const object of page.objects) if (!keep.has(object.key)) stale.push(object.key);
+    for (const { key } of page.objects) {
+      const rest = key.slice(prefix.length);
+      if (!rest.startsWith("@")) {
+        stale.push(key);
+        continue;
+      }
+      const folder = rest.slice(1, rest.indexOf("/"));
+      if (folder === served) continue;
+      const began = Number(folder.split("-")[0]);
+      if (folder === replaced || !(Date.now() - began < ABANDONED_MS)) stale.push(key);
+    }
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor !== undefined);
-  if (stale.length > 0) await env.APPS.delete(stale);
+  for (let i = 0; i < stale.length; i += 1000) await env.APPS.delete(stale.slice(i, i + 1000));
 }
 
 export async function handleDeploy(request: Request, env: Env, url: URL): Promise<Response> {
@@ -226,12 +256,19 @@ export async function handleDeploy(request: Request, env: Env, url: URL): Promis
     const found = await labelFor(env, checked.caller, deploy.appId, deploy.slug);
     if ("refused" in found) return refuse(found.refused, 409);
     label = found.label;
-    // The claim first, so the address is the app's even if storing its files fails.
     const site: Site = { did, handle, slug: deploy.slug, appId: deploy.appId, scope: deploy.scope };
-    await putJson(env, siteKey(label), site);
+    // The claim first, so the address is the app's even if storing its files fails. An address
+    // already the app's keeps its claim, and with it the folder it serves, until the switch.
+    const held = await readSite(env, label);
+    if (held?.did !== did || held.appId !== deploy.appId) await putJson(env, siteKey(label), site);
     await putJson(env, ownerKey(did, deploy.appId), { label });
     await putJson(env, pathKey(handle, deploy.slug), { label });
-    await storeFiles(env, label, deploy.files.map((f) => ({ path: f.path, bytes: bytesOf(f)! })));
+    const version = newVersion();
+    await writeFiles(env, versionPrefix(label, version), deploy.files.map((f) => ({ path: f.path, bytes: bytesOf(f)! })));
+    // The switch: one write, so the app is served whole from the old folder or the new one.
+    const replaced = (await readSite(env, label))?.version;
+    await putJson(env, siteKey(label), { ...site, version });
+    await clearOld(env, label, version, replaced);
   } catch (err) {
     console.error("deploy: storage failed", label, err);
     return refuse("storage-failed", 502);
@@ -310,7 +347,7 @@ export async function serveApp(request: Request, env: Env, url: URL, label: stri
     });
   }
 
-  const prefix = filesPrefix(label);
+  const prefix = servedPrefix(label, site);
   if (path === "" || path.endsWith("/")) path += "index.html";
   let object = await env.APPS.get(prefix + path, { onlyIf: request.headers });
   // A path whose last part has no extension is one of the app's own pages: its index.html.

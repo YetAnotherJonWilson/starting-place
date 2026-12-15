@@ -46,34 +46,113 @@ function undeploy(person: Person, env: TestEnv, body: unknown, claims: Record<st
 
 const get = (env: TestEnv, url: string, init: RequestInit = {}) => worker.fetch(new Request(url, init), env);
 const bodyOf = (env: TestEnv, key: string) => JSON.parse(new TextDecoder().decode(env.APPS.store.get(key)!.body));
+/** The folder the app at `label` is served from, as its claim names it. */
+const folderOf = (env: TestEnv, label = "recipe-box--alice") => `files/${label}/@${bodyOf(env, `sites/${label}.json`).version}/`;
+/** The keys under `files/`, sorted. */
+const fileKeys = (env: TestEnv) => [...env.APPS.store.keys()].filter((k) => k.startsWith("files/")).sort();
 
 describe("POST /api/deploy", () => {
   it("stores the files under the app's label, records who owns the label, and gives the app's own address", async () => {
     const alice = aPerson();
     const env = anEnv();
     expect(await deployAs(alice, env, "3kabc", "recipe-box")).toEqual({ address: `${APP}/` });
+    const site = bodyOf(env, "sites/recipe-box--alice.json");
+    expect(site).toEqual({ did: alice.did, handle: "alice.example.com", slug: "recipe-box", appId: "3kabc", scope: SCOPE, version: expect.stringMatching(/^\d+-[0-9a-f]{8}$/) });
+    const folder = folderOf(env);
     expect([...env.APPS.store.keys()].sort()).toEqual([
-      "files/recipe-box--alice/icon.png",
-      "files/recipe-box--alice/index.html",
-      "files/recipe-box--alice/lib/atproto.js",
-      "files/recipe-box--alice/main.js",
+      `${folder}icon.png`,
+      `${folder}index.html`,
+      `${folder}lib/atproto.js`,
+      `${folder}main.js`,
       `owners/${alice.did}/3kabc.json`,
       "paths/alice.example.com/recipe-box.json",
       "sites/recipe-box--alice.json",
     ]);
-    expect(bodyOf(env, "sites/recipe-box--alice.json")).toEqual({ did: alice.did, handle: "alice.example.com", slug: "recipe-box", appId: "3kabc", scope: SCOPE });
-    expect([...env.APPS.store.get("files/recipe-box--alice/icon.png")!.body]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+    expect([...env.APPS.store.get(`${folder}icon.png`)!.body]).toEqual([0x89, 0x50, 0x4e, 0x47]);
   });
 
-  it("on an Update, writes the new files and deletes the ones no longer listed", async () => {
+  it("on an Update, writes the new files into a new folder, switches to it, and deletes the old folder (triage B3)", async () => {
     const alice = aPerson();
     const env = anEnv();
     await deployAs(alice, env, "3kabc", "recipe-box");
+    const first = folderOf(env);
     await deployAs(alice, env, "3kabc", "recipe-box", { files: [{ path: "index.html", text: "v2" }, { path: "app.js", text: "" }] });
-    expect([...env.APPS.store.keys()].filter((k) => k.startsWith("files/")).sort()).toEqual([
-      "files/recipe-box--alice/app.js",
-      "files/recipe-box--alice/index.html",
-    ]);
+    const second = folderOf(env);
+    expect(second).not.toBe(first);
+    expect(fileKeys(env)).toEqual([`${second}app.js`, `${second}index.html`]);
+    expect(await (await get(env, `${APP}/`)).text()).toBe("v2");
+  });
+
+  it("keeps serving the old version whole when a deploy fails partway, then clears the failed folder after an hour (triage B3)", async () => {
+    const alice = aPerson();
+    const env = anEnv();
+    await deployAs(alice, env, "3kabc", "recipe-box");
+    const first = folderOf(env);
+    const put = env.APPS.put.bind(env.APPS);
+    let writes = 0;
+    env.APPS.put = (async (key: string, ...rest: unknown[]) => {
+      if (key.includes("/@") && ++writes > 1) throw new Error("storage down");
+      return (put as (...a: unknown[]) => unknown)(key, ...rest);
+    }) as typeof env.APPS.put;
+    fakeNetwork(identityRoutes(alice));
+    const res = await deploy(alice, env, { appId: "3kabc", slug: "recipe-box", scope: SCOPE, files: [{ path: "index.html", text: "v2" }, { path: "main.js", text: "v2" }] });
+    expect(res.status).toBe(502);
+    expect(folderOf(env)).toBe(first);
+    expect(await (await get(env, `${APP}/`)).text()).toContain("Recipes");
+    expect(await (await get(env, `${APP}/main.js`)).text()).toBe("console.log(1)");
+    const failed = fileKeys(env).find((k) => !k.startsWith(first))!;
+    expect(failed).toMatch(/\/index\.html$/);
+
+    env.APPS.put = put;
+    vi.useFakeTimers({ now: Date.now() + 61 * 60 * 1000, toFake: ["Date"] });
+    try {
+      await deployAs(alice, env, "3kabc", "recipe-box", { files: [{ path: "index.html", text: "v3" }] });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(fileKeys(env)).toEqual([`${folderOf(env)}index.html`]);
+  });
+
+  it("serves each of two overlapping deploys whole, and leaves the other's folder while it is being written (triage B3)", async () => {
+    const alice = aPerson();
+    const env = anEnv();
+    await deployAs(alice, env, "3kabc", "recipe-box");
+    fakeNetwork(identityRoutes(alice));
+    // The first deploy waits after its first file, while the second runs start to finish.
+    const put = env.APPS.put.bind(env.APPS);
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    let waited = false;
+    env.APPS.put = (async (key: string, ...rest: unknown[]) => {
+      const done = await (put as (...a: unknown[]) => Promise<unknown>)(key, ...rest);
+      if (key.endsWith("/a.js") && !waited) {
+        waited = true;
+        await held;
+      }
+      return done;
+    }) as typeof env.APPS.put;
+    const one = deploy(alice, env, { appId: "3kabc", slug: "recipe-box", scope: SCOPE, files: [{ path: "a.js", text: "one" }, { path: "index.html", text: "one" }] });
+    await vi.waitFor(() => expect(waited).toBe(true));
+    await deploy(alice, env, { appId: "3kabc", slug: "recipe-box", scope: SCOPE, files: [{ path: "index.html", text: "two" }] });
+    expect(await (await get(env, `${APP}/`)).text()).toBe("two");
+    expect(fileKeys(env).some((k) => k.endsWith("/a.js"))).toBe(true);
+    release();
+    expect((await one).status).toBe(200);
+    expect(await (await get(env, `${APP}/`)).text()).toBe("one");
+    expect(fileKeys(env)).toEqual([`${folderOf(env)}a.js`, `${folderOf(env)}index.html`]);
+  });
+
+  it("serves an app deployed before folders from its old place, and moves it into a folder on its next deploy (triage B3)", async () => {
+    const alice = aPerson();
+    const env = anEnv();
+    await env.APPS.put("sites/recipe-box--alice.json", JSON.stringify({ did: alice.did, handle: "alice.example.com", slug: "recipe-box", appId: "3kabc", scope: SCOPE }));
+    await env.APPS.put(`owners/${alice.did}/3kabc.json`, JSON.stringify({ label: "recipe-box--alice" }));
+    await env.APPS.put("files/recipe-box--alice/index.html", "old place", { httpMetadata: { contentType: "text/html; charset=utf-8" } });
+    await env.APPS.put("files/recipe-box--alice/main.js", "old");
+    expect(await (await get(env, `${APP}/`)).text()).toBe("old place");
+    await deployAs(alice, env, "3kabc", "recipe-box", { files: [{ path: "index.html", text: "in a folder" }] });
+    expect(fileKeys(env)).toEqual([`${folderOf(env)}index.html`]);
+    expect(await (await get(env, `${APP}/`)).text()).toBe("in a folder");
   });
 
   it("keeps an app's label for good: renamed, or its author's handle changed, it deploys to the same address", async () => {
@@ -107,7 +186,7 @@ describe("POST /api/deploy", () => {
     const res = await deploy(alice, env, { appId: "3kxyz", slug: "recipe-box", scope: SCOPE, files: [{ path: "index.html", text: "the new one" }] });
     expect(await res.json()).toEqual({ address: `${APP}/` });
     expect([...env.APPS.store.keys()].sort()).toEqual([
-      "files/recipe-box--alice/index.html",
+      `${folderOf(env)}index.html`,
       `owners/${alice.did}/3kxyz.json`,
       "paths/alice.example.com/recipe-box.json",
       "sites/recipe-box--alice.json",

@@ -21,7 +21,8 @@ interface WorkerModules {
   worker: { fetch(request: Request, env: unknown): Promise<Response> };
   fakeBucket(pageSize?: number): Bucket;
   siteKey(label: string): string;
-  storeFiles(env: unknown, label: string, files: { path: string; bytes: string | Uint8Array }[]): Promise<void>;
+  versionPrefix(label: string, version: string): string;
+  writeFiles(env: unknown, prefix: string, files: { path: string; bytes: string | Uint8Array }[]): Promise<void>;
 }
 
 async function workerModules(): Promise<WorkerModules> {
@@ -31,7 +32,8 @@ async function workerModules(): Promise<WorkerModules> {
     worker: index.default as WorkerModules['worker'],
     fakeBucket: bucket.fakeBucket as WorkerModules['fakeBucket'],
     siteKey: apps.siteKey as WorkerModules['siteKey'],
-    storeFiles: apps.storeFiles as WorkerModules['storeFiles'],
+    writeFiles: apps.writeFiles as WorkerModules['writeFiles'],
+    versionPrefix: apps.versionPrefix as WorkerModules['versionPrefix'],
   };
 }
 
@@ -59,7 +61,7 @@ export async function serveDeployed(
     answer?: (url: URL) => { contentType: string; body: string } | undefined;
   },
 ): Promise<Served> {
-  const { worker, fakeBucket, siteKey, storeFiles } = await workerModules();
+  const { worker, fakeBucket, siteKey, versionPrefix, writeFiles } = await workerModules();
   const assets: Fetcher = {
     fetch: (request) => {
       const url = new URL(request.url);
@@ -69,8 +71,8 @@ export async function serveDeployed(
   const bucket = fakeBucket(100);
   const env = { APPS: bucket, ASSETS: assets };
   const label = new URL(options.appOrigin).hostname.split('.')[0]!;
-  await bucket.put(siteKey(label), JSON.stringify(options.site));
-  await storeFiles(env, label, options.files.map((f) => ({ path: f.path, bytes: typeof f.content === 'string' ? f.content : new Uint8Array(f.content) })));
+  await bucket.put(siteKey(label), JSON.stringify({ ...options.site, version: 'test' }));
+  await writeFiles(env, versionPrefix(label, 'test'), options.files.map((f) => ({ path: f.path, bytes: typeof f.content === 'string' ? f.content : new Uint8Array(f.content) })));
 
   const served: Served = { errors: [], libraries: [] };
   page.on('console', (m) => {
