@@ -20,7 +20,7 @@ import { validate } from "./validate";
 import type { WorklistItem, WorklistSnapshot } from "./worklist";
 
 /** The version this build writes and reads. */
-export const RECORD_VERSION = 2;
+export const RECORD_VERSION = 3;
 
 /** The engine's bookkeeping: everything of the snapshot but the document. */
 export interface Bookkeeping {
@@ -61,11 +61,37 @@ export type UpgradeStep = (older: Record<string, unknown>) => Record<string, unk
 
 /**
  * The chain, keyed by the version each step upgrades from. Version 2 adds `generated`, the
- * last build; a version-1 record was never generated, so the step leaves it out.
+ * last build; a version-1 record was never generated, so the step leaves it out. Version 3
+ * drops the built-in kind "text" (build-log entry 73): a piece saved with it held no words,
+ * so it loses its kind; the incomplete list then says how it shows is not chosen, and its
+ * fix asks the question again. The last build keeps it, as it was built.
  */
 export const UPGRADES: Readonly<Record<number, UpgradeStep>> = {
   1: (older) => ({ ...older }),
+  2: (older) => withoutTextKind(older),
 };
+
+/** A version-2 record with the kind "text" taken off each piece that has it. */
+function withoutTextKind(older: Record<string, unknown>): Record<string, unknown> {
+  const record = structuredClone(older);
+  dropTextKind(record.document);
+  return record;
+}
+
+/**
+ * Takes the kind "text" off each piece of a document that has it, in place: such a piece
+ * held no words, so it is left with no kind (build-log entry 73). For a
+ * saved record's upgrade and for a document opened from a file written before the change.
+ */
+export function dropTextKind(document: unknown): void {
+  const components = (document as { components?: unknown } | undefined)?.components;
+  if (!Array.isArray(components)) return;
+  for (const c of components as Record<string, unknown>[]) {
+    if (c?.componentType !== "text") continue;
+    delete c.componentType;
+    delete c.origin;
+  }
+}
 
 /** The version a build reads and the steps that bring an older record up to it. */
 export interface Chain {

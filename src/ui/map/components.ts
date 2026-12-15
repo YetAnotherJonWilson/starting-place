@@ -32,7 +32,7 @@ const bar = (cls: string, width: number): HTMLElement => {
   return b;
 };
 
-/** The picture's kind: a built-in kind, written content, an open component, or none yet. */
+/** The picture's kind: a built-in kind, text, an open component, or none yet. */
 export function pictureKind(c: Component): string {
   if (c.contentNodes !== undefined) return "content";
   if (c.inlayComponentRef !== undefined) return "inlay";
@@ -49,7 +49,6 @@ const KIND_WORDS: Record<string, string> = {
   image: "image",
   gallery: "gallery",
   menu: "menu",
-  text: "text",
   checklist: "checklist",
   search: "search box",
   filter: "filter",
@@ -58,7 +57,7 @@ const KIND_WORDS: Record<string, string> = {
   direct: "direct link",
   open: "described in your words",
   group: "group",
-  content: "written content",
+  content: "text",
   inlay: "Inlay component",
   none: "look not chosen yet",
 };
@@ -132,8 +131,6 @@ function body(kind: string): HTMLElement[] {
       mn.append(el("i"), el("i"), el("i"));
       return [mn];
     }
-    case "text":
-      return [bar("tx", 90), bar("tx", 75), bar("tx", 85), bar("tx", 40)];
     case "forward-back": {
       const pg = el("div", "pg");
       pg.append(el("i", undefined, "‹"), bar("", 40), el("i", undefined, "›"));

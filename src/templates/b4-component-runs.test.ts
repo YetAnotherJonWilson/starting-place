@@ -308,7 +308,8 @@ describe("T12: how a component looks and works", () => {
     });
     const tiles = tilesOf(card);
     expect(tiles.tiles.map((t) => t.label)).toEqual(["List", "Detail", "Form", "Table", "Card", "Image", "Gallery", "Menu", "Text", "Checklist", "Search box", "Filter", "Calendar", "Forward / back", "Direct"]);
-    // A component with saved information is not offered written content.
+    // A component with saved information is not offered text.
+    expect(tiles.tiles.find((t) => t.label === "Text")).toMatchObject({ secondLine: "for a piece that shows no data", disabled: true, value: null });
     expect(tiles.after.flatMap((s) => s.options.map((o) => o.label))).toEqual(["An Inlay component", "Something not covered yet"]);
   });
 
@@ -476,7 +477,7 @@ describe("T12: how a component looks and works", () => {
     expect(c?.bindings.union).toEqual({ memberTypeIds: ["dt-a", "dt-b"], renderBy: "when" });
   });
 
-  it("written content, for a piece with no saved information: blocks in order", () => {
+  it("text, for a piece with no saved information: blocks in order", () => {
     const driver = through([
       ...OPENING,
       { id: "a1", text: "Explain how ticking off works" },
@@ -488,7 +489,10 @@ describe("T12: how a component looks and works", () => {
     accept(driver, []);
     expect(driver.question()?.templateId).toBe("T12");
     const content = { realization: { realization: "contentNodes" } };
-    expect(tilesOf(cardAfter(driver)).after[1]!.options.map((o) => o.label)).toEqual(["Written content", "Something not covered yet"]);
+    const tiles = tilesOf(cardAfter(driver));
+    expect(tiles.tiles.find((t) => t.label === "Text")).toMatchObject({ secondLine: "headings, paragraphs, pictures and media", value: content.realization });
+    expect(tiles.tiles.find((t) => t.label === "Text")?.disabled).toBeFalsy();
+    expect(tiles.after.flatMap((s) => s.options.map((o) => o.label))).toEqual(["An Inlay component", "Something not covered yet"]);
     const blocks = {
       blocks: [
         { entry: "block", text: "Ticking off", type: "heading" },
@@ -497,7 +501,7 @@ describe("T12: how a component looks and works", () => {
       ],
     };
     expect(cardAfter(driver, [content])).toMatchObject({ step: "content" });
-    expect(cardAfter(driver, [content, blocks]).prompt).toBe("“How ticking off works” will be written content: 3 blocks.");
+    expect(cardAfter(driver, [content, blocks]).prompt).toBe("“How ticking off works” will be text: 3 blocks.");
     accept(driver, [content, blocks, { fit: "fits" }]);
     expect(driver.state().snapshot.doc.components[0]?.contentNodes).toEqual([
       { type: "heading", text: "Ticking off" },

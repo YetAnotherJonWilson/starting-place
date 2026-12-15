@@ -68,7 +68,6 @@ const COMPONENT_TYPES = [
   "table",
   "card",
   "menu",
-  "text",
   "checklist",
   "image",
   "gallery",
@@ -1050,7 +1049,7 @@ export function validate(doc: unknown, known: { inlayDefinitions?: ReadonlyMap<s
 
     // Rule 91: a component's `inputs` sit not on a component realized by `contentNodes`.
     if (has(component, "inputs") && has(component, "contentNodes")) {
-      bad([...p, "inputs"], `${who} is made of written content, so it takes no inputs.`);
+      bad([...p, "inputs"], `${who} is text, so it takes no inputs.`);
     }
     checkInputs(component, p, who.replace(/^The /, "the "));
     // Rule 78: a component's `inputs` pass the same checks as a read's, and a name may not

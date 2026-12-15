@@ -648,7 +648,6 @@ export type ComponentType =
   | "table"
   | "card"
   | "menu"
-  | "text"
   | "checklist"
   /** One record's picture, large (ruled 2026-12-04, build-log entry 64). */
   | "image"

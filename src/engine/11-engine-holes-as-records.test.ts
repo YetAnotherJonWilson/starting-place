@@ -124,7 +124,7 @@ describe("task 11: each hole is a record with its path and the schema's sentence
     doc.views[0]!.componentIds.push("c-bare");
     expect(holesOf(doc)).toEqual([hole(5, ["components", 1])]);
     for (const realization of [
-      { componentType: "text" as const },
+      { componentType: "detail" as const },
       { inlayComponentRef: "at://did:web:inlay.example/com.example.component/x" },
       { contentNodes: [{ type: "paragraph" as const, text: "Hello." }] },
     ]) {

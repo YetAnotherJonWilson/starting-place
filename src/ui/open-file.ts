@@ -17,7 +17,7 @@ import { FILE_WORDS } from "../templates/file-words";
 import { openDocument } from "../engine/door";
 import type { Engine } from "../engine/engine";
 import { Refusal } from "../engine/problems";
-import { loadRecord } from "../engine/record";
+import { dropTextKind, loadRecord } from "../engine/record";
 import { slugOf as fileName } from "./slug";
 
 /** A file read: the engine it starts, or the reasons it will not open. */
@@ -54,6 +54,8 @@ export function openFileText(text: string): OpenFileResult {
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed) || !("appspec" in parsed)) {
     return { opened: false, reasons: [FILE_WORDS.notAppSpec] };
   }
+  // A document written before "text" left the built-in kinds opens with those pieces' kind unchosen.
+  dropTextKind(parsed);
   try {
     return { opened: true, engine: openDocument(parsed) };
   } catch (e) {

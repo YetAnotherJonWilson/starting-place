@@ -1,7 +1,8 @@
 /**
  * Stage 2 task B: the saved record (`builder/ui-spec.md` § 3 item 5; build-log entry 16,
  * in appspec-design): the document under one field, the bookkeeping under another,
- * `version: 1` on the record, an upgrade chain, and a newer record refused.
+ * `version: 1` on the record, an upgrade chain, and a newer record refused. Version 3 drops
+ * the built-in kind "text" (build-log entry 73).
  */
 
 import { readdirSync, readFileSync } from "node:fs";
@@ -28,13 +29,13 @@ const states = readdirSync(statesDir)
 const stored = (r: SavedRecord): unknown => JSON.parse(JSON.stringify(r));
 
 describe("the saved record", () => {
-  it("holds the document under one field and the bookkeeping under another, at version 2", () => {
+  it("holds the document under one field and the bookkeeping under another, at version 3", () => {
     const engine = Engine.start();
     engine.nextQuestion();
     const record = saveRecord(engine);
-    expect(RECORD_VERSION).toBe(2);
+    expect(RECORD_VERSION).toBe(3);
     expect(Object.keys(record).sort()).toEqual(["bookkeeping", "document", "version"]);
-    expect(record.version).toBe(2);
+    expect(record.version).toBe(3);
     expect(record.document).toEqual(engine.doc);
     expect(record.document.appspec).toBe("0");
     expect(Object.keys(record.bookkeeping).sort()).toEqual(["current", "session", "worklist"]);
@@ -83,8 +84,30 @@ describe("the saved record", () => {
     expect(result.engine.pending.some((i) => i.templateId === "T6")).toBe(false);
   });
 
-  it("has one upgrade step, from version 1, the version before the last build was kept", () => {
-    expect(Object.keys(UPGRADES)).toEqual(["1"]);
+  it("has two upgrade steps: from version 1, before the last build was kept, and from version 2, before “text” left the kinds", () => {
+    expect(Object.keys(UPGRADES)).toEqual(["1", "2"]);
+  });
+
+  it("upgrades a version-2 piece of kind “text” to a piece whose look is not chosen, asked again from the incomplete list", () => {
+    const done = states.find(([n]) => n === "q-grocery-done.state.json")![1];
+    const record = stored(saveRecord(Engine.load(done))) as SavedRecord;
+    const piece = record.document.components[0]!;
+    for (const key of ["componentType", "inlayComponentRef", "contentNodes", "componentConfig"] as const) delete piece[key];
+    Object.assign(piece, { componentType: "text", origin: "first-party" });
+    record.bookkeeping.session.asked.push(`T12:${piece.id}`);
+    // Version 3 refuses the kind outright.
+    expect(openRecord(record).opened).toBe(false);
+    const result = loadRecord({ ...record, version: 2 });
+    if (!result.opened) throw new Error(result.problems.map((p) => p.sentence).join("\n"));
+    expect(result.upgradedFrom).toBe(2);
+    const upgraded = result.engine.doc.components.find((c) => c.id === piece.id)!;
+    expect(upgraded.componentType).toBeUndefined();
+    expect(upgraded.origin).toBeUndefined();
+    // The incomplete list reports it, and its fix asks the question again.
+    const at = result.engine.doc.components.indexOf(upgraded);
+    expect(result.engine.holes().map((h) => h.path)).toContainEqual(["components", at]);
+    expect(result.engine.reask("T12", piece.id)).toBe(true);
+    expect(result.engine.nextQuestion()).toMatchObject({ templateId: "T12", target: piece.id });
   });
 
   it("upgrades an older record step by step, each step from its own version", () => {

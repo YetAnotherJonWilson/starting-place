@@ -52,6 +52,17 @@ describe("Open a file", () => {
     expect(result.engine.nextQuestion()?.templateId).toBe("T6");
   });
 
+  test("an export with a piece of the old kind “text” opens with that piece's look not chosen, asked next", () => {
+    const doc = structuredClone(finished.doc);
+    const piece = doc.components[0]!;
+    for (const key of ["componentType", "inlayComponentRef", "contentNodes", "componentConfig"] as const) delete piece[key];
+    Object.assign(piece, { componentType: "text", origin: "first-party" });
+    const result = openFileText(JSON.stringify(doc));
+    if (!result.opened) throw new Error(result.reasons.join(" "));
+    expect(result.engine.doc.components[0]!.componentType).toBeUndefined();
+    expect(result.engine.nextQuestion()).toMatchObject({ templateId: "T12", target: piece.id });
+  });
+
   test("a saved record opens as it was saved", () => {
     const record = saveRecord(Engine.load(partway));
     const result = openFileText(JSON.stringify(record));

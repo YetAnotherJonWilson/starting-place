@@ -33,7 +33,7 @@ describe("the record's last build", () => {
     const engine = Engine.start();
     expect("generated" in saveRecord(engine)).toBe(false);
     const record = stored(recordOf(engine.save(), BUILD)) as SavedRecord;
-    expect(record.version).toBe(2);
+    expect(record.version).toBe(3);
     const opened = loadRecord(record);
     expect(opened.opened && opened.generated).toEqual(BUILD);
   });
@@ -41,7 +41,7 @@ describe("the record's last build", () => {
   it("upgrades a version-1 record, which was never generated", () => {
     const v1 = { ...(stored(saveRecord(Engine.start())) as SavedRecord), version: 1 };
     const result = openRecord(v1);
-    expect(result).toMatchObject({ opened: true, upgradedFrom: 1, record: { version: 2 } });
+    expect(result).toMatchObject({ opened: true, upgradedFrom: 1, record: { version: 3 } });
     expect(result.opened && "generated" in result.record).toBe(false);
   });
 

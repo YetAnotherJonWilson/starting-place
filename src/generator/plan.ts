@@ -225,7 +225,6 @@ function planComponent(
   if (type === "search") return placeholder(NOT_BUILT);
   // So is a filter (`linkFilters`).
   if (type === "filter") return placeholder(NOT_BUILT);
-  if (type === "text") return { ...base, kind: "text" };
   if (type === "menu" || type === "forward-back" || type === "direct") {
     return c.bindings.nav ? { ...base, kind: type, nav: c.bindings.nav } : { ...base, kind: type };
   }

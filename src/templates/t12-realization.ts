@@ -97,8 +97,14 @@ export type T12Answer =
       lexiconFieldPicks?: LexiconFieldPick[];
     } & WithInputs);
 
-/** The fifteen building blocks, offered by name. */
-const BUILDING_BLOCKS = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "filter", "calendar", "forward-back", "direct"];
+/**
+ * The tiles, in order: the building blocks, and "text", the tile for composed content, which
+ * is no building block (build-log entry 73).
+ */
+const TILES = ["list", "detail", "form", "table", "card", "image", "gallery", "menu", "text", "checklist", "search", "filter", "calendar", "forward-back", "direct"];
+
+/** The fourteen building blocks, offered by name. */
+const BUILDING_BLOCKS = TILES.filter((kind) => kind !== "text");
 
 /** The choices offered: each building block, then the three other realizations. */
 const T12_CHOICES: Choice[] = [
@@ -130,7 +136,7 @@ const KIND_WORDS: Record<string, [string, string]> = {
   image: ["Image", "one record’s picture, large"],
   gallery: ["Gallery", "every record’s picture, in a grid"],
   menu: ["Menu", "links to views"],
-  text: ["Text", "a written block"],
+  text: ["Text", "headings, paragraphs, pictures and media"],
   checklist: ["Checklist", "rows you tick off"],
   search: ["Search box", "type words to narrow a list"],
   filter: ["Filter", "pick a value to narrow a list"],
@@ -259,8 +265,13 @@ function realizationCard(m: T12Moment): Card {
   const fits = checklistFits(m);
   const pictured = pictureFits(m);
   const dated = calendarFits(m);
-  const tiles: ChoiceOption[] = BUILDING_BLOCKS.map((componentType) => {
+  const tiles: ChoiceOption[] = TILES.map((componentType) => {
     const [label, secondLine] = KIND_WORDS[componentType] ?? [componentType, ""];
+    // Text is composed content, for a piece that shows no saved information (DQ-46).
+    if (componentType === "text") {
+      if (m.types.length > 0) return { label, secondLine: "for a piece that shows no data", value: null, disabled: true };
+      return { label, secondLine, value: { realization: "contentNodes" } };
+    }
     if (componentType === "checklist" && !fits) {
       return { label, secondLine: "needs a text field and a yes-or-no field", value: null, disabled: true };
     }
@@ -281,11 +292,6 @@ function realizationCard(m: T12Moment): Card {
     }
     return { label, secondLine, value: { realization: "componentType", componentType } };
   });
-  // Composed content is for a piece that shows no saved information (DQ-46).
-  const content: ChoiceOption[] =
-    m.types.length === 0
-      ? [{ label: "Written content", secondLine: "headings, paragraphs, pictures and media, in order", value: { realization: "contentNodes" } }]
-      : [];
   return card(m, "realization", "Realization", `How should “${m.name}” be shown?`, [
     {
       kind: "tiles",
@@ -300,7 +306,6 @@ function realizationCard(m: T12Moment): Card {
         },
         {
           options: [
-            ...content,
             {
               label: "Something not covered yet",
               secondLine: "describe it in your words; the generator leaves a marked gap",
@@ -819,7 +824,7 @@ function t12Run(ctx: RunContext, sofar: readonly CardAnswer[]): RunStep<T12Answe
     if (blocks === undefined) return { card: contentCard(m) };
     if (given[2]?.fit === undefined) {
       const n = blocks.length;
-      return { card: confirmCard(m, `“${m.name}” will be written content: ${n} ${n === 1 ? "block" : "blocks"}.`) };
+      return { card: confirmCard(m, `“${m.name}” will be text: ${n} ${n === 1 ? "block" : "blocks"}.`) };
     }
     return { done: { realization: "contentNodes", contentNodes: blocksFrom(blocks) } };
   }
