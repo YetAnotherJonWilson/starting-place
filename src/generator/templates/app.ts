@@ -343,8 +343,8 @@ export function showStatus(elementId: string, message: string, isError: boolean 
 export function showStatusIn(statusEl: HTMLElement, message: string, isError: boolean = false): void {
   statusEl.textContent = message;
   statusEl.hidden = false;
-  statusEl.classList.toggle('alert-error', isError);
-  statusEl.classList.toggle('alert-info', !isError);
+  if (isError) statusEl.dataset.variant = 'destructive';
+  else delete statusEl.dataset.variant;
 }
 
 export function createButton(
@@ -355,7 +355,8 @@ export function createButton(
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = label;
-  button.className = \`btn \${variant === 'primary' ? 'btn-primary' : variant === 'danger' ? 'btn-error' : 'btn-soft'}\`;
+  button.className = 'btn';
+  button.dataset.variant = variant === 'primary' ? 'primary' : variant === 'danger' ? 'destructive' : 'secondary';
   button.addEventListener('click', onClick);
   return button;
 }
@@ -436,7 +437,7 @@ export function renderPart(container: HTMLElement, render: RenderPart, ctx: View
 
 /** A part with no code yet: its name, and a line about it. */
 export function renderPlaceholder(container: HTMLElement, name: string, message: string): void {
-  container.classList.add('app-component-placeholder', 'card', 'card-dash');
+  container.classList.add('app-component-placeholder', 'card');
   const heading = document.createElement('h3');
   heading.textContent = name;
   const note = document.createElement('p');
@@ -697,7 +698,7 @@ function labeled(field: FieldInfo, control: HTMLElement): HTMLLabelElement {
 function textInput(type: string = 'text'): HTMLInputElement {
   const input = document.createElement('input');
   input.type = type;
-  input.className = type === 'file' ? 'file-input' : 'input';
+  input.className = 'input';
   return input;
 }
 
@@ -713,7 +714,6 @@ function fieldsetOf(legendText: string): HTMLFieldSetElement {
   const fieldset = document.createElement('fieldset');
   fieldset.className = 'fieldset';
   const legend = document.createElement('legend');
-  legend.className = 'fieldset-legend';
   legend.textContent = legendText;
   fieldset.appendChild(legend);
   return fieldset;
@@ -763,7 +763,7 @@ export function fieldInput(field: FieldInfo, current: unknown): FieldInput {
     case 'yes-no': {
       const input = document.createElement('input');
       input.type = 'checkbox';
-      input.className = 'checkbox';
+      input.className = 'input';
       input.checked = current === true;
       const label = document.createElement('label');
       label.className = 'form-check';

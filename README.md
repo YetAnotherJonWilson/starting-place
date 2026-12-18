@@ -45,6 +45,8 @@ https://github.com/YetAnotherJonWilson/appspec-design.
 - `npm run test:browser` — Playwright, every `*.spec.ts` under `e2e/`, in the three browsers
 - `npm run check:imports` — fails when a file under `src/engine/`, `src/templates/`,
   `src/types/` or `src/driver/` imports from `src/ui/`
+- `npm run basecoat` — compiles the stylesheet built apps carry, from Basecoat; run it when
+  Basecoat is updated or a built-in starts using another of its pieces, and commit the result
 - `npm run wizard -- <command> session.json` — the headless-driver CLI (`docs/driving.md`)
 
 ## Structure

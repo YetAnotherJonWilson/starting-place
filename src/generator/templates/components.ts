@@ -220,7 +220,7 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
 
   const label = opens
     ? `    const label = document.createElement('a');
-    label.className = 'record-open link link-primary';
+    label.className = 'record-open';
     label.href = ctx.router.href(OPENS_VIEW, record);
     label.textContent = recordLabel(info, record);`
     : `    const label = document.createElement('span');
@@ -230,14 +230,14 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
   let draw: string;
   if (p.kind === "list") {
     draw = `    const list = document.createElement('ul');
-    list.className = 'list record-list';
+    list.className = 'item-group record-list';
     for (const { key, record } of rows) {
       const info = TYPES[key];
       const item = document.createElement('li');
-      item.className = 'list-row record-list-item';
+      item.className = 'item record-list-item';
       const thumb = recordThumb(info, record);
       if (thumb) item.appendChild(thumb);
-      const text = document.createElement('div');
+      const text = document.createElement('section');
   ${label.replace(/\n/g, "\n  ")}
       text.appendChild(label);
       const summary = recordSummary(info, record);
@@ -288,15 +288,15 @@ function recordsTs(plan: ProjectPlan, p: ComponentPlan): string {
     for (const { key, record } of rows) {
       const info = TYPES[key];
       const card = document.createElement('article');
-      card.className = 'card card-border record-card';
-      const body = document.createElement('div');
-      body.className = 'card-body';
+      card.className = 'card record-card';
+      const top = document.createElement('header');
       const heading = document.createElement('h3');
-      heading.className = 'card-title';
   ${label.replace(/\n/g, "\n  ")}
       heading.appendChild(label);
-      body.append(heading, recordFields(info, record));
-      card.appendChild(body);
+      top.appendChild(heading);
+      const body = document.createElement('section');
+      body.appendChild(recordFields(info, record));
+      card.append(top, body);
       cards.appendChild(card);
     }
     container.replaceChildren(cards);`;
@@ -361,9 +361,9 @@ ${recordsShownFn(plan, p)}
 
 export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   const list = document.createElement('ul');
-  list.className = 'list checklist-list';
+  list.className = 'item-group checklist-list';
   const status = document.createElement('div');
-  status.className = 'status alert alert-info';
+  status.className = 'status alert';
   status.setAttribute('role', 'status');
   status.hidden = true;
   container.append(list, status);
@@ -380,11 +380,11 @@ ${rowsLines(p, "list")}
         const checked = record.value[CHECKED_FIELD] === CHECKED;
         const label = String(record.value[LABEL_FIELD] ?? '');
         const item = document.createElement('li');
-        item.className = checked ? 'list-row checklist-item checklist-item-checked' : 'list-row checklist-item';
+        item.className = checked ? 'item checklist-item checklist-item-checked' : 'item checklist-item';
 
         const box = document.createElement('input');
         box.type = 'checkbox';
-        box.className = 'checkbox checkbox-primary';
+        box.className = 'input';
         box.id = \`${p.fn}-\${i}\`;
         box.checked = checked;
         box.addEventListener('change', async () => {
@@ -398,13 +398,15 @@ ${rowsLines(p, "list")}
         });
 
         const text = document.createElement('label');
-        text.className = 'checklist-item-label list-col-grow';
+        text.className = 'checklist-item-label';
         text.htmlFor = box.id;
         text.textContent = label;
 
         const remove = document.createElement('button');
         remove.type = 'button';
-        remove.className = 'btn btn-ghost btn-sm checklist-delete-btn';
+        remove.className = 'btn checklist-delete-btn';
+        remove.dataset.variant = 'ghost';
+        remove.dataset.size = 'sm';
         remove.textContent = 'Delete';
         remove.setAttribute('aria-label', \`Delete \${label}\`);
         remove.addEventListener('click', async () => {
@@ -466,7 +468,7 @@ ${fixedLines}
   const fieldsEl = document.createElement('div');
   fieldsEl.className = 'form-fields';
   const status = document.createElement('div');
-  status.className = 'status alert alert-info';
+  status.className = 'status alert';
   status.setAttribute('role', 'status');
   status.hidden = true;
 
@@ -483,7 +485,7 @@ ${fixedLines}
   buttons.className = 'form-buttons';
   const save = document.createElement('button');
   save.type = 'submit';
-  save.className = 'btn btn-primary';
+  save.className = 'btn';
   save.textContent = 'Save';
   buttons.appendChild(save);
 ${
@@ -573,14 +575,14 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
       return;
     }
     const card = document.createElement('article');
-    card.className = 'card card-border record-detail';
-    const body = document.createElement('div');
-    body.className = 'card-body';
+    card.className = 'card record-detail';
+    const top = document.createElement('header');
     const heading = document.createElement('h3');
-    heading.className = 'card-title';
     heading.textContent = recordLabel(info, record);
-    body.append(heading, recordFields(info, record));
-    card.appendChild(body);
+    top.appendChild(heading);
+    const body = document.createElement('section');
+    body.appendChild(recordFields(info, record));
+    card.append(top, body);
     container.replaceChildren(card);
   };
   draw();
@@ -694,7 +696,7 @@ function calendarTs(plan: ProjectPlan, p: ComponentPlan): string {
   const narrowed = p.searched || p.filtered;
   const entry = opens
     ? `        const link = document.createElement('a');
-        link.className = 'link link-primary';
+        link.className = 'text-link';
         link.href = ctx.router.href(OPENS_VIEW, record);
         link.textContent = labelOf(key, record);
         item.appendChild(link);`
@@ -758,7 +760,9 @@ function nothingNote(): HTMLElement {
 function navButton(text: string, onClick: () => void): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'btn btn-sm';
+  button.className = 'btn';
+  button.dataset.variant = 'outline';
+  button.dataset.size = 'sm';
   button.textContent = text;
   button.addEventListener('click', onClick);
   return button;
@@ -992,17 +996,18 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   const nav = document.createElement('nav');
   nav.setAttribute('aria-label', ${lit(shortName(p.component.name))});
   const list = document.createElement('ul');
-  list.className = 'menu menu-horizontal nav-menu';
+  list.className = 'nav-menu';
 
   ITEMS.forEach((item) => {
     const entry = document.createElement('li');
     const link = document.createElement('a');
     link.href = ctx.router.href(item.viewId);
-    link.className = 'nav-menu-item';
+    link.className = 'btn nav-menu-item';
+    link.dataset.variant = 'ghost';
     link.textContent = item.label;
     if (item.viewId === ctx.viewId) {
       link.setAttribute('aria-current', 'page');
-      link.classList.add('menu-active');
+      link.dataset.variant = 'secondary';
     }
     entry.appendChild(link);
     list.appendChild(entry);
@@ -1039,7 +1044,8 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
     if (!viewId) return document.createElement('span');
     const link = document.createElement('a');
     link.href = ctx.router.href(viewId);
-    link.className = 'btn btn-soft nav-menu-item';
+    link.className = 'btn nav-menu-item';
+    link.dataset.variant = 'secondary';
     link.textContent = label;
     return link;
   };
@@ -1066,12 +1072,13 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
   const nav = document.createElement('nav');
   nav.setAttribute('aria-label', ${lit(shortName(p.component.name))});
   const list = document.createElement('ul');
-  list.className = 'menu menu-horizontal nav-menu';
+  list.className = 'nav-menu';
   for (const link of here) {
     const entry = document.createElement('li');
     const a = document.createElement('a');
     a.href = ctx.router.href(link.toViewId);
-    a.className = 'nav-menu-item';
+    a.className = 'btn nav-menu-item';
+    a.dataset.variant = 'ghost';
     a.textContent = link.label;
     entry.appendChild(a);
     list.appendChild(entry);
@@ -1127,7 +1134,7 @@ export function ${p.fn}(container: HTMLElement, _ctx: ViewContext): void {
       }
       default: {
         const el = document.createElement(node.type === 'paragraph' ? 'p' : 'div');
-        if (node.type === 'infoBox') el.className = 'content-info-box alert alert-info';
+        if (node.type === 'infoBox') el.className = 'content-info-box alert';
         else if (node.type === 'banner') el.className = 'content-banner alert';
         else if (node.type !== 'paragraph') el.className = \`content-\${node.type}\`;
         el.textContent = node.text;
@@ -1200,14 +1207,15 @@ export function ${p.fn}(container: HTMLElement, ctx: ViewContext): void {
     for (const button of buttons) {
       const on = button === picked;
       button.setAttribute('aria-pressed', String(on));
-      button.classList.toggle('btn-primary', on);
+      button.dataset.variant = on ? 'primary' : 'outline';
     }
     setFilter(TARGET, value);
   };
   for (const value of [null, ...VALUES]) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'btn btn-sm';
+    button.className = 'btn';
+    button.dataset.size = 'sm';
     button.textContent = value ?? 'All';
     button.addEventListener('click', () => pick(value, button));
     buttons.push(button);

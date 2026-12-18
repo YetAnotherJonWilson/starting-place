@@ -28,7 +28,8 @@ atEachWidth(() => {
     const spec = JSON.parse(readFileSync(join(import.meta.dirname, '../fixtures/01-grocery-list-single-user.appspec.json'), 'utf8')) as AppSpec;
     const copy = await deployedCopy(sourceProject(spec, { handle: 'alice.example.com' }), WIZARD);
     // The real stylesheet, so the scan at the end checks the app's own look (triage B12).
-    expect(String(copy.find((f) => f.path === 'daisyui.css')?.content)).toMatch(/^\/\* daisyUI/);
+    expect(String(copy.find((f) => f.path === 'basecoat.css')?.content)).toMatch(/^\/\* Basecoat/);
+    expect(String(copy.find((f) => f.path === 'theme.css')?.content)).toContain('--primary: oklch(0.379 0.146 265.522);');
     const metadata: string[] = [];
     page.on('response', (r) => {
       if (r.url() === `${APP}/client-metadata.json`) metadata.push(String(r.status()));

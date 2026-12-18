@@ -1,0 +1,41 @@
+{
+  "$description": "A built app's default theme (ruled 2026-12-17): Basecoat's Vega style with shadcn's Slate grays, turned toward navy; light only. Design Tokens Community Group format. Generate writes these into the app's theme.css. The palette holds Tailwind 4's values by name; the theme's tokens point at them.",
+  "palette": {
+    "$type": "color",
+    "white": { "$value": { "colorSpace": "oklch", "components": [1, 0, 0] } },
+    "slate-500": { "$value": { "colorSpace": "oklch", "components": [0.554, 0.046, 257.417] } },
+    "slate-600": { "$value": { "colorSpace": "oklch", "components": [0.446, 0.043, 257.281] } },
+    "slate-950": { "$value": { "colorSpace": "oklch", "components": [0.129, 0.042, 264.695] } },
+    "blue-50": { "$value": { "colorSpace": "oklch", "components": [0.97, 0.014, 254.604] } },
+    "blue-100": { "$value": { "colorSpace": "oklch", "components": [0.932, 0.032, 255.585] } },
+    "blue-600": { "$value": { "colorSpace": "oklch", "components": [0.546, 0.245, 262.881] } },
+    "blue-900": { "$value": { "colorSpace": "oklch", "components": [0.379, 0.146, 265.522] } },
+    "red-600": { "$value": { "colorSpace": "oklch", "components": [0.577, 0.245, 27.325] } }
+  },
+  "color": {
+    "$type": "color",
+    "background": { "$value": "{palette.white}", "$description": "The page" },
+    "foreground": { "$value": "{palette.slate-950}", "$description": "Text on the page" },
+    "card": { "$value": "{palette.white}" },
+    "card-foreground": { "$value": "{palette.slate-950}" },
+    "popover": { "$value": "{palette.white}", "$description": "Menus" },
+    "popover-foreground": { "$value": "{palette.slate-950}" },
+    "primary": { "$value": "{palette.blue-900}", "$description": "Main buttons, badges, checkboxes and switches" },
+    "primary-foreground": { "$value": "{palette.blue-50}" },
+    "secondary": { "$value": "{palette.blue-50}", "$description": "Secondary buttons" },
+    "secondary-foreground": { "$value": "{palette.blue-900}" },
+    "muted": { "$value": "{palette.blue-50}", "$description": "Pale surfaces" },
+    "muted-foreground": { "$value": "{palette.slate-600}", "$description": "Quieter text" },
+    "accent": { "$value": "{palette.blue-50}", "$description": "Tabs and highlighted rows" },
+    "accent-foreground": { "$value": "{palette.blue-900}" },
+    "destructive": { "$value": "{palette.red-600}" },
+    "border": { "$value": "{palette.blue-100}" },
+    "input": { "$value": "{palette.slate-500}", "$description": "Outlines of text fields, dropdowns and checkboxes" },
+    "ring": { "$value": "{palette.blue-600}", "$description": "The focus ring" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$value": { "value": 0.625, "unit": "rem" },
+    "$description": "Corner rounding; Basecoat derives its smaller and larger corners from it"
+  }
+}

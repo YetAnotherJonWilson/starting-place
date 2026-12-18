@@ -16,15 +16,20 @@
     "check:imports": "node scripts/check-imports.mjs",
     "check": "npm run typecheck && npm test && npm run test:browser && npm run check:imports",
     "wizard": "vite-node src/driver/main.ts --",
-    "states": "vite-node scripts/make-states.ts"
+    "states": "vite-node scripts/make-states.ts",
+    "basecoat": "node scripts/build-basecoat.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@cloudflare/vite-plugin": "^1.70.2",
     "@cloudflare/workers-types": "^5.20261129.1",
     "@playwright/test": "^1.65.1",
+    "@tailwindcss/cli": "^4.3.5",
     "@types/node": "^26.1.1",
+    "basecoat-css": "^1.4.7",
     "jsdom": "^29.1.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.2",
     "vite": "^7.3.8",
     "vite-node": "^5.3.0",

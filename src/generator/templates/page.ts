@@ -4,8 +4,10 @@
  * stylesheet is the old one (entry 40 point 10: no design framework choice), with the rules
  * the new components need.
  *
- * The look is daisyUI's (trial): its component classes on the markup, a theme named by the page's
- * `data-theme`, and `styles.css` holding only layout and what daisyUI leaves to Tailwind's utilities.
+ * The look is Basecoat's (`notes/component-builder.md`, piece 1, in appspec-design): its classes
+ * and its `data-variant` and `data-size` attributes on the markup, in `basecoat.css`, compiled once
+ * per wizard release; the colors and sizes in `theme.css`, written by Generate from the app's
+ * design tokens; and `styles.css` holding only layout and what Basecoat leaves to the page.
  *
  * `indexHtml` writes the page for either list: the source project loads `./src/main.ts`; the
  * deployed copy loads `./src/main.js` and carries an import map and its root as the base.
@@ -13,14 +15,11 @@
 
 /// <reference types="vite/client" />
 import { escapeHtml } from "../code";
-import daisyui from "./daisyui.css?raw";
+import basecoat from "./basecoat.css?raw";
 
-/** The theme a new app opens in; any of daisyUI's 35 theme names. */
-export const DEFAULT_THEME = "light";
-
-/** daisyUI's stylesheet, a trimmed copy (its themes, base styles and the components used), the app's own file. */
-export function daisyuiCss(): string {
-  return daisyui;
+/** Basecoat's stylesheet, compiled and trimmed by `npm run basecoat`, the app's own file. */
+export function basecoatCss(): string {
+  return basecoat;
 }
 
 export interface IndexHtmlOptions {
@@ -31,8 +30,6 @@ export interface IndexHtmlOptions {
   importMap?: Record<string, string>;
   /** The deployed copy's base address, its root, so every relative address resolves from there. */
   base?: string;
-  /** The daisyUI theme the page opens in; DEFAULT_THEME when left out. */
-  theme?: string;
 }
 
 export function indexHtml(options: IndexHtmlOptions): string {
@@ -42,12 +39,13 @@ export function indexHtml(options: IndexHtmlOptions): string {
     : "";
   const base = options.base !== undefined ? `    <base href="${escapeHtml(options.base)}" />\n` : "";
   return `<!DOCTYPE html>
-<html lang="en" data-theme="${escapeHtml(options.theme ?? DEFAULT_THEME)}">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${title}</title>
-${base}${importMap}    <link rel="stylesheet" href="./daisyui.css" />
+${base}${importMap}    <link rel="stylesheet" href="./basecoat.css" />
+    <link rel="stylesheet" href="./theme.css" />
     <link rel="stylesheet" href="./styles.css" />
     <script type="module" src="${escapeHtml(options.script)}"></script>
   </head>
@@ -57,7 +55,7 @@ ${base}${importMap}    <link rel="stylesheet" href="./daisyui.css" />
 
       <!-- Loading section (shown during the sign-in return) -->
       <div id="loadingSection" class="loading-section">
-        <span class="loading loading-spinner loading-lg"></span>
+        <span class="spinner" aria-hidden="true"></span>
         <p>Completing sign in...</p>
       </div>
 
@@ -74,9 +72,9 @@ ${base}${importMap}    <link rel="stylesheet" href="./daisyui.css" />
             autocomplete="username"
             required
           />
-          <button type="submit" class="btn btn-primary">Sign In</button>
+          <button type="submit" class="btn">Sign In</button>
         </form>
-        <div id="loginStatus" class="status alert alert-info" role="status" hidden></div>
+        <div id="loginStatus" class="status alert" role="status" hidden></div>
       </div>
 
       <!-- App section (shown after sign-in) -->
@@ -88,11 +86,11 @@ ${base}${importMap}    <link rel="stylesheet" href="./daisyui.css" />
           <div id="userDid" class="user-did"></div>
         </div>
 
-        <div id="appStatus" class="status alert alert-info" role="status" hidden></div>
+        <div id="appStatus" class="status alert" role="status" hidden></div>
 
         <div id="appContent"></div>
 
-        <button id="logoutButton" class="btn btn-outline btn-sm">Sign Out</button>
+        <button id="logoutButton" class="btn" data-variant="outline" data-size="sm">Sign Out</button>
       </div>
     </main>
   </body>
@@ -101,31 +99,32 @@ ${base}${importMap}    <link rel="stylesheet" href="./daisyui.css" />
 }
 
 /**
- * The app's own rules, over daisyUI: the page's layout and spacing, heading sizes (daisyUI's base
- * styles reset them), and the few parts daisyUI has no component for. Colors come from the
- * theme's variables, so every rule follows the theme the page names.
+ * The app's own rules, over Basecoat: the page's layout and spacing, heading sizes (Tailwind's base
+ * styles reset them), and the few parts Basecoat has no piece for. Colors come from the theme's
+ * variables, so every rule follows the app's tokens.
  */
 export function stylesCss(): string {
   return `:root {
-  --color-text-muted: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  --color-text-muted: var(--muted-foreground);
 }
 
 html {
-  background: var(--color-base-200);
+  background: var(--muted);
 }
 
 body {
   max-width: 960px;
   margin: 0 auto;
   padding: 32px 16px;
+  background: none;
 }
 
 .container {
-  background: var(--color-base-100);
+  background: var(--background);
   padding: 32px;
-  border-radius: var(--radius-box);
-  border: var(--border) solid var(--color-base-300);
-  box-shadow: 0 1px 3px color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 
 @media (max-width: 639px) {
@@ -162,7 +161,21 @@ p { margin-bottom: 8px; }
 .loading-section {
   text-align: center;
   padding: 40px 0;
-  color: var(--color-primary);
+  color: var(--primary);
+}
+
+.spinner {
+  display: inline-block;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 3px solid color-mix(in oklab, var(--primary) 25%, transparent);
+  border-block-start-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 .login-form {
@@ -186,8 +199,8 @@ p { margin-bottom: 8px; }
 
 .user-info {
   padding: 12px 16px;
-  background: var(--color-base-200);
-  border-radius: var(--radius-box);
+  background: var(--muted);
+  border-radius: var(--radius);
   margin: 16px 0;
   font-size: 0.9375rem;
 }
@@ -213,12 +226,11 @@ p { margin-bottom: 8px; }
   min-width: 0;
 }
 
-/* Navigation */
+/* Navigation: a row of links, the current one marked */
 .nav-menu {
+  display: flex;
   flex-wrap: wrap;
-  width: 100%;
-  background: var(--color-base-200);
-  border-radius: var(--radius-box);
+  gap: 4px;
   margin-bottom: 20px;
 }
 
@@ -237,7 +249,8 @@ p { margin-bottom: 8px; }
 .app-component-placeholder {
   padding: 20px;
   color: var(--color-text-muted);
-  border-color: color-mix(in oklab, var(--color-base-content) 35%, transparent);
+  border: 1px dashed color-mix(in oklab, var(--foreground) 35%, transparent);
+  box-shadow: none;
 }
 
 .app-component-placeholder h3 {
@@ -267,21 +280,21 @@ p { margin-bottom: 8px; }
 
 .content-banner {
   font-weight: 600;
-  background: var(--color-primary);
-  color: var(--color-primary-content);
-  border-color: var(--color-primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
 }
 
 .content-image {
   max-width: 100%;
   height: auto;
-  border-radius: var(--radius-box);
+  border-radius: var(--radius);
 }
 
 /* Records: list, table, card, detail */
 .record-list {
-  border: var(--border) solid var(--color-base-300);
-  border-radius: var(--radius-box);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .record-label {
@@ -298,10 +311,34 @@ p { margin-bottom: 8px; }
   font-weight: 500;
 }
 
+/* Links in text: the theme's main color, underlined */
+.record-open,
+.text-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Rows in a list or checklist: one box, a line between rows */
+.record-list,
+.checklist-list {
+  gap: 0;
+}
+
+.record-list .item,
+.checklist-list .item {
+  border-radius: 0;
+}
+
+.record-list .item + .item,
+.checklist-list .item + .item {
+  border-block-start: 1px solid var(--border);
+}
+
 .table-scroll {
   overflow-x: auto;
-  border: var(--border) solid var(--color-base-300);
-  border-radius: var(--radius-box);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .record-cards {
@@ -312,7 +349,7 @@ p { margin-bottom: 8px; }
 
 .record-card,
 .record-detail {
-  background: var(--color-base-100);
+  background: var(--background);
 }
 
 .record-fields dt {
@@ -331,7 +368,7 @@ p { margin-bottom: 8px; }
   display: block;
   max-width: 100%;
   max-height: 240px;
-  border-radius: var(--radius-box);
+  border-radius: var(--radius);
 }
 
 /* A list row's or table cell's picture, small (B2). */
@@ -340,7 +377,7 @@ p { margin-bottom: 8px; }
   inline-size: 48px;
   block-size: 48px;
   object-fit: cover;
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-md);
 }
 
 /* The image and gallery components (build-log entry 64). */
@@ -357,7 +394,7 @@ p { margin-bottom: 8px; }
   display: block;
   max-inline-size: 100%;
   max-block-size: 70vh;
-  border-radius: var(--radius-box);
+  border-radius: var(--radius);
 }
 
 .record-gallery {
@@ -377,7 +414,7 @@ p { margin-bottom: 8px; }
   inline-size: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: var(--radius-box);
+  border-radius: var(--radius);
 }
 
 /* A search box, as wide as the list it narrows. */
@@ -430,18 +467,18 @@ p { margin-bottom: 8px; }
 .record-calendar-day {
   min-block-size: 5.5rem;
   padding: 4px;
-  border: var(--border) solid var(--color-base-300);
-  border-radius: var(--radius-field);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   font-size: 0.8125rem;
   overflow: hidden;
 }
 
 .record-calendar-day.is-today {
-  border-color: var(--color-primary);
+  border-color: var(--primary);
 }
 
 .record-calendar-day.is-today .record-calendar-number {
-  color: var(--color-primary);
+  color: var(--primary);
   font-weight: 700;
 }
 
@@ -516,8 +553,8 @@ p { margin-bottom: 8px; }
   flex-direction: column;
   gap: 12px;
   padding: 20px;
-  background: var(--color-base-200);
-  border-radius: var(--radius-box);
+  background: var(--muted);
+  border-radius: var(--radius);
 }
 
 .form-fields {
@@ -558,15 +595,15 @@ p { margin-bottom: 8px; }
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-bottom: var(--border) solid var(--color-base-300);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 8px;
   margin-bottom: 8px;
 }
 
 /* Checklist component */
 .checklist-list {
-  border: var(--border) solid var(--color-base-300);
-  border-radius: var(--radius-box);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .checklist-item {
@@ -574,6 +611,7 @@ p { margin-bottom: 8px; }
 }
 
 .checklist-item-label {
+  flex: 1;
   cursor: pointer;
 }
 

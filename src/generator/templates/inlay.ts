@@ -6,7 +6,7 @@
  * address rather than Bluesky's image service; an image bound only to a DID is left empty; a link
  * is followed only to a web address; and a Maybe nested in another settles first. The styles are
  * carried from the old builder's `styles/inlay-primitives.css`, the caption's color darkened for
- * contrast.
+ * contrast; their colors come from the app's theme.
  */
 
 export function inlayTs(): string {
@@ -111,8 +111,8 @@ export function inlayCss(): string {
 /* ── Inlay components ──────────────────────────────────────────────── */
 
 .inlay-root {
-  --inlay-text-primary: var(--color-base-content);
-  --inlay-text-body: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+  --inlay-text-primary: var(--foreground);
+  --inlay-text-body: color-mix(in oklab, var(--foreground) 80%, transparent);
   --inlay-text-secondary: var(--color-text-muted);
 }
 
@@ -197,20 +197,20 @@ org-atsui-fill {
 }
 
 org-atsui-stack[variant="infoBox"] {
-  background: #f7f8fa;
-  border-left: 3px solid #6b7280;
+  background: var(--muted);
+  border-left: 3px solid var(--muted-foreground);
   padding: 12px 16px;
-  border-radius: 4px;
+  border-radius: var(--radius-md);
 }
 
 org-atsui-stack[variant="banner"] {
-  background: #1e293b;
+  background: var(--primary);
   padding: 24px;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
-org-atsui-stack[variant="banner"] org-atsui-title { color: #fff; }
-org-atsui-stack[variant="banner"] org-atsui-caption { color: #cbd5e1; }
+org-atsui-stack[variant="banner"] org-atsui-title { color: var(--primary-foreground); }
+org-atsui-stack[variant="banner"] org-atsui-caption { color: color-mix(in oklab, var(--primary-foreground) 80%, transparent); }
 
 org-atsui-avatar {
   display: inline-flex;
@@ -219,7 +219,7 @@ org-atsui-avatar {
   height: 48px;
   border-radius: 50%;
   overflow: hidden;
-  background: #e5e7eb;
+  background: var(--muted);
 }
 
 org-atsui-avatar[size="small"] { width: 32px; height: 32px; }
@@ -230,7 +230,7 @@ org-atsui-cover {
   width: 100%;
   aspect-ratio: 3 / 1;
   overflow: hidden;
-  background: #e5e7eb;
+  background: var(--muted);
 }
 
 org-atsui-avatar img,

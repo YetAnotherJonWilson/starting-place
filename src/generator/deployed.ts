@@ -1,6 +1,7 @@
 /**
  * The deployed copy (`builder/generator-spec.md` § 1 points 1 and 2, in appspec-design): only
- * what a browser loads. `index.html` loading `./src/main.js` with an import map, `daisyui.css`, `styles.css`,
+ * what a browser loads. `index.html` loading `./src/main.js` with an import map, `basecoat.css`,
+ * `theme.css`, `styles.css`,
  * and every file under `src/` with its types stripped by Sucrase. Sucrase is loaded here with a
  * dynamic import, so the wizard fetches it only at Generate.
  *
@@ -13,8 +14,11 @@
  */
 
 import type { GeneratedFile } from "./files";
-import { DEFAULT_THEME, indexHtml } from "./templates/page";
+import { indexHtml } from "./templates/page";
 import { packedImportMap } from "./libraries";
+
+/** The page's stylesheets, carried as they are: Basecoat's, the app's tokens, the app's own rules. */
+const STYLESHEETS = ["basecoat.css", "theme.css", "styles.css"];
 
 /**
  * The deployed copy of a source project. `wizardOrigin` is the origin the packed libraries are
@@ -27,15 +31,13 @@ export async function deployedCopy(project: GeneratedFile[], wizardOrigin: strin
   }
   const { transform } = await import("sucrase");
   const page = project.find((f) => f.path === "index.html");
-  const styles = project.find((f) => f.path === "styles.css");
-  const daisyui = project.find((f) => f.path === "daisyui.css");
-  if (!page || !styles || !daisyui) throw new Error("The project has no index.html, styles.css or daisyui.css.");
+  const sheets = STYLESHEETS.map((path) => project.find((f) => f.path === path)).filter((f) => f !== undefined);
+  if (!page || sheets.length < STYLESHEETS.length) throw new Error(`The project has no index.html or one of ${STYLESHEETS.join(", ")}.`);
   const html = String(page.content);
 
   const files: GeneratedFile[] = [
-    { path: "index.html", content: indexHtml({ title: titleOf(html), theme: themeOf(html), script: "./src/main.js", importMap: packedImportMap(wizardOrigin), base: "/" }) },
-    { path: "daisyui.css", content: daisyui.content },
-    { path: "styles.css", content: styles.content },
+    { path: "index.html", content: indexHtml({ title: titleOf(html), script: "./src/main.js", importMap: packedImportMap(wizardOrigin), base: "/" }) },
+    ...sheets.map((f) => ({ path: f.path, content: f.content })),
   ];
   for (const file of project) {
     if (!file.path.startsWith("src/") || !file.path.endsWith(".ts") || file.path.endsWith(".d.ts")) continue;
@@ -59,9 +61,4 @@ function titleOf(html: string): string {
     .replace(/&quot;/g, '"')
     .replace(/&#039;/g, "'")
     .replace(/&amp;/g, "&");
-}
-
-/** The page's daisyUI theme, read back from the project page's `data-theme`. */
-function themeOf(html: string): string {
-  return /<html[^>]*\sdata-theme="([^"]*)"/.exec(html)?.[1] ?? DEFAULT_THEME;
 }
