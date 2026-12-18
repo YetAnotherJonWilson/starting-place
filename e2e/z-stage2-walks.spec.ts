@@ -455,6 +455,12 @@ atEachWidth(() => {
     const chooser = page.waitForEvent('filechooser');
     await activate(page, notice.getByRole('button', { name: FILE_WORDS.chooseFile, exact: true }));
     await (await chooser).setFiles({ name: 'grocery-list.appspec.json', mimeType: 'application/json', buffer: Buffer.from(exported) });
+    // Waits inside the page first: in Firefox, a locator check that polls while the page draws the
+    // card crashes it once axe has scanned it (build-log entry 14).
+    await page.waitForFunction(
+      (words) => document.querySelector('#card:not([hidden])')?.textContent?.includes(words) === true,
+      finishedCard(start.doc).heading,
+    );
     await expect(finishedHeading(page, start.doc)).toBeVisible();
     await expect(notice).toBeHidden();
     await expect(page.locator('.is-dangling')).toHaveCount(0);

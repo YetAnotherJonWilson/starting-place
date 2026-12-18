@@ -51,8 +51,14 @@ function tabKey(): string {
   return test.info().project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
 }
 
+/**
+ * Presses Tab until `target` has focus. It first waits until `target` can be used: after the card
+ * closes, the map is `inert` for about a quarter second, until the regions have faded back
+ * (`release` in `src/ui/workspace.ts`), and every press can fit inside that time.
+ */
 async function tabTo(page: Page, target: Locator): Promise<void> {
   await expect(target).toBeVisible();
+  await expect.poll(() => target.evaluate((el) => el.closest('[inert]') === null), 'the control can be used').toBe(true);
   for (let presses = 0; presses < 40; presses++) {
     if (await target.evaluate((el) => el === document.activeElement)) return;
     await page.keyboard.press(tabKey());

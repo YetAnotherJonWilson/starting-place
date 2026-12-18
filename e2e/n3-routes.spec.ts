@@ -404,6 +404,9 @@ atEachWidth(() => {
     expect((await pageSnapshot(page)).doc).toEqual(PARTWAY.doc);
     await expectNoAxeFindings(page);
     await page.goBack();
+    // Waits inside the page first: in Firefox, a locator check that polls while the page draws the
+    // card crashes it once axe has scanned it (build-log entry 14).
+    await page.waitForFunction((words) => document.querySelector('#sheet')?.textContent?.includes(words) === true, W.appHeading);
     await expect(heading(page, W.appHeading)).toBeVisible();
     await expect(sheet(page)).toContainText(W.returningHint);
   });
