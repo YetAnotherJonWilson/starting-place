@@ -1,4 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
+import { loadRawImportsAsText } from './e2e/support/raw-imports';
+
+// `?raw` imports load as text, as in Vite (triage B12).
+loadRawImportsAsText();
 
 // A port of this config's own, so a dev server already open on Vite's usual port is not in
 // the way. Two checkouts checked at once each need their own: set UI_TEST_PORT for one.

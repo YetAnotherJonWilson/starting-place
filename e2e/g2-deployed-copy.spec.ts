@@ -27,6 +27,8 @@ atEachWidth(() => {
   test("a deployed copy of fixture 01 shows the app's sign-in screen with no console errors", async ({ page, baseURL }) => {
     const spec = JSON.parse(readFileSync(join(import.meta.dirname, '../fixtures/01-grocery-list-single-user.appspec.json'), 'utf8')) as AppSpec;
     const copy = await deployedCopy(sourceProject(spec, { handle: 'alice.example.com' }), WIZARD);
+    // The real stylesheet, so the scan at the end checks the app's own look (triage B12).
+    expect(String(copy.find((f) => f.path === 'daisyui.css')?.content)).toMatch(/^\/\* daisyUI/);
     const metadata: string[] = [];
     page.on('response', (r) => {
       if (r.url() === `${APP}/client-metadata.json`) metadata.push(String(r.status()));
