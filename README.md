@@ -42,7 +42,9 @@ https://github.com/YetAnotherJonWilson/appspec-design.
 - `npm run typecheck` — `tsc --noEmit` over `src/`, `e2e/` and the config files
 - `npm test` — vitest, every `*.test.ts` under `src/` (catalog + worklist + engine + driver
   suites, and the UI's)
-- `npm run test:browser` — Playwright, every `*.spec.ts` under `e2e/`, in the three browsers
+- `npm run test:browser` — Playwright, every `*.spec.ts` under `e2e/`, in the three browsers.
+  GitHub runs this full set on each push to `staging`; here, run only the tests a change
+  affects: `npm run test:browser -- e2e/b5-views.spec.ts --workers=2`
 - `npm run check:imports` — fails when a file under `src/engine/`, `src/templates/`,
   `src/types/` or `src/driver/` imports from `src/ui/`
 - `npm run basecoat` — compiles the stylesheet built apps carry, from Basecoat; run it when
