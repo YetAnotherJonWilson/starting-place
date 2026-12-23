@@ -87,6 +87,35 @@ describe("an adopted type's fields, before they are picked", () => {
     expect(doc.dataTypes![0]!.fields.map((f) => f.name).sort()).toEqual(["done", "title"]);
   });
 
+  it("List and Table are greyed for a type a person keeps only one of", () => {
+    const one = cardAfter(adoptedAtT12("app.bsky.actor.profile", "singleton", PROFILE));
+    for (const label of ["List", "Table"]) {
+      expect(tile(one, label)).toMatchObject({ disabled: true, secondLine: "for a type a person keeps several of", value: null });
+    }
+    expect(tile(one, "Detail")?.disabled).toBeUndefined();
+    const several = cardAfter(adoptedAtT12("com.example.todo", "collection", TODO));
+    for (const label of ["List", "Table"]) expect(tile(several, label)?.disabled).toBeUndefined();
+  });
+
+  it("List and Table stay offered when the piece shows other people's records of such a type", () => {
+    const driver = DriverSession.start();
+    for (const s of [
+      [{ fit: "core" }],
+      [{ name: "Test app", description: "", archetype: "do-led" }],
+      [{ text: "Show everyone's profile" }],
+      [{ saved: "yes" }, { who: "app" }],
+      [{ mode: "one" }],
+      [{ description: "everyone's profile" }],
+    ] as CardAnswer[][]) {
+      accept(driver, s);
+    }
+    expect(driver.answer({ choice: "already-on-network", name: "profile", nsid: "app.bsky.actor.profile", published: { cardinality: "singleton", fields: PROFILE } })).toEqual({ accepted: true });
+    accept(driver, [{ pick: { choice: "nothing-else" } }, { from: "network" }]);
+    accept(driver, [{ who: "declared" }, { returns: { dataTypeId: "dt1", list: true } }, { inputs: [] }, { name: "Profiles", description: "everyone's profile" }]);
+    while (driver.question()?.templateId !== "T12") accept(driver, driver.question()?.templateId === "T15" ? [] : [{ done: true }]);
+    for (const label of ["List", "Table"]) expect(tile(cardAfter(driver), label)?.disabled).toBeUndefined();
+  });
+
   it("Image stays greyed when the published type has no picture", () => {
     const driver = adoptedAtT12("com.example.todo", "collection", TODO);
     expect(tile(cardAfter(driver), "Image")).toMatchObject({ disabled: true, secondLine: "needs a picture field" });

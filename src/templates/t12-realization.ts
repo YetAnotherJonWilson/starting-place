@@ -218,6 +218,20 @@ function checklistFits(m: T12Moment): boolean {
   return fieldsOf(m, isText).length > 0 && fieldsOf(m, isTick).length > 0;
 }
 
+/**
+ * Whether the piece could only ever show one row: every data type it shows is one a person
+ * keeps only one of, and it shows the person's own records, not other people's.
+ */
+function showsOneRecord(m: T12Moment): boolean {
+  if (m.types.length === 0) return false;
+  if (!m.types.every((t) => (t.cardinality ?? m.published.get(t.id)?.cardinality) === "singleton")) return false;
+  const c = m.doc.components.find((comp) => comp.id === m.componentId);
+  return !(c?.bindings.readIds ?? []).some((id) => {
+    const read = findRead(m.doc, id);
+    return read !== undefined && (read.derived === true || (read.from !== undefined && read.from !== "self"));
+  });
+}
+
 /** The fields every bound type has, by the same name and of the same type: what a merged list can be ordered by. */
 function sharedFields(m: T12Moment): Field[] {
   const [first, ...rest] = m.types;
@@ -265,12 +279,16 @@ function realizationCard(m: T12Moment): Card {
   const fits = checklistFits(m);
   const pictured = pictureFits(m);
   const dated = calendarFits(m);
+  const one = showsOneRecord(m);
   const tiles: ChoiceOption[] = TILES.map((componentType) => {
     const [label, secondLine] = KIND_WORDS[componentType] ?? [componentType, ""];
     // Text is composed content, for a piece that shows no saved information (DQ-46).
     if (componentType === "text") {
       if (m.types.length > 0) return { label, secondLine: "for a piece that shows no data", value: null, disabled: true };
       return { label, secondLine, value: { realization: "contentNodes" } };
+    }
+    if (ROW_KINDS.has(componentType) && one) {
+      return { label, secondLine: "for a type a person keeps several of", value: null, disabled: true };
     }
     if (componentType === "checklist" && !fits) {
       return { label, secondLine: "needs a text field and a yes-or-no field", value: null, disabled: true };
