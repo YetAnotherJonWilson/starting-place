@@ -7,3 +7,4 @@ blob-report
 .wrangler
 public/gen-libs
 .pack-libs
+/shots

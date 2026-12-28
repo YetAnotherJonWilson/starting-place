@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "shots": "playwright test --config playwright.shots.config.ts",
     "check:imports": "node scripts/check-imports.mjs",
     "check": "npm run typecheck && npm test && npm run test:browser && npm run check:imports",
     "wizard": "vite-node src/driver/main.ts --",

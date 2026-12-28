@@ -45,6 +45,9 @@ https://github.com/YetAnotherJonWilson/appspec-design.
 - `npm run test:browser` — Playwright, every `*.spec.ts` under `e2e/`, in the three browsers.
   GitHub runs this full set on each push to `staging`; here, run only the tests a change
   affects: `npm run test:browser -- e2e/b5-views.spec.ts --workers=2`
+- `npm run shots` — takes pictures of the site's screens into `shots/`, which git ignores, for the
+  project dashboard in the design repo; `npm run shots -- -g dashboard` takes the ones whose
+  name has "dashboard" in it
 - `npm run check:imports` — fails when a file under `src/engine/`, `src/templates/`,
   `src/types/` or `src/driver/` imports from `src/ui/`
 - `npm run basecoat` — compiles the stylesheet built apps carry, from Basecoat; run it when
@@ -65,7 +68,8 @@ https://github.com/YetAnotherJonWilson/appspec-design.
   module per region of the app diagram (`data.ts`, the Data part) and one for the arrows
   between them; and `styles/`,
   where `theme.css` is the one file that sets every token
-- `e2e/` — the browser tests, with their shared helpers in `e2e/support/`
+- `e2e/` — the browser tests, with their shared helpers in `e2e/support/` and the list of
+  pictures in `e2e/shots/`
 - `scripts/` — the import check
 - `fixtures/` — the worked example AppSpecs the replay tests use
 - `src/generator/` — AppSpec to app files
