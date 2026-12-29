@@ -19,6 +19,8 @@ personal page isn't built yet.
 
 ## How it's built
 
+`docs/architecture.md` describes the whole site, with diagrams. In short:
+
 - A question engine (`src/engine/`, `src/templates/`) asks the next question from what the
   AppSpec still lacks. It is tested by replaying worked example apps (`fixtures/`,
   `src/engine/replay-*.test.ts`).
@@ -37,8 +39,9 @@ https://github.com/YetAnotherJonWilson/appspec-design.
 - `npm run dev` — starts the browser UI on this machine with Vite and prints an address to
   open
 - `npm run check` — every check, failing if any fails: the type check, the unit tests, the
-  browser tests in Chromium, Firefox and WebKit, and the import check. The browsers are
-  downloaded once per machine with `npx playwright install`
+  browser tests in Chromium, Firefox and WebKit, the import check, and the check of
+  `docs/architecture.md`. The browsers are downloaded once per machine with
+  `npx playwright install`
 - `npm run typecheck` — `tsc --noEmit` over `src/`, `e2e/` and the config files
 - `npm test` — vitest, every `*.test.ts` under `src/` (catalog + worklist + engine + driver
   suites, and the UI's)
@@ -50,6 +53,8 @@ https://github.com/YetAnotherJonWilson/appspec-design.
   name has "dashboard" in it
 - `npm run check:imports` — fails when a file under `src/engine/`, `src/templates/`,
   `src/types/` or `src/driver/` imports from `src/ui/`
+- `npm run check:docs` — fails when `docs/architecture.md` names a file that doesn't exist, or its
+  table of addresses differs from `src/ui/routes.ts`
 - `npm run basecoat` — compiles the stylesheet built apps carry, from Basecoat; run it when
   Basecoat is updated or a built-in starts using another of its pieces, and commit the result
 - `npm run wizard -- <command> session.json` — the headless-driver CLI (`docs/driving.md`)
@@ -70,9 +75,11 @@ https://github.com/YetAnotherJonWilson/appspec-design.
   where `theme.css` is the one file that sets every token
 - `e2e/` — the browser tests, with their shared helpers in `e2e/support/` and the list of
   pictures in `e2e/shots/`
-- `scripts/` — the import check
+- `scripts/` — jobs run by hand or at build time, and the checks of the imports and of
+  `docs/architecture.md`
 - `fixtures/` — the worked example AppSpecs the replay tests use
 - `src/generator/` — AppSpec to app files
+- `src/net/` — sign-in, saving and the requests to the worker
 - `worker/` — the Cloudflare worker
 
 ## License

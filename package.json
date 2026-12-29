@@ -15,7 +15,8 @@
     "test:browser": "playwright test",
     "shots": "playwright test --config playwright.shots.config.ts",
     "check:imports": "node scripts/check-imports.mjs",
-    "check": "npm run typecheck && npm test && npm run test:browser && npm run check:imports",
+    "check:docs": "node scripts/check-architecture-doc.mjs",
+    "check": "npm run typecheck && npm test && npm run test:browser && npm run check:imports && npm run check:docs",
     "wizard": "vite-node src/driver/main.ts --",
     "states": "vite-node scripts/make-states.ts",
     "basecoat": "node scripts/build-basecoat.mjs"
