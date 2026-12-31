@@ -20,6 +20,11 @@
   "r2_buckets": [
     { "binding": "APPS", "bucket_name": "appspec-apps" }
   ],
+  // Counts of page loads and of publish, deploy and undeploy calls (`worker/count.ts`).
+  // Cloudflare makes the dataset at the first write.
+  "analytics_engine_datasets": [
+    { "binding": "COUNTS", "dataset": "appspec_counts" }
+  ],
   // The wizard on its two custom domains; every deployed app on a subdomain of its own
   // (build-log entry 54), reached through the wildcard route and a proxied wildcard DNS
   // record made by hand. The worker tells the two apart by the request's host.
@@ -31,7 +36,7 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  // The staging copy (build-log entry 69): its own worker, bucket and address, built with
+  // The staging copy (build-log entry 69): its own worker, bucket, counts and address, built with
   // `CLOUDFLARE_ENV=staging npm run build` from the `staging` branch. Its test apps sit beside
   // the live ones, each label ending in `--stg`. Both its addresses are routes: a route naming
   // the host beats the live wildcard route, and a custom domain for staging.starting.place did
@@ -43,6 +48,9 @@
       "vars": { "STAGE": "staging" },
       "r2_buckets": [
         { "binding": "APPS", "bucket_name": "appspec-apps-staging" }
+      ],
+      "analytics_engine_datasets": [
+        { "binding": "COUNTS", "dataset": "appspec_counts_staging" }
       ],
       "routes": [
         { "pattern": "staging.starting.place/*", "zone_name": "starting.place" },

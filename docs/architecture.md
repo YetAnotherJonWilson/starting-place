@@ -83,8 +83,10 @@ flowchart LR
   says how.
 - "Anything else" includes addresses no file matches. The page is sent for those too, and works out
   for itself what to show (part 4).
+- On the way out the worker counts page loads, of the site and of built apps, and the calls to publish,
+  deploy and undeploy (`worker/count.ts`). A count holds nothing that identifies a person or an app.
 
-There are two copies of all this, each with its own worker and its own file storage: the live site,
+There are two copies of all this, each with its own worker, file storage and counts: the live site,
 from the `main` branch, and a test copy at staging.starting.place, from the `staging` branch.
 `wrangler.jsonc` describes both.
 
@@ -352,4 +354,4 @@ reads and writes its records straight from its user's own account. The code it r
 | LexiStats | The published lexicons used most, to browse and search | `src/ui/lookups/lexistats.ts` |
 | The PLC directory | Finding an account's server and public key | `worker/identity.ts`, `src/generator/inlay.ts` |
 | Inlay component authors' servers | The definition of a component someone else made | `src/ui/lookups/inlay-components.ts`, `src/generator/inlay.ts` |
-| Cloudflare | Runs the worker, stores built apps, holds the DNS entries, answers DNS lookups | `worker/publish.ts`, `worker/identity.ts` |
+| Cloudflare | Runs the worker, stores built apps and the counts, holds the DNS entries, answers DNS lookups | `worker/publish.ts`, `worker/identity.ts`, `worker/count.ts` |

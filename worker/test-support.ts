@@ -6,7 +6,7 @@
 
 import { p256 } from "@noble/curves/nist.js";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
-import { vi } from "vitest";
+import { vi, type Mock } from "vitest";
 import type { Env } from "./env";
 import { base58Encode, type Curve, type DidDocument } from "./identity";
 import { fakeBucket } from "./memory-bucket";
@@ -66,11 +66,12 @@ export function identityRoutes(person: Person, handleDid = person.did): Record<s
   };
 }
 
-/** An env with a fake bucket and made-up secrets. */
-export function anEnv(): Env & { APPS: ReturnType<typeof fakeBucket> } {
+/** An env with a fake bucket, a fake count store and made-up secrets. */
+export function anEnv(): Env & { APPS: ReturnType<typeof fakeBucket>; COUNTS: { writeDataPoint: Mock<AnalyticsEngineDataset["writeDataPoint"]> } } {
   return {
     ASSETS: { fetch: vi.fn(async () => new Response("the page")) } as unknown as Fetcher,
     APPS: fakeBucket(),
+    COUNTS: { writeDataPoint: vi.fn() },
     STARTING_PLACE_APP_PASSWORD: "app-password",
     CF_DNS_API_TOKEN: "dns-token",
     CF_ZONE_ID: "zone1",

@@ -12,12 +12,13 @@
  * own host; proxies Lexicon Garden, which sends no cross-origin headers; serves the packed
  * libraries the apps load (`/gen-libs/`) to any origin; and hands everything else to the
  * page's files, whose single-page fallback (`wrangler.jsonc`) answers a path no file has with
- * the page.
+ * the page. Page loads and the three `/api/` calls are counted on the way out (`count.ts`).
  */
 
 import { appLabelOfHost, stageOf } from "../src/net/app-address";
 import { BROAD_SCOPE, narrowScope, wizardDid } from "../src/net/scopes";
 import { handleDeploy, handleUndeploy, notFound, redirectOldAddress, serveApp } from "./apps";
+import { count } from "./count";
 import type { Env } from "./env";
 import { handlePublish } from "./publish";
 
@@ -87,30 +88,36 @@ async function packedLibrary(request: Request, env: Env): Promise<Response> {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+async function answer(request: Request, env: Env, url: URL): Promise<Response> {
+  // www goes on to the bare address, the one sign-in is set up for (build-log entry 39).
+  if (url.hostname.startsWith("www.")) {
+    url.hostname = url.hostname.slice("www.".length);
+    return Response.redirect(url.toString(), 301);
+  }
+  // An app's own host: its files alone (build-log entry 54).
+  const label = appLabelOfHost(url.hostname, stageOf(env.STAGE));
+  if (label === "") return notFound();
+  if (label !== undefined) return serveApp(request, env, url, label);
+  if (url.pathname === "/client-metadata.json") return metadataResponse(url, narrowScope(url.host));
+  if (url.pathname === "/client-metadata-compat.json") return metadataResponse(url, BROAD_SCOPE);
+  if (url.pathname.startsWith("/lexicon-garden/")) {
+    if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders() });
+    return lexiconGardenProxy(request, url);
+  }
+  if (url.pathname === "/.well-known/did.json") return Response.json(didDocument(url));
+  if (url.pathname === "/api/publish" && request.method === "POST") return handlePublish(request, env, url);
+  if (url.pathname === "/api/deploy" && request.method === "POST") return handleDeploy(request, env, url);
+  if (url.pathname === "/api/undeploy" && request.method === "POST") return handleUndeploy(request, env, url);
+  if (url.pathname.startsWith("/apps/")) return redirectOldAddress(env, url);
+  if (url.pathname.startsWith("/gen-libs/")) return packedLibrary(request, env);
+  return env.ASSETS.fetch(request);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    // www goes on to the bare address, the one sign-in is set up for (build-log entry 39).
-    if (url.hostname.startsWith("www.")) {
-      url.hostname = url.hostname.slice("www.".length);
-      return Response.redirect(url.toString(), 301);
-    }
-    // An app's own host: its files alone (build-log entry 54).
-    const label = appLabelOfHost(url.hostname, stageOf(env.STAGE));
-    if (label === "") return notFound();
-    if (label !== undefined) return serveApp(request, env, url, label);
-    if (url.pathname === "/client-metadata.json") return metadataResponse(url, narrowScope(url.host));
-    if (url.pathname === "/client-metadata-compat.json") return metadataResponse(url, BROAD_SCOPE);
-    if (url.pathname.startsWith("/lexicon-garden/")) {
-      if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders() });
-      return lexiconGardenProxy(request, url);
-    }
-    if (url.pathname === "/.well-known/did.json") return Response.json(didDocument(url));
-    if (url.pathname === "/api/publish" && request.method === "POST") return handlePublish(request, env, url);
-    if (url.pathname === "/api/deploy" && request.method === "POST") return handleDeploy(request, env, url);
-    if (url.pathname === "/api/undeploy" && request.method === "POST") return handleUndeploy(request, env, url);
-    if (url.pathname.startsWith("/apps/")) return redirectOldAddress(env, url);
-    if (url.pathname.startsWith("/gen-libs/")) return packedLibrary(request, env);
-    return env.ASSETS.fetch(request);
+    const response = await answer(request, env, url);
+    count(request, env, url, response);
+    return response;
   },
 } satisfies ExportedHandler<Env>;
