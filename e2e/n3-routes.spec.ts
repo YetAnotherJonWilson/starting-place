@@ -286,6 +286,10 @@ atEachWidth(() => {
     // Escape closes the list and leaves the card open.
     await handleBox(page).pressSequentially('x');
     await handleBox(page).fill('al');
+    // Waited for inside the page: in Firefox a check that polls while the list is drawn crashes the
+    // page once axe has scanned it (build-log entry 14).
+    await page.waitForFunction(() => document.querySelector('.handle-option') !== null);
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     await expect(options.first()).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(options).toHaveCount(0);
