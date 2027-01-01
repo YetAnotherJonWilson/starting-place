@@ -249,38 +249,35 @@ atEachWidth(() => {
     await expectNoAxeFindings(page);
   });
 
-  test('the handle box: the last signed-in handle filled in; suggestions as you type, kept handles first; arrows and Enter pick', async ({
-    page,
-  }) => {
+  test('the handle box: empty after a sign-in, no handle kept; suggestions as you type; arrows and Enter pick', async ({ page }) => {
     await installFakeRepo(page, fakeRepoConfig());
     await page.route(`${HANDLE_SEARCH}*`, (route) =>
       route.fulfill({
         json: { actors: [{ handle: 'alice.bsky.social', displayName: 'Alice' }, { handle: 'alicia.example.com' }] },
       }),
     );
-    // Signing in keeps the handle.
+    // A list an earlier version kept is cleared, and signing in keeps nothing.
+    await page.goto('/');
+    await page.evaluate(() => localStorage.setItem('wizard.signedInHandles', JSON.stringify(['ali.kept.example'])));
     await page.goto('/');
     await toAppSignIn(page);
+    expect(await page.evaluate(() => localStorage.getItem('wizard.signedInHandles'))).toBeNull();
+    await expect(handleBox(page)).toHaveValue('');
     await signInAs(page, FAKE_HANDLE);
     await expect(dialog(page)).toContainText(FIRST.framing.prompt);
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('wizard.signedInHandles'))).toBe(JSON.stringify([FAKE_HANDLE]));
-    await page.evaluate(() => {
-      localStorage.setItem('wizard.signedInHandles', JSON.stringify(['ali.kept.example', 'bob.example.com']));
-      sessionStorage.clear();
-    });
+    expect(await page.evaluate((handle) => Object.keys(localStorage).filter((k) => localStorage.getItem(k)!.includes(handle)), FAKE_HANDLE)).toEqual([]);
     // Signed out (the fake's session is in sessionStorage), the card again.
+    await page.evaluate(() => sessionStorage.clear());
     await page.goto('/');
     await toAppSignIn(page);
-    await expect(handleBox(page)).toHaveValue('ali.kept.example');
-    await handleBox(page).fill('');
+    await expect(handleBox(page)).toHaveValue('');
     await handleBox(page).pressSequentially('ali');
     const options = sheet(page).getByRole('option');
-    await expect(options).toHaveText([/@ali\.kept\.example/, /Alice\s*@alice\.bsky\.social/, /@alicia\.example\.com/]);
+    await expect(options).toHaveText([/Alice\s*@alice\.bsky\.social/, /@alicia\.example\.com/]);
     await expect(handleBox(page)).toHaveAttribute('aria-expanded', 'true');
     await expectNoAxeFindings(page);
     await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown');
-    await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Enter');
     await expect(handleBox(page)).toHaveValue('alice.bsky.social');
     await expect(options).toHaveCount(0);

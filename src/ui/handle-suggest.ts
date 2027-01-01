@@ -1,9 +1,7 @@
 /**
- * The sign-in box's memory and suggestions (build-log entry 48; the spec draws neither).
- * The handles this browser signed in with are kept, the last one filling an empty box; while the
- * person types, a list under the box offers the kept handles that start with what is typed, then
- * the matches from Bluesky's public handle search, as other atproto sign-ins do. Picking one
- * fills the box; Sign in still starts the sign-in.
+ * The sign-in box's suggestions (build-log entry 48; the spec does not draw them). While the
+ * person types, a list under the box offers the matches from Bluesky's public handle search, as
+ * other atproto sign-ins do. Picking one fills the box; Sign in still starts the sign-in.
  *
  * The box is an ARIA combobox: arrows move through the list, Enter picks, Escape closes.
  */
@@ -11,30 +9,20 @@
 import { element, newId } from "./controls/dom";
 
 const KEPT_KEY = "wizard.signedInHandles";
-const KEPT_MAX = 5;
 const SEARCH_URL = "https://public.api.bsky.app/xrpc/app.bsky.actor.searchActorsTypeahead";
 const SEARCH_LIMIT = 6;
 const WAIT_MS = 150;
 
-/** The handles this browser signed in with, the latest first. */
-export function keptHandles(storage: () => Storage | undefined = () => globalThis.localStorage): string[] {
+/**
+ * Clears the list of handles earlier versions kept in this browser (build-log entry 48). The site no
+ * longer remembers who signed in: that may need the person's consent under the EU's rules
+ * (build-log entry 82).
+ */
+export function forgetHandles(storage: () => Storage | undefined = () => globalThis.localStorage): void {
   try {
-    const v: unknown = JSON.parse(storage()?.getItem(KEPT_KEY) ?? "[]");
-    return Array.isArray(v) ? v.filter((h): h is string => typeof h === "string") : [];
+    storage()?.removeItem(KEPT_KEY);
   } catch {
-    return [];
-  }
-}
-
-/** Keeps `handle` as the latest signed-in handle. A DID (no handle found) is not kept. */
-export function keepHandle(handle: string, storage: () => Storage | undefined = () => globalThis.localStorage): void {
-  if (handle === "" || handle.startsWith("did:")) return;
-  const h = handle.toLowerCase();
-  try {
-    const list = [h, ...keptHandles(storage).filter((k) => k !== h)].slice(0, KEPT_MAX);
-    storage()?.setItem(KEPT_KEY, JSON.stringify(list));
-  } catch {
-    // Storage blocked: nothing is remembered.
+    // Storage blocked: nothing was kept.
   }
 }
 
@@ -136,24 +124,18 @@ export function withSuggestions(box: HTMLInputElement, changed: () => void): HTM
     const q = box.value.trim().replace(/^@/, "").toLowerCase();
     clearTimeout(timer);
     inFlight?.abort();
-    if (q === "") return close();
-    const kept = keptHandles()
-      .filter((h) => h.startsWith(q) && h !== q)
-      .map((handle) => ({ handle }));
-    draw(kept);
+    close();
+    if (q === "") return;
     timer = setTimeout(() => {
       const controller = new AbortController();
       inFlight = controller;
       search(q, controller.signal)
         .then((found) => {
           if (controller.signal.aborted || box.readOnly) return;
-          const keptSet = new Set(kept.map((k) => k.handle));
-          // A kept handle found again takes the search's name and picture, in its kept place.
-          const merged = kept.map((k) => found.find((f) => f.handle === k.handle) ?? k);
-          draw([...merged, ...found.filter((f) => !keptSet.has(f.handle) && f.handle !== q)]);
+          draw(found.filter((f) => f.handle !== q));
         })
         .catch(() => {
-          // Offline or refused: the kept handles stay as they are.
+          // Offline or refused: no suggestions.
         });
     }, WAIT_MS);
   };

@@ -83,10 +83,13 @@ flowchart LR
   says how.
 - "Anything else" includes addresses no file matches. The page is sent for those too, and works out
   for itself what to show (part 4).
-- On the way out the worker counts page loads, of the site and of built apps, and the calls to publish,
-  deploy and undeploy (`worker/count.ts`). A count holds nothing that identifies a person or an app.
+- On the way out the worker adds page loads, of the site and of built apps, and the calls to publish,
+  deploy and undeploy to that day's totals (`worker/count.ts`). Only the totals are kept: nothing about
+  a single visit, a person or an app.
+- Errors are logged, requests are not (`wrangler.jsonc`), since a log of requests would hold visitors'
+  IP addresses.
 
-There are two copies of all this, each with its own worker, file storage and counts: the live site,
+There are two copies of all this, each with its own worker, file storage and database of counts: the live site,
 from the `main` branch, and a test copy at staging.starting.place, from the `staging` branch.
 `wrangler.jsonc` describes both.
 
@@ -161,7 +164,6 @@ flowchart TD
   subgraph kept["In this browser"]
     one["One app, when not signed in<br>src/net/browser-store.ts"]
     signin["The sign-in itself<br>src/net/auth.ts"]
-    handles["The last five handles used<br>src/ui/handle-suggest.ts"]
     pending["What a sign-in<br>was started for<br>src/ui/pending-sign-in.ts"]
   end
   subgraph account["In the person's account"]
@@ -170,6 +172,7 @@ flowchart TD
   subgraph ours["Kept by the site"]
     lexicons[("Published lexicons<br>worker/publish.ts")]
     apps[("Built apps' files and addresses<br>worker/apps.ts")]
+    totals[("Daily totals of page loads<br>and calls<br>worker/count.ts")]
   end
   saver -- "not signed in" --> one
   saver -- "signed in" --> designs
@@ -188,8 +191,8 @@ flowchart TD
 - **A built app** is a folder of files in Cloudflare's file storage, beside a note of who owns its
   address and which folder is the current one.
 
-The site has no database, and it keeps nothing about a person until they publish a lexicon or deploy
-an app.
+The site's one database holds the daily totals and nothing else. The site keeps nothing about a person
+until they publish a lexicon or deploy an app.
 
 ## 4. The pages
 

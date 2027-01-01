@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import worker from "./index";
+import { aContext } from "./test-support";
 
 const assets = { fetch: vi.fn(async () => new Response("the page")) };
 const env = { ASSETS: assets } as never;
-const get = (url: string) => worker.fetch(new Request(url), env);
+const get = (url: string) => worker.fetch(new Request(url), env, aContext());
 
 describe("the worker", () => {
   it("serves the narrow client's metadata built from the request's origin", async () => {
@@ -36,7 +37,7 @@ describe("the worker", () => {
   });
 
   it("answers the Lexicon Garden proxy's preflight with CORS headers", async () => {
-    const res = await worker.fetch(new Request("https://wizard.example/lexicon-garden/xrpc/x", { method: "OPTIONS" }), env);
+    const res = await worker.fetch(new Request("https://wizard.example/lexicon-garden/xrpc/x", { method: "OPTIONS" }), env, aContext());
     expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
   });
 

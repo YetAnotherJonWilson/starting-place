@@ -3,8 +3,15 @@
   "name": "appspec-wizard",
   "main": "worker/index.ts",
   "compatibility_date": "2025-09-27",
+  // Errors are logged; requests are not. A request log holds the visitor's IP address, and an app's
+  // address has its author's handle in it (build-log entry 82).
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
   },
   "assets": {
     "binding": "ASSETS",
@@ -20,10 +27,10 @@
   "r2_buckets": [
     { "binding": "APPS", "bucket_name": "appspec-apps" }
   ],
-  // Counts of page loads and of publish, deploy and undeploy calls (`worker/count.ts`).
-  // Cloudflare makes the dataset at the first write.
-  "analytics_engine_datasets": [
-    { "binding": "COUNTS", "dataset": "appspec_counts" }
+  // Daily totals of page loads and of publish, deploy and undeploy calls (`worker/count.ts`, which
+  // makes its table). The live database is made, and its id put here, when the counting goes live.
+  "d1_databases": [
+    { "binding": "COUNTS", "database_name": "appspec-counts" }
   ],
   // The wizard on its two custom domains; every deployed app on a subdomain of its own
   // (build-log entry 54), reached through the wildcard route and a proxied wildcard DNS
@@ -49,8 +56,8 @@
       "r2_buckets": [
         { "binding": "APPS", "bucket_name": "appspec-apps-staging" }
       ],
-      "analytics_engine_datasets": [
-        { "binding": "COUNTS", "dataset": "appspec_counts_staging" }
+      "d1_databases": [
+        { "binding": "COUNTS", "database_name": "appspec-counts-staging", "database_id": "1abc1bdc-8f9d-4e7c-aeb7-66a35b7e8728" }
       ],
       "routes": [
         { "pattern": "staging.starting.place/*", "zone_name": "starting.place" },

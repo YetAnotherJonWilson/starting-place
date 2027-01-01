@@ -1,15 +1,17 @@
 /**
  * For the worker's unit tests: keys and tokens made in the test, a fake network that answers
  * only the addresses a test gives it (any other address fails the test), and an in-memory R2
- * bucket with the calls the worker makes (`./memory-bucket.ts`).
+ * bucket and count database with the calls the worker makes (`./memory-bucket.ts`,
+ * `./memory-counts.ts`).
  */
 
 import { p256 } from "@noble/curves/nist.js";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
-import { vi, type Mock } from "vitest";
+import { vi } from "vitest";
 import type { Env } from "./env";
 import { base58Encode, type Curve, type DidDocument } from "./identity";
 import { fakeBucket } from "./memory-bucket";
+import { fakeCounts } from "./memory-counts";
 
 export { fakeBucket };
 
@@ -66,12 +68,22 @@ export function identityRoutes(person: Person, handleDid = person.did): Record<s
   };
 }
 
-/** An env with a fake bucket, a fake count store and made-up secrets. */
-export function anEnv(): Env & { APPS: ReturnType<typeof fakeBucket>; COUNTS: { writeDataPoint: Mock<AnalyticsEngineDataset["writeDataPoint"]> } } {
+/** What the worker is handed beside a request, holding the work left for after the answer: `settled` waits for it. */
+export function aContext(): ExecutionContext & { settled: () => Promise<void> } {
+  const left: Promise<unknown>[] = [];
+  return {
+    waitUntil: (work: Promise<unknown>) => void left.push(work),
+    passThroughOnException: () => {},
+    settled: async () => void (await Promise.all(left)),
+  } as never;
+}
+
+/** An env with a fake bucket, a fake count database and made-up secrets. */
+export function anEnv(): Env & { APPS: ReturnType<typeof fakeBucket>; COUNTS: ReturnType<typeof fakeCounts> } {
   return {
     ASSETS: { fetch: vi.fn(async () => new Response("the page")) } as unknown as Fetcher,
     APPS: fakeBucket(),
-    COUNTS: { writeDataPoint: vi.fn() },
+    COUNTS: fakeCounts(),
     STARTING_PLACE_APP_PASSWORD: "app-password",
     CF_DNS_API_TOKEN: "dns-token",
     CF_ZONE_ID: "zone1",

@@ -18,7 +18,7 @@ interface Site { did: string; handle: string; slug: string; appId: string; scope
 interface Fetcher { fetch(request: Request): Promise<Response> }
 interface Bucket { put(key: string, value: string): Promise<unknown> }
 interface WorkerModules {
-  worker: { fetch(request: Request, env: unknown): Promise<Response> };
+  worker: { fetch(request: Request, env: unknown, ctx: unknown): Promise<Response> };
   fakeBucket(pageSize?: number): Bucket;
   siteKey(label: string): string;
   versionPrefix(label: string, version: string): string;
@@ -70,6 +70,8 @@ export async function serveDeployed(
   };
   const bucket = fakeBucket(100);
   const env = { APPS: bucket, ASSETS: assets };
+  // Nothing is counted here: the work left for after the answer (`worker/count.ts`) is let go.
+  const ctx = { waitUntil: () => {} };
   const label = new URL(options.appOrigin).hostname.split('.')[0]!;
   await bucket.put(siteKey(label), JSON.stringify({ ...options.site, version: 'test' }));
   await writeFiles(env, versionPrefix(label, 'test'), options.files.map((f) => ({ path: f.path, bytes: typeof f.content === 'string' ? f.content : new Uint8Array(f.content) })));
@@ -93,7 +95,7 @@ export async function serveDeployed(
       return route.fulfill({ status: 200, contentType: answered.contentType, headers: { 'access-control-allow-origin': '*' }, body: answered.body });
     }
     const request = new Request(url, { method: route.request().method(), headers: await route.request().allHeaders() });
-    const response = await worker.fetch(request, env);
+    const response = await worker.fetch(request, env, ctx);
     await route.fulfill({
       status: response.status,
       headers: Object.fromEntries(response.headers),

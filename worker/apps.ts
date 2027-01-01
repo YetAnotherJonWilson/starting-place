@@ -270,7 +270,7 @@ export async function handleDeploy(request: Request, env: Env, url: URL): Promis
     await putJson(env, siteKey(label), { ...site, version });
     await clearOld(env, label, version, replaced);
   } catch (err) {
-    console.error("deploy: storage failed", label, err);
+    console.error("deploy: storage failed", err);
     return refuse("storage-failed", 502);
   }
   return json({ address: `${url.protocol}//${appHost(label, url.host)}/` });
@@ -300,7 +300,7 @@ export async function handleUndeploy(request: Request, env: Env, url: URL): Prom
     await env.APPS.delete(ownerKey(did, appId));
     return json({ removed: false });
   } catch (err) {
-    console.error("undeploy: storage failed", appId, err);
+    console.error("undeploy: storage failed", err);
     return refuse("storage-failed", 502);
   }
 }

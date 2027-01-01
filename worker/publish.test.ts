@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "./index";
 import { lexiconRecordName } from "./publish";
-import { aPerson, aToken, anEnv, fakeNetwork, identityRoutes, type Person, type Route } from "./test-support";
+import { aContext, aPerson, aToken, anEnv, fakeNetwork, identityRoutes, type Person, type Route } from "./test-support";
 
 const LEX_DID = "did:plc:fofe6qxqwtvkcxiq5nladeck";
 const NSID = "place.starting.com.example.alice.temp.recipe";
@@ -52,6 +52,7 @@ function publish(alice: Person, body: unknown, env = anEnv(), claims: Record<str
   return worker.fetch(
     new Request("https://starting.place/api/publish", { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) }),
     env,
+    aContext(),
   );
 }
 

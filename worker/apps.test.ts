@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { didSuffix } from "../src/net/app-address";
 import worker from "./index";
-import { aPerson, aToken, anEnv, fakeNetwork, identityRoutes, type Person } from "./test-support";
+import { aContext, aPerson, aToken, anEnv, fakeNetwork, identityRoutes, type Person } from "./test-support";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -22,6 +22,7 @@ function deploy(person: Person, env: TestEnv, body: Record<string, unknown>, cla
   return worker.fetch(
     new Request("https://starting.place/api/deploy", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(body) }),
     env,
+    aContext(),
   );
 }
 
@@ -41,10 +42,11 @@ function undeploy(person: Person, env: TestEnv, body: unknown, claims: Record<st
   return worker.fetch(
     new Request("https://starting.place/api/undeploy", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(body) }),
     env,
+    aContext(),
   );
 }
 
-const get = (env: TestEnv, url: string, init: RequestInit = {}) => worker.fetch(new Request(url, init), env);
+const get = (env: TestEnv, url: string, init: RequestInit = {}) => worker.fetch(new Request(url, init), env, aContext());
 const bodyOf = (env: TestEnv, key: string) => JSON.parse(new TextDecoder().decode(env.APPS.store.get(key)!.body));
 /** The folder the app at `label` is served from, as its claim names it. */
 const folderOf = (env: TestEnv, label = "recipe-box--alice") => `files/${label}/@${bodyOf(env, `sites/${label}.json`).version}/`;
@@ -434,7 +436,7 @@ describe("the staging copy (build-log entry 69)", () => {
     fakeNetwork(identityRoutes(person));
     const token = aToken(person, { aud: "did:web:staging.starting.place#wizard", lxm: "place.starting.deployApp" });
     const body = JSON.stringify({ appId, slug, scope: SCOPE, files });
-    return (await worker.fetch(new Request("https://staging.starting.place/api/deploy", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body }), env)).json();
+    return (await worker.fetch(new Request("https://staging.starting.place/api/deploy", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body }), env, aContext())).json();
   }
 
   it("gives an app a label ending in --stg under starting.place, and serves it there", async () => {

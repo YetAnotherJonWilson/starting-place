@@ -119,13 +119,13 @@ export async function handlePublish(request: Request, env: Env, url: URL): Promi
   try {
     uri = await writeSchema(env, nsid, lexicon);
   } catch (err) {
-    console.error("publish: schema write failed", nsid, err);
+    console.error("publish: schema write failed", err);
     return refuse("write-failed", 502);
   }
   try {
     await ensureDnsRecord(env, nsid);
   } catch (err) {
-    console.error("publish: DNS record failed", nsid, err);
+    console.error("publish: DNS record failed", err);
     return refuse("dns-failed", 502);
   }
   return json({ uri });

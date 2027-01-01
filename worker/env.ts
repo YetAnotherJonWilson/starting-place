@@ -3,8 +3,8 @@ export interface Env {
   ASSETS: Fetcher;
   /** The deployed apps' files, bucket `appspec-apps` (build-log entry 40 point 5). */
   APPS: R2Bucket;
-  /** Counts of page loads and of publish, deploy and undeploy calls (`count.ts`). */
-  COUNTS: AnalyticsEngineDataset;
+  /** Daily totals of page loads and of publish, deploy and undeploy calls (`count.ts`). */
+  COUNTS: D1Database;
   /** Secret: an app password for the @starting.place account, which holds the published lexicons. */
   STARTING_PLACE_APP_PASSWORD: string;
   /** Secret: a Cloudflare API token allowed to edit DNS in the starting.place zone. */

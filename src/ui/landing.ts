@@ -22,7 +22,7 @@ import { FILE_WORDS } from "../templates/file-words";
 import { LANDING_WORDS as W } from "../templates/landing-words";
 import type { Auth } from "../net/auth";
 import { element, newId } from "./controls/dom";
-import { keptHandles, withSuggestions } from "./handle-suggest";
+import { withSuggestions } from "./handle-suggest";
 import { setSigningIn } from "./account";
 import { openBuilder, revealBuilder } from "./builder";
 import { openFileText } from "./open-file";
@@ -294,7 +294,7 @@ export class Landing {
     box.spellcheck = false;
     box.setAttribute("autocapitalize", "none");
     box.placeholder = W.handlePlaceholder;
-    box.value = options.handle ?? keptHandles()[0] ?? "";
+    box.value = options.handle ?? "";
     form.append(label, withSuggestions(box, () => ready()));
 
     const failureLine = element("p", "sheet-failure");

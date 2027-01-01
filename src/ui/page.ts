@@ -22,20 +22,20 @@ import { Landing, notFoundPage } from "./landing";
 import { moveToRepo, openNewApp } from "./new-app";
 import { openFileText } from "./open-file";
 import { pageAuth } from "./page-net";
-import { keepHandle } from "./handle-suggest";
+import { forgetHandles } from "./handle-suggest";
 import { takePending, type PendingSignIn } from "./pending-sign-in";
 import { ROOT, routeOf } from "./routes";
 import { flushBrowser } from "./saving";
 
 export async function startPage(): Promise<void> {
   window.addEventListener("popstate", () => location.reload());
+  forgetHandles();
   const auth = pageAuth();
   const landing = new Landing(auth);
   const { account, failed } = await auth.restore();
   const pending = takePending();
   if (account !== undefined) {
     setPageAccount(account, () => void signOut(auth));
-    keepHandle(account.handle);
     const kept = browserApp();
     if (kept !== undefined) await moveToRepo(account, kept, "browser");
   } else {

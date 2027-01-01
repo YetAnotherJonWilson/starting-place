@@ -12,7 +12,8 @@
  * own host; proxies Lexicon Garden, which sends no cross-origin headers; serves the packed
  * libraries the apps load (`/gen-libs/`) to any origin; and hands everything else to the
  * page's files, whose single-page fallback (`wrangler.jsonc`) answers a path no file has with
- * the page. Page loads and the three `/api/` calls are counted on the way out (`count.ts`).
+ * the page. Page loads and the three `/api/` calls are added to daily totals on the way out
+ * (`count.ts`).
  */
 
 import { appLabelOfHost, stageOf } from "../src/net/app-address";
@@ -114,10 +115,11 @@ async function answer(request: Request, env: Env, url: URL): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const response = await answer(request, env, url);
-    count(request, env, url, response);
+    // Counted after the answer is sent, so nobody waits for it.
+    ctx.waitUntil(count(request, env, url, response));
     return response;
   },
 } satisfies ExportedHandler<Env>;
