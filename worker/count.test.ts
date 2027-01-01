@@ -73,7 +73,7 @@ describe("counting page loads", () => {
     expect(counted(env)).toBe(false);
   });
 
-  it("serves the page when the database fails, and before it answers", async () => {
+  it("serves the page when the database fails, before it answers, and logs nothing", async () => {
     const env = envAnswering();
     let fail = (_: Error): void => {};
     env.COUNTS.batch = () => new Promise((_, reject) => (fail = reject));
@@ -82,7 +82,7 @@ describe("counting page loads", () => {
     expect((await worker.fetch(new Request("https://starting.place/", { headers: { "Sec-Fetch-Dest": "document" } }), env, ctx)).status).toBe(200);
     fail(new Error("down"));
     await ctx.settled();
-    expect(logged).toHaveBeenCalledOnce();
+    expect(logged).not.toHaveBeenCalled();
     logged.mockRestore();
   });
 });

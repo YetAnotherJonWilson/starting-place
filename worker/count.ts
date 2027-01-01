@@ -65,7 +65,8 @@ export async function count(request: Request, env: Env, url: URL, response: Resp
     if (!counted) return;
     const day = new Date().toISOString().slice(0, 10);
     await env.COUNTS.batch([env.COUNTS.prepare(TABLE), env.COUNTS.prepare(ADD_ONE).bind(day, counted.kind, counted.detail)]);
-  } catch (err) {
-    console.error("count failed", err);
+  } catch {
+    // Not logged: a log entry holds the time and the address asked for, and with them the app's key
+    // or its author's handle (build-log entry 82). Counts that stop will show on the project dashboard.
   }
 }
