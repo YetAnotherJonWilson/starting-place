@@ -96,6 +96,32 @@
     color: var(--color-accent);
   }
 
+  /* The privacy page: a wider card of text, its parts under small headings. */
+  .sheet-card.is-page {
+    inline-size: min(var(--width-sheet-page), 100%);
+    font-size: var(--font-size-fine-large);
+    color: var(--color-text-2);
+  }
+
+  .sheet-card > .sheet-section-heading {
+    margin-block-start: var(--space-sheet);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .sheet-card.is-page ul {
+    padding-inline-start: var(--space-4);
+    list-style: disc;
+  }
+
+  .sheet-card.is-page li + li {
+    margin-block-start: var(--space-sheet-gap);
+  }
+
+  .sheet-card.is-page > :is(p, ul) a {
+    color: var(--color-accent);
+  }
+
   .sheet-door {
     display: block;
     inline-size: 100%;

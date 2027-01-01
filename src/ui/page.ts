@@ -23,6 +23,7 @@ import { moveToRepo, openNewApp } from "./new-app";
 import { openFileText } from "./open-file";
 import { pageAuth } from "./page-net";
 import { forgetHandles } from "./handle-suggest";
+import { privacyPage } from "./privacy";
 import { takePending, type PendingSignIn } from "./pending-sign-in";
 import { ROOT, routeOf } from "./routes";
 import { flushBrowser } from "./saving";
@@ -30,6 +31,8 @@ import { flushBrowser } from "./saving";
 export async function startPage(): Promise<void> {
   window.addEventListener("popstate", () => location.reload());
   forgetHandles();
+  // The same for everyone, so shown without asking who is signed in.
+  if (routeOf(location.pathname, false).page === "privacy") return privacyPage();
   const auth = pageAuth();
   const landing = new Landing(auth);
   const { account, failed } = await auth.restore();

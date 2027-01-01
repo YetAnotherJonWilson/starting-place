@@ -204,6 +204,7 @@ async function signIn(page: Page): Promise<void> {
 async function signOut(page: Page, where: Locator): Promise<void> {
   await press(page, where.getByRole('button', { name: FAKE_HANDLE, exact: true }), true);
   const menu = where.getByRole('menu', { name: S.accountMenu });
+  await page.keyboard.press('End');
   await expect(menu.getByRole('menuitem', { name: S.signOut })).toBeFocused();
   await expectNoAxeFindings(page);
   await page.keyboard.press('Enter');

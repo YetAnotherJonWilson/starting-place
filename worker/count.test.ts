@@ -53,8 +53,8 @@ describe("counting page loads", () => {
 
   it("names a builder page without its app's key, and any other address 'other'", async () => {
     const env = envAnswering();
-    for (const path of ["/build", "/build/", "/build/3kabc", "/build/3kabc/", "/build/a/b", "/wp-login.php"]) await open(env, `https://starting.place${path}`);
-    expect(totals(env)).toEqual(["page /build 2", "page /build/<app> 2", "page other 2"]);
+    for (const path of ["/privacy", "/build", "/build/", "/build/3kabc", "/build/3kabc/", "/build/a/b", "/wp-login.php"]) await open(env, `https://starting.place${path}`);
+    expect(totals(env)).toEqual(["page /build 2", "page /build/<app> 2", "page /privacy 1", "page other 2"]);
   });
 
   it("counts a page the browser already had", async () => {

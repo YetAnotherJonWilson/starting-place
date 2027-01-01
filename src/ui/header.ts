@@ -7,8 +7,8 @@
  * Sign in (§ 1 *Across every screen*, § 1 item 10).
  *
  * Before T1 is answered the name reads "Untitled app" (`notes/build-log.md` entry 16). The
- * menu holds Save to PDS, Export, Open a file, Edit as text and the switch between the workflows.
- * Each entry but the switch is a place others wire (`setMenuAction`); until then it is shown
+ * menu holds Save to PDS, Export, Open a file, Edit as text, the switch between the workflows and
+ * the link to the privacy page. Each entry but those two is a place others wire (`setMenuAction`); until then it is shown
  * dimmed and does nothing, with a note under it when one is given (`setMenuNote`), shown on
  * hover and focus, and always on a screen without hover. Words come from `src/templates/page-words.ts`.
  *
@@ -19,6 +19,7 @@
 
 import { HEADER_WORDS } from "../templates/page-words";
 import { element, newId } from "./controls/dom";
+import { privacyMenuItem } from "./privacy-link";
 
 /** The workflow the builder is in: the dialog, the dialog paused, or the manual workflow. */
 export type Workflow = "dialog" | "paused" | "manual";
@@ -93,6 +94,9 @@ export class Header {
     this.switchItem = this.item(HEADER_WORDS.toManual, () =>
       this.workflow === "manual" ? this.handlers.toDialog() : this.handlers.toManual(),
     );
+    const privacy = this.menu.appendChild(element("li"));
+    privacy.setAttribute("role", "none");
+    privacy.appendChild(privacyMenuItem()).addEventListener("click", () => this.close(true));
     this.refreshEntries();
 
     this.menuButton.addEventListener("keydown", (event) => {
@@ -189,8 +193,8 @@ export class Header {
     return el;
   }
 
-  private items(): HTMLButtonElement[] {
-    return [...this.menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+  private items(): HTMLElement[] {
+    return [...this.menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
   }
 
   private toggle(): void {
@@ -215,7 +219,7 @@ export class Header {
 
   private menuKey(event: KeyboardEvent): void {
     const items = this.items();
-    const at = items.indexOf(document.activeElement as HTMLButtonElement);
+    const at = items.indexOf(document.activeElement as HTMLElement);
     const move = (to: number): void => {
       event.preventDefault();
       items[(to + items.length) % items.length]?.focus();

@@ -26,6 +26,7 @@ import { Engine, type EngineSnapshot } from '../src/engine/engine';
 import { finishedCard } from '../src/templates';
 import { GENERATE_DIALOG_WORDS } from '../src/templates/generate-words';
 import { BANNER_WORDS, CARD_WORDS, GENERATE_WORDS, HEADER_WORDS } from '../src/templates/page-words';
+import { PRIVACY_WORDS } from '../src/templates/privacy-words';
 import { atEachWidth, expectNoAxeFindings, openAt } from './support/helpers';
 
 function stateOf(name: string): EngineSnapshot {
@@ -223,7 +224,7 @@ atEachWidth(() => {
     await expect(header(page)).toContainText(`${HEADER_WORDS.workflow} ${HEADER_WORDS.dialog}`);
   });
 
-  test('the ☰ menu opens by keys, holds its five entries, and switches the workflow', async ({ page }) => {
+  test('the ☰ menu opens by keys, holds its six entries, and switches the workflow', async ({ page }) => {
     await openAt(page, 'c-at-t1');
     await press(page, cardButton(page, CARD_WORDS.pause));
     const menuButton = header(page).getByRole('button', { name: HEADER_WORDS.menu });
@@ -237,6 +238,7 @@ atEachWidth(() => {
       HEADER_WORDS.openFile,
       HEADER_WORDS.editAsText,
       HEADER_WORDS.toManual,
+      PRIVACY_WORDS.link,
     ]);
     await expect(menu.getByRole('menuitem', { name: HEADER_WORDS.saveToPds })).toBeFocused();
     await expectNoAxeFindings(page);
@@ -253,6 +255,9 @@ atEachWidth(() => {
     await expect(menu).toBeHidden();
     await expect(menuButton).toBeFocused();
 
+    // The up arrow opens it on its last entry, the privacy link; the switch is above it.
+    await page.keyboard.press('ArrowUp');
+    await expect(menu.getByRole('menuitem', { name: PRIVACY_WORDS.link })).toBeFocused();
     await page.keyboard.press('ArrowUp');
     const toManual = menu.getByRole('menuitem', { name: HEADER_WORDS.toManual });
     await expect(toManual).toBeFocused();
@@ -262,6 +267,7 @@ atEachWidth(() => {
 
     await press(page, menuButton);
     await page.keyboard.press('End');
+    await page.keyboard.press('ArrowUp');
     await expect(menu.getByRole('menuitem', { name: HEADER_WORDS.toDialog })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(dialog(page).getByRole('heading', { name: T1_PROMPT })).toBeVisible();

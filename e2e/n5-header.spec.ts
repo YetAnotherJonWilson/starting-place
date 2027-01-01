@@ -12,6 +12,7 @@ import { FAKE_WORDS, type FakeCall } from '../src/net/fake';
 import { WORDS } from '../src/net/repo';
 import { LANDING_WORDS as L } from '../src/templates/landing-words';
 import { BANNER_WORDS, CARD_WORDS, HEADER_WORDS, SAVE_WORDS as S } from '../src/templates/page-words';
+import { PRIVACY_WORDS } from '../src/templates/privacy-words';
 import { atEachWidth, expectNoAxeFindings } from './support/helpers';
 import {
   FAKE_HANDLE,
@@ -348,7 +349,9 @@ atEachWidth(() => {
     await press(page, header(page).getByRole('button', { name: FAKE_HANDLE, exact: true }), true);
     const menu = header(page).getByRole('menu', { name: S.accountMenu });
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole('menuitem').last()).toHaveText(S.signOut);
+    await expect(menu.getByRole('menuitem')).toHaveText([PRIVACY_WORDS.link, S.signOut]);
+    await expect(menu.getByRole('menuitem', { name: PRIVACY_WORDS.link })).toBeFocused();
+    await page.keyboard.press('End');
     await expect(menu.getByRole('menuitem', { name: S.signOut })).toBeFocused();
     await expectNoAxeFindings(page);
     await page.keyboard.press('Enter');
@@ -383,6 +386,7 @@ atEachWidth(() => {
     const handle = landingHeader.getByRole('button', { name: FAKE_HANDLE, exact: true });
     await press(page, handle, true);
     const menu = landingHeader.getByRole('menu', { name: S.accountMenu });
+    await page.keyboard.press('End');
     await expect(menu.getByRole('menuitem', { name: S.signOut })).toBeFocused();
     await expectNoAxeFindings(page);
     await page.keyboard.press('Enter');

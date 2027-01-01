@@ -282,6 +282,7 @@
      palette's; each is the nearest of this theme's. */
   --color-veil: rgba(12, 12, 20, 0.8);
   --width-sheet: 540px;
+  --width-sheet-page: 680px;
   --space-sheet-top: 12vh;
   --space-sheet: 1.2rem;
   --space-sheet-gap: 0.6rem;

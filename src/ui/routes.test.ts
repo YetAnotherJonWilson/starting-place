@@ -24,6 +24,13 @@ describe("routeOf: the page each address shows", () => {
     expect(routeOf("/build/nothing-here", false)).toEqual({ page: "sign-in-to-open", key: "nothing-here" });
   });
 
+  it("/privacy is the privacy page, signed in or out", () => {
+    for (const path of ["/privacy", "/privacy/"]) {
+      expect(routeOf(path, false), path).toEqual({ page: "privacy" });
+      expect(routeOf(path, true), path).toEqual({ page: "privacy" });
+    }
+  });
+
   it("anything else is the not-found page, signed in or out", () => {
     for (const path of ["/about", "/build/a/b", "/builder", "/build//", "/build/..", "/build/%20x", "/@alice.bsky.social"]) {
       expect(routeOf(path, false), path).toEqual({ page: "not-found" });

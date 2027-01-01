@@ -34,7 +34,7 @@ const CALLS: Record<string, Counted["kind"]> = {
 /** Which of the site's pages an address is (`src/ui/routes.ts`). The root is the landing or the dashboard: the worker is not told who is signed in. */
 function pageOf(path: string): string {
   const trimmed = path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
-  if (trimmed === "/" || trimmed === "/build") return trimmed;
+  if (trimmed === "/" || trimmed === "/build" || trimmed === "/privacy") return trimmed;
   return /^\/build\/[^/]+$/.test(trimmed) ? "/build/<app>" : "other";
 }
 

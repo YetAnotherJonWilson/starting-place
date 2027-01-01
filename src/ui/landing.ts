@@ -27,6 +27,7 @@ import { setSigningIn } from "./account";
 import { openBuilder, revealBuilder } from "./builder";
 import { openFileText } from "./open-file";
 import { keepPending, type SignInKind } from "./pending-sign-in";
+import { privacyLine } from "./privacy-link";
 import { buildPath, ROOT } from "./routes";
 import { onHeaderSignIn, showSheet } from "./sheet";
 import type { Engine } from "../engine/engine";
@@ -119,7 +120,7 @@ export class Landing {
       button(W.finePrintOpen, "sheet-link", () => this.pickFile()),
       W.finePrintAfter,
     );
-    section.append(pageDoor, appDoor, fine);
+    section.append(pageDoor, appDoor, fine, privacyLine());
     let focus: HTMLElement = heading;
     if (fileReasons !== undefined) {
       const failure = element("div", "sheet-failure");
@@ -314,7 +315,7 @@ export class Landing {
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     make.append(W.newBefore, link, W.newAfter);
-    form.append(make);
+    form.append(make, privacyLine());
 
     const row = element("div", "sheet-row");
     const back = options.back !== undefined ? backButton(options.back.title, options.back.act) : undefined;

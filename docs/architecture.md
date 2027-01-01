@@ -198,13 +198,14 @@ until they publish a lexicon or deploy an app.
 
 The address and whether the person is signed in decide what is shown. `index.html` loads
 `src/ui/main.ts`, which starts `src/ui/page.ts`. That finds out who is signed in, then asks
-`src/ui/routes.ts`, which knows six pages:
+`src/ui/routes.ts`, which knows seven pages:
 
 | Address | Not signed in | Signed in |
 | --- | --- | --- |
 | `/` | `landing` | `dashboard` |
 | `/build` | `browser-app` | `dashboard` |
 | `/build/<key>` | `sign-in-to-open` | `app` |
+| `/privacy` | `privacy` | `privacy` |
 | anything else | `not-found` | `not-found` |
 
 `<key>` is the key of the app's record in the person's account.
@@ -215,6 +216,7 @@ flowchart LR
   routes -- "landing" --> landing["The two doors, and<br>the sign-in cards<br>src/ui/landing.ts"]
   routes -- "sign-in-to-open" --> landing
   routes -- "not-found" --> landing
+  routes -- "privacy" --> privacy["What the site keeps<br>src/ui/privacy.ts"]
   routes -- "dashboard" --> dashboard["The person's apps<br>src/ui/dashboard/dashboard.ts"]
   routes -- "app" --> open["Fetch the app's record<br>src/ui/dashboard/open-app.ts"]
   routes -- "browser-app" --> builder["The builder<br>src/ui/builder.ts"]
@@ -232,6 +234,8 @@ the dashboard only lists apps.
 
 - The landing changes when this browser already holds an app: the builder opens behind a card that
   offers to sign in or carry on.
+- The privacy page is shown without asking who is signed in, so reading it contacts no one's server.
+  Its words are in `src/templates/privacy-words.ts`, to change whenever what the site keeps changes.
 - A signed-in person at `/build` is sent to `/`, since that address names none of their apps.
 - A record that is missing gets the not-found page. One that can't be read gets a page saying why,
   with the record to download.

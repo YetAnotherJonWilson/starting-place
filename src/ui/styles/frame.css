@@ -89,6 +89,7 @@
     padding: var(--space-control-y) var(--space-control-x);
     font-size: var(--font-size-sm);
     text-align: start;
+    text-decoration: none;
     color: var(--color-text);
     background: none;
     border: none;

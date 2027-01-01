@@ -2,8 +2,8 @@
  * The builder header's saving and account parts (`builder/ui-spec.md` § 1 *Across every screen*
  * and item 10, § 7 item 1 point 3, in appspec-design; `mockups/ui-04-layout-d.html` `.back`,
  * `.sep`). Signed in: at the far left "← Dashboard" and a thin slash before the app's name, a
- * plain link to the root; at the right the handle, opening a small menu whose last entry is Sign
- * out. Not signed in: Sign in at the right, reading "Signing in" with a spinner while a sign-in
+ * plain link to the root; at the right the handle, opening a small menu: the link to the privacy
+ * page, then Sign out. Not signed in: Sign in at the right, reading "Signing in" with a spinner while a sign-in
  * is under way, and no way back. Save to PDS in ☰ saves now; for a person not signed in it is
  * dimmed, its note saying it needs a sign-in. The saved mark is `./save-mark.ts`.
  *
@@ -17,6 +17,7 @@ import { HEADER_WORDS, SAVE_WORDS } from "../templates/page-words";
 import { LANDING_WORDS } from "../templates/landing-words";
 import { accountState, onAccountChange } from "./account";
 import { element, newId } from "./controls/dom";
+import { privacyMenuItem } from "./privacy-link";
 import { SaveMark } from "./save-mark";
 import { ROOT } from "./routes";
 import { currentSaver, onSaver, savingToRepo } from "./saving";
@@ -123,6 +124,9 @@ class AccountControl {
     this.menu.setAttribute("aria-label", SAVE_WORDS.accountMenu);
     this.menu.hidden = true;
     this.handleButton.setAttribute("aria-controls", this.menu.id);
+    const privacy = this.menu.appendChild(element("li"));
+    privacy.setAttribute("role", "none");
+    privacy.appendChild(privacyMenuItem()).addEventListener("click", () => this.close(true));
     const li = this.menu.appendChild(element("li"));
     li.setAttribute("role", "none");
     this.signOutItem = li.appendChild(element("button", "header-menu-item", SAVE_WORDS.signOut));
@@ -143,7 +147,7 @@ class AccountControl {
     });
     this.menu.addEventListener("keydown", (event) => {
       const items = this.items();
-      const at = items.indexOf(document.activeElement as HTMLButtonElement);
+      const at = items.indexOf(document.activeElement as HTMLElement);
       const move = (to: number): void => {
         event.preventDefault();
         items[(to + items.length) % items.length]?.focus();
@@ -189,8 +193,8 @@ class AccountControl {
     this.slot.hidden = this.signInButton.hidden && holder.hidden;
   }
 
-  private items(): HTMLButtonElement[] {
-    return [...this.menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+  private items(): HTMLElement[] {
+    return [...this.menu.querySelectorAll<HTMLElement>('[role="menuitem"]')];
   }
 
   private open(at: number): void {
