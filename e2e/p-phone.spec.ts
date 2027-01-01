@@ -12,6 +12,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { FILE_WORDS } from '../src/templates/file-words';
 import { LIST_WORDS, TEXT_WORDS } from '../src/templates/incomplete-words';
 import { BANNER_WORDS, HEADER_WORDS } from '../src/templates/page-words';
+import { PRIVACY_WORDS } from '../src/templates/privacy-words';
 import { LAYOUT, MOVE } from '../src/ui/layout/words';
 import { PHONE_WORDS } from '../src/ui/phone';
 import { dialog, tabKey } from './support/cards';
@@ -251,6 +252,8 @@ atEachWidth((width) => {
 
     await activate(page, page.getByRole('button', { name: HEADER_WORDS.menu }));
     await page.keyboard.press('End');
+    await expect(page.getByRole('menuitem', { name: PRIVACY_WORDS.link })).toBeFocused();
+    await page.keyboard.press('ArrowUp');
     await expect(page.getByRole('menuitem', { name: HEADER_WORDS.toManual })).toBeFocused();
     await page.keyboard.press('ArrowUp');
     await expect(page.getByRole('menuitem', { name: HEADER_WORDS.editAsText })).toBeFocused();
